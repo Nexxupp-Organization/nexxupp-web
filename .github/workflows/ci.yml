@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Format, Clippy, WASM & Trunk Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo registry and build
+        uses: swatinem/rust-cache@v2
+        with:
+          shared-key: "frontend-wasm"
+          save-if: true
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Clippy (WASM target)
+        run: cargo clippy --target wasm32-unknown-unknown --all-targets
+
+      - name: Install Trunk
+        run: cargo install trunk --locked --force
+
+      - name: Trunk production build
+        run: trunk build --release
