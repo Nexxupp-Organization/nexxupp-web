@@ -286,6 +286,15 @@ pub fn set_document_locale(locale: Locale) {
     }
 }
 
+/// Update the browser tab title (e.g. news article SEO title).
+pub fn set_document_title(title: &str) {
+    if let Some(window) = web_sys::window() {
+        if let Some(document) = window.document() {
+            document.set_title(title);
+        }
+    }
+}
+
 #[allow(dead_code)]
 #[derive(Deserialize)]
 struct LocaleFile {

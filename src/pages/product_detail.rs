@@ -193,6 +193,11 @@ fn ProductDetailBody(product: PublicProductDetail) -> impl IntoView {
                 >
                     <span>{move || translate(i18n.locale.get(), "products.card.sign_in")}</span>
                 </A>
+                {product.app_url.clone().map(|url| view! {
+                    <a href=url target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-10 px-4 rounded-[0.65rem] text-sm font-medium bg-brand text-canvas border border-brand">
+                        <span>{move || translate(i18n.locale.get(), "products.detail.open_app")}</span>
+                    </a>
+                })}
                 {product.docs_url.clone().map(|url| view! {
                     <a href=url target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-10 px-4 rounded-[0.65rem] text-sm font-medium bg-transparent text-sage-dark border border-line">
                         <span>{move || translate(i18n.locale.get(), "products.detail.docs")}</span>

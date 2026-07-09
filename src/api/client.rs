@@ -77,9 +77,48 @@ impl ApiClient {
 
     /// GET without automatic token refresh (for session probes).
     pub async fn get_no_retry<T: DeserializeOwned>(&self, path: &str) -> Result<T, ApiError> {
-        let url = self.url(path);
+        self.get_no_retry_query(path, &[]).await
+    }
+
+    /// GET with query string, no auth refresh (public auth flows).
+    pub async fn get_no_retry_query<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, &str)],
+    ) -> Result<T, ApiError> {
+        let mut url = self.url(path);
+        if !query.is_empty() {
+            let qs: String = query
+                .iter()
+                .map(|(k, v)| format!("{}={}", urlencoding_encode(k), urlencoding_encode(v)))
+                .collect::<Vec<_>>()
+                .join("&");
+            url = format!("{url}?{qs}");
+        }
         let (status, body) = self.send_get(&url).await?;
         self.decode(status, &body).await
+    }
+
+    /// GET returning raw response text (e.g. ICS export).
+    pub async fn get_text(&self, path: &str) -> Result<String, ApiError> {
+        let url = self.url(path);
+        let (status, body) = self
+            .with_auth_retry(path, || self.send_get(&url))
+            .await?;
+        if !(200..300).contains(&status) {
+            return Err(ApiError::from_response(status, &body));
+        }
+        Ok(body)
+    }
+
+    /// GET text without automatic token refresh (public endpoints).
+    pub async fn get_no_retry_text(&self, path: &str) -> Result<String, ApiError> {
+        let url = self.url(path);
+        let (status, body) = self.send_get(&url).await?;
+        if !(200..300).contains(&status) {
+            return Err(ApiError::from_response(status, &body));
+        }
+        Ok(body)
     }
 
     pub async fn get_query<T: DeserializeOwned>(
@@ -141,6 +180,30 @@ impl ApiClient {
         self.decode(status, &response_body).await
     }
 
+    pub async fn patch<B: Serialize, T: DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &B,
+    ) -> Result<T, ApiError> {
+        let url = self.url(path);
+        let (status, response_body) = self
+            .with_auth_retry(path, || self.send_patch(&url, body))
+            .await?;
+
+        self.decode(status, &response_body).await
+    }
+
+    /// Multipart upload (e.g. `POST /me/avatar` with field `file`).
+    pub async fn post_multipart<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        form: web_sys::FormData,
+    ) -> Result<T, ApiError> {
+        let url = self.url(path);
+        let (status, response_body) = self.send_post_multipart(&url, form).await?;
+        self.decode(status, &response_body).await
+    }
+
     pub async fn delete<T: DeserializeOwned>(&self, path: &str) -> Result<T, ApiError> {
         let url = self.url(path);
         let (status, body) = self
@@ -188,6 +251,47 @@ impl ApiClient {
             .header("Content-Type", "application/json")
             .credentials(RequestCredentials::Include)
             .json(body)
+            .map_err(|e| ApiError::Network(e.to_string()))?
+            .send()
+            .await
+            .map_err(|e| ApiError::Network(e.to_string()))?;
+
+        Ok((
+            response.status(),
+            response.text().await.unwrap_or_default(),
+        ))
+    }
+
+    async fn send_patch<B: Serialize>(
+        &self,
+        url: &str,
+        body: &B,
+    ) -> Result<(u16, String), ApiError> {
+        let response = self
+            .apply_device_header(Request::patch(url))
+            .header("Content-Type", "application/json")
+            .credentials(RequestCredentials::Include)
+            .json(body)
+            .map_err(|e| ApiError::Network(e.to_string()))?
+            .send()
+            .await
+            .map_err(|e| ApiError::Network(e.to_string()))?;
+
+        Ok((
+            response.status(),
+            response.text().await.unwrap_or_default(),
+        ))
+    }
+
+    async fn send_post_multipart(
+        &self,
+        url: &str,
+        form: web_sys::FormData,
+    ) -> Result<(u16, String), ApiError> {
+        let response = self
+            .apply_device_header(Request::post(url))
+            .credentials(RequestCredentials::Include)
+            .body(form)
             .map_err(|e| ApiError::Network(e.to_string()))?
             .send()
             .await
@@ -360,4 +464,9 @@ fn should_refresh_on_401(path: &str) -> bool {
 
 fn urlencoding_encode(value: &str) -> String {
     js_sys::encode_uri_component(value).into()
+}
+
+/// Encode a single URL path segment (slug, tag, etc.).
+pub fn encode_path_segment(segment: &str) -> String {
+    urlencoding_encode(segment)
 }

@@ -9,7 +9,7 @@ use crate::api::{
     ApiClient, PaginatedPostsResponse, PostResponse, PostSummaryResponse, TagResponse,
 };
 use crate::components::RevealButton;
-use crate::i18n::{I18n, translate};
+use crate::i18n::{set_document_title, I18n, translate};
 use crate::soft_load::{await_min_skeleton, loading_started};
 
 const NEWS_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
@@ -1317,6 +1317,11 @@ pub fn NewsPage() -> impl IntoView {
     let total_posts = Signal::derive(move || posts.get().map(|p| p.total));
     let tag_count = Signal::derive(move || tags.get().map(|t| t.len()));
 
+    Effect::new(move |_| {
+        let page_title = translate(i18n.locale.get(), "news.title");
+        set_document_title(&format!("{page_title} | Nexxupp"));
+    });
+
     view! {
         <section class="news-editorial w-full overflow-x-hidden">
             <NewsStyles />
@@ -1486,6 +1491,20 @@ pub fn NewsPostPage() -> impl IntoView {
             await_min_skeleton(started).await;
             set_post_loading.set(false);
         });
+    });
+
+    Effect::new(move |_| {
+        if let Some(p) = post.get() {
+            let title = p
+                .seo_title
+                .clone()
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| p.title.clone());
+            set_document_title(&format!("{title} | Nexxupp"));
+        } else if post_error.get() {
+            let err = translate(i18n.locale.get(), "news.post_error");
+            set_document_title(&format!("{err} | Nexxupp"));
+        }
     });
 
     view! {

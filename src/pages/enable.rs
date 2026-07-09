@@ -1205,6 +1205,18 @@ fn ProductEnableRow(
                 })}
 
                 <div class="products-showcase-actions">
+                    {(status == ProductUserStatus::Enabled).then(|| {
+                        let slug_href = slug.clone();
+                        view! {
+                            <A
+                                href=move || i18n.localize(&format!("/products/{slug_href}"))
+                                attr:class="enable-btn products-btn products-btn-ghost"
+                            >
+                                <span>{move || translate(i18n.locale.get(), "enable.action.open_product")}</span>
+                            </A>
+                        }
+                    })}
+
                     <AnimatedButton
                         loading=Signal::derive(move || busy_slug.get().as_deref() == Some(slug_busy_label.as_str()))
                         disabled=Signal::derive(move || !can_enable)

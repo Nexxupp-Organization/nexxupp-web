@@ -7,8 +7,9 @@ use leptos_router::NavigateOptions;
 
 use crate::api::{
     ApiClient, ApiError, ChangePasswordRequest, MfaEnableRequest, MfaSetupResponse,
-    SessionResponse, UserResponse,
+    SessionResponse, UpdateProfileRequest, UserResponse, UserSearchResult,
 };
+use wasm_bindgen::JsCast;
 use crate::auth_session::AuthSession;
 use crate::i18n::{I18n, translate};
 use crate::pages::auth_helpers::{api_error_message, mfa_qr_png_data_url, mfa_qr_svg};
@@ -196,6 +197,13 @@ const ACCOUNT_STYLES: &str = r#"
   color: var(--color-hero);
   background: var(--color-canvas-muted);
   border: 1px solid var(--color-line);
+  overflow: hidden;
+}
+
+.account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .account-profile-id {
@@ -1514,6 +1522,9 @@ pub fn AccountPage() -> impl IntoView {
 
     let (current_password, set_current_password) = signal(String::new());
     let (new_password, set_new_password) = signal(String::new());
+    let (username_edit, set_username_edit) = signal(String::new());
+    let (search_query, set_search_query) = signal(String::new());
+    let (search_results, set_search_results) = signal::<Vec<UserSearchResult>>(Vec::new());
 
     let (busy, set_busy) = signal(false);
     let (error, set_error) = signal::<Option<String>>(None);
@@ -1564,6 +1575,7 @@ pub fn AccountPage() -> impl IntoView {
                 match result {
                     Ok(profile) => {
                         session.mark_logged_in();
+                        set_username_edit.set(profile.username.clone().unwrap_or_default());
                         set_user.set(Some(profile));
                         set_load_error.set(false);
                         set_auth_required.set(false);
@@ -1611,6 +1623,118 @@ pub fn AccountPage() -> impl IntoView {
     Effect::new({
         let reload = reload.clone();
         move |_| reload.run(())
+    });
+
+    let on_save_username = Callback::new({
+        let api = api.clone();
+        let refresh = refresh.clone();
+        move |_| {
+            if busy.get_untracked() {
+                return;
+            }
+            let value = username_edit.get_untracked().trim().to_string();
+            set_busy.set(true);
+            set_error.set(None);
+            set_success.set(None);
+            let api = api.clone();
+            let refresh = refresh.clone();
+            spawn_local(async move {
+                let body = UpdateProfileRequest {
+                    username: if value.is_empty() {
+                        None
+                    } else {
+                        Some(value)
+                    },
+                    remove_avatar: false,
+                };
+                match api.update_profile(&body).await {
+                    Ok(profile) => {
+                        set_user.set(Some(profile.clone()));
+                        set_username_edit.set(profile.username.unwrap_or_default());
+                        set_success.set(Some("Profile updated.".to_string()));
+                        refresh.run(());
+                    }
+                    Err(err) => set_error.set(Some(api_error_message(&err))),
+                }
+                set_busy.set(false);
+            });
+        }
+    });
+
+    let on_remove_avatar = Callback::new({
+        let api = api.clone();
+        let refresh = refresh.clone();
+        move |_| {
+            if busy.get_untracked() {
+                return;
+            }
+            set_busy.set(true);
+            set_error.set(None);
+            let api = api.clone();
+            let refresh = refresh.clone();
+            spawn_local(async move {
+                let body = UpdateProfileRequest {
+                    username: None,
+                    remove_avatar: true,
+                };
+                match api.update_profile(&body).await {
+                    Ok(profile) => {
+                        set_user.set(Some(profile));
+                        set_success.set(Some("Avatar removed.".to_string()));
+                        refresh.run(());
+                    }
+                    Err(err) => set_error.set(Some(api_error_message(&err))),
+                }
+                set_busy.set(false);
+            });
+        }
+    });
+
+    let on_avatar_file = Callback::new({
+        let api = api.clone();
+        let refresh = refresh.clone();
+        move |ev: ev::Event| {
+            if busy.get_untracked() {
+                return;
+            }
+            let Some(target) = ev.target() else { return };
+            let Ok(input) = target.dyn_into::<web_sys::HtmlInputElement>() else { return };
+            let Some(files) = input.files() else { return };
+            let Some(file) = files.get(0) else { return };
+            set_busy.set(true);
+            set_error.set(None);
+            let api = api.clone();
+            let refresh = refresh.clone();
+            spawn_local(async move {
+                match api.upload_avatar(file).await {
+                    Ok(profile) => {
+                        set_user.set(Some(profile));
+                        set_success.set(Some("Avatar uploaded.".to_string()));
+                        refresh.run(());
+                    }
+                    Err(err) => set_error.set(Some(api_error_message(&err))),
+                }
+                set_busy.set(false);
+            });
+        }
+    });
+
+    let on_search_users = Callback::new({
+        let api = api.clone();
+        move |_| {
+            let q = search_query.get_untracked().trim().to_string();
+            if q.is_empty() {
+                set_search_results.set(Vec::new());
+                return;
+            }
+            let api = api.clone();
+            spawn_local(async move {
+                match api.search_users(&q, 10).await {
+                    Ok(results) => set_search_results.set(results),
+                    Err(err) => set_error.set(Some(api_error_message(&err))),
+                }
+            });
+        }
     });
 
     let on_change_password = Callback::new({
@@ -1717,7 +1841,7 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_mfa_disable = Callback::new({
         let api = api.clone();
-        let refresh = refresh.clone();
+        let go_login = go_login.clone();
         move |_| {
             if busy.get_untracked() {
                 return;
@@ -1734,15 +1858,16 @@ pub fn AccountPage() -> impl IntoView {
             set_error.set(None);
             set_success.set(None);
             let api = api.clone();
-            let refresh = refresh.clone();
+            let go_login = go_login.clone();
             spawn_local(async move {
                 match api.auth_mfa_disable(&value).await {
                     Ok(response) => {
+                        session.mark_logged_out();
                         set_success.set(Some(response.message));
                         set_password_or_code.set(String::new());
                         set_mfa_setup.set(None);
                         set_backup_codes.set(None);
-                        refresh.run(());
+                        go_login.run(());
                     }
                     Err(err) => set_error.set(Some(api_error_message(&err))),
                 }
@@ -1982,6 +2107,8 @@ pub fn AccountPage() -> impl IntoView {
             } else if let Some(profile) = user.get() {
                 let initial = email_initial(&profile.email);
                 let verified = profile.is_verified;
+                let avatar_url = profile.avatar_url.clone();
+                let display_username = profile.username.clone();
 
                 view! {
                     <div class=ACCOUNT_PANEL>
@@ -1990,11 +2117,24 @@ pub fn AccountPage() -> impl IntoView {
                         <aside class="account-sidebar">
                             <div class="account-profile-card">
                                 <div class="account-profile-identity">
-                                    <div class="account-avatar">{initial}</div>
+                                    {if let Some(url) = avatar_url.clone() {
+                                        view! {
+                                            <div class="account-avatar">
+                                                <img src=url alt="Profile avatar" />
+                                            </div>
+                                        }.into_any()
+                                    } else {
+                                        view! {
+                                            <div class="account-avatar">{initial.clone()}</div>
+                                        }.into_any()
+                                    }}
                                     <div class="account-profile-id">
                                         <p class="account-profile-member">
                                             {move || translate(i18n.locale.get(), "account.rail.member")}
                                         </p>
+                                        {display_username.clone().map(|name| view! {
+                                            <p class="account-profile-email">{"@"}{name}</p>
+                                        })}
                                         <p class="account-profile-email">{profile.email.clone()}</p>
                                         <p class="account-profile-status">
                                             {move || if verified {
@@ -2086,6 +2226,108 @@ pub fn AccountPage() -> impl IntoView {
                                         "account-panel-card {}",
                                         if busy.get() { "account-panel-card--busy" } else { "" }
                                     )>
+                                        <div class="account-chapter-head">
+                                            <h2 class="account-chapter-title">
+                                                {translate(i18n.locale.get(), "account.profile.title")}
+                                            </h2>
+                                        </div>
+                                        <p class="account-chapter-lead">
+                                            {translate(i18n.locale.get(), "account.profile.subtitle")}
+                                        </p>
+
+                                        <div class="account-form-grid account-form-grid--pair mb-8">
+                                            <div class="account-field">
+                                                <label for="profile-username" class="account-field-label">
+                                                    {translate(i18n.locale.get(), "account.profile.username_label")}
+                                                </label>
+                                                <input
+                                                    id="profile-username"
+                                                    type="text"
+                                                    autocomplete="username"
+                                                    class="account-input"
+                                                    prop:value=move || username_edit.get()
+                                                    on:input=move |ev| set_username_edit.set(event_target_value(&ev))
+                                                />
+                                                <p class="account-hint mt-2">
+                                                    {translate(i18n.locale.get(), "account.profile.username_hint")}
+                                                </p>
+                                            </div>
+                                            <div class="account-field">
+                                                <label class="account-field-label">
+                                                    {translate(i18n.locale.get(), "account.profile.avatar_label")}
+                                                </label>
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    class="account-input"
+                                                    on:change=move |ev| on_avatar_file.run(ev)
+                                                />
+                                                {profile.avatar_url.is_some().then(|| view! {
+                                                    <button
+                                                        type="button"
+                                                        class="account-btn account-btn-ghost mt-2"
+                                                        disabled=move || busy.get()
+                                                        on:click=move |_| on_remove_avatar.run(())
+                                                    >
+                                                        {translate(i18n.locale.get(), "account.profile.avatar_remove")}
+                                                    </button>
+                                                })}
+                                            </div>
+                                        </div>
+                                        <div class="account-actions mb-8">
+                                            <AnimatedButton
+                                                loading=Signal::derive(move || busy.get())
+                                                disabled=Signal::derive(|| false)
+                                                btn_class="account-btn-primary"
+                                                idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.profile.username_save"))
+                                                busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.updating"))
+                                                on_click=Callback::new(move |_: ()| on_save_username.run(()))
+                                            />
+                                        </div>
+
+                                        <div class="account-field max-w-md mb-8">
+                                            <label for="user-search" class="account-field-label">
+                                                {translate(i18n.locale.get(), "account.profile.search_users")}
+                                            </label>
+                                            <div class="flex gap-2">
+                                                <input
+                                                    id="user-search"
+                                                    type="search"
+                                                    class="account-input flex-1"
+                                                    prop:value=move || search_query.get()
+                                                    on:input=move |ev| set_search_query.set(event_target_value(&ev))
+                                                    placeholder=translate(i18n.locale.get(), "account.profile.search_placeholder")
+                                                />
+                                                <button
+                                                    type="button"
+                                                    class="account-btn account-btn-ghost"
+                                                    on:click=move |_| on_search_users.run(())
+                                                >
+                                                    {translate(i18n.locale.get(), "account.profile.search_users")}
+                                                </button>
+                                            </div>
+                                            {move || {
+                                                let results = search_results.get();
+                                                if results.is_empty() {
+                                                    return view! { <span></span> }.into_any();
+                                                }
+                                                view! {
+                                                    <ul class="mt-3 space-y-2">
+                                                        {results.into_iter().map(|u| view! {
+                                                            <li class="text-sm text-sage flex items-center gap-2">
+                                                                {u.avatar_url.clone().map(|url| view! {
+                                                                    <img src=url class="w-6 h-6 rounded-full object-cover" alt="" />
+                                                                })}
+                                                                <span>{"@"}{u.username}</span>
+                                                            </li>
+                                                        }).collect_view()}
+                                                    </ul>
+                                                }.into_any()
+                                            }}
+                                        </div>
+
+                                        <hr class="account-hairline mb-8" />
+
                                         <div class="account-chapter-head">
                                             <h2 class="account-chapter-title">
                                                 {translate(i18n.locale.get(), "account.password.title")}

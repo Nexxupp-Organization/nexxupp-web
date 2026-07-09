@@ -1,0 +1,25 @@
+use serde::{Deserialize, Serialize};
+
+use super::client::{encode_path_segment, ApiClient};
+use super::error::ApiError;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UserSearchResult {
+    pub id: String,
+    pub username: String,
+    #[serde(default)]
+    pub avatar_url: Option<String>,
+}
+
+impl ApiClient {
+    /// `GET /users/search?q=&limit=` — requires auth cookie.
+    pub async fn search_users(
+        &self,
+        query: &str,
+        limit: i64,
+    ) -> Result<Vec<UserSearchResult>, ApiError> {
+        let q = encode_path_segment(query);
+        self.get(&format!("/users/search?q={q}&limit={limit}"))
+            .await
+    }
+}

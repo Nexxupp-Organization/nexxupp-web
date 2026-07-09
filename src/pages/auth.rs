@@ -5,8 +5,8 @@ use leptos_router::hooks::{use_location, use_navigate, use_query_map};
 use leptos_router::NavigateOptions;
 
 use crate::api::{
-    ApiClient, CaptchaConfigResponse, ForgotPasswordRequest, LoginRequest, MfaVerifyRequest,
-    RegisterRequest, ResetPasswordRequest,
+    captcha_config_disabled, ApiClient, CaptchaConfigResponse, ForgotPasswordRequest,
+    LoginRequest, MfaVerifyRequest, RegisterRequest, ResetPasswordRequest,
 };
 use crate::auth_session::AuthSession;
 use crate::components::TurnstileCaptcha;
@@ -911,6 +911,7 @@ pub fn AuthPage() -> impl IntoView {
     let (screen, set_screen) = signal(AuthScreen::LoginRegister);
     let (mode, set_mode) = signal(AuthMode::Login);
     let (email, set_email) = signal(String::new());
+    let (username, set_username) = signal(String::new());
     let (password, set_password) = signal(String::new());
     let (new_password, set_new_password) = signal(String::new());
     let (mfa_code, set_mfa_code) = signal(String::new());
@@ -925,6 +926,7 @@ pub fn AuthPage() -> impl IntoView {
     let (captcha_loading, set_captcha_loading) = signal(true);
     let (captcha_token, set_captcha_token) = signal::<Option<String>>(None);
     let (captcha_reset, set_captcha_reset) = signal(0u32);
+    let (login_failed_attempts, set_login_failed_attempts) = signal(0u32);
     let (auth_init_started, set_auth_init_started) = signal(false);
     let (redirecting, set_redirecting) = signal(false);
 
@@ -952,14 +954,23 @@ pub fn AuthPage() -> impl IntoView {
             set_auth_init_started.set(true);
             let api = api.clone();
             run_auth_async(async move {
-                if let Ok(config) = api.auth_captcha_config().await {
-                    set_captcha_config.set(Some(config));
-                }
+                let config = match api.auth_captcha_config().await {
+                    Ok(config) => config,
+                    Err(_) => {
+                        set_error.set(Some(translate(
+                            i18n.locale.get_untracked(),
+                            "auth.error.captcha_config",
+                        )));
+                        captcha_config_disabled()
+                    }
+                };
+                set_captcha_config.set(Some(config));
                 set_captcha_loading.set(false);
             });
         }
     });
 
+    // Match backend: captcha only after trigger_after_failed_attempts (see auth service).
     let show_login_captcha = Signal::derive(move || {
         captcha_config.get().is_some_and(|cfg| {
             cfg.enable_captcha
@@ -968,11 +979,12 @@ pub fn AuthPage() -> impl IntoView {
                 && mode.get() == AuthMode::Login
                 && screen.get() == AuthScreen::LoginRegister
                 && challenge_token.get().is_none()
+                && login_failed_attempts.get() >= cfg.trigger_after_failed_attempts as u32
         })
     });
 
     let login_submit_blocked = Signal::derive(move || {
-        if captcha_loading.get() || captcha_config.get().is_none() {
+        if captcha_loading.get() {
             return true;
         }
         show_login_captcha.get() && captcha_token.get().is_none()
@@ -996,7 +1008,6 @@ pub fn AuthPage() -> impl IntoView {
     let go_after_login = {
         let navigate = navigate.clone();
         move || {
-            session.mark_logged_in();
             schedule_navigate(navigate.clone(), i18n.localize("/account"));
         }
     };
@@ -1109,7 +1120,7 @@ pub fn AuthPage() -> impl IntoView {
                 return;
             }
 
-            if captcha_config.get_untracked().is_none() {
+            if captcha_loading.get_untracked() {
                 return;
             }
 
@@ -1128,11 +1139,12 @@ pub fn AuthPage() -> impl IntoView {
             let go_after_login = go_after_login.clone();
             let captcha_val = captcha_token.get_untracked();
             let locale = i18n.locale.get_untracked();
+            let session = session;
 
             run_auth_async(async move {
                 set_busy.set(true);
                 let body = LoginRequest {
-                    email: email_val,
+                    login: email_val,
                     password: password_val,
                     captcha_token: captcha_val,
                 };
@@ -1146,13 +1158,21 @@ pub fn AuthPage() -> impl IntoView {
                                 set_error.set(Some(translate(locale, "auth.error.mfa")));
                             }
                         } else {
-                            set_password.set(String::new());
-                            set_redirecting.set(true);
-                            go_after_login();
+                            set_login_failed_attempts.set(0);
+                            session.sync_from_api(&api).await;
+                            set_busy.set(false);
+                            if session.logged_in.get_untracked() {
+                                set_password.set(String::new());
+                                set_redirecting.set(true);
+                                go_after_login();
+                            } else {
+                                set_error.set(Some(translate(locale, "auth.error.session")));
+                            }
                         }
                     }
                     Err(err) => {
                         set_busy.set(false);
+                        set_login_failed_attempts.update(|n| *n += 1);
                         set_captcha_token.set(None);
                         set_captcha_reset.update(|count| *count += 1);
                         set_error.set(Some(api_error_message(&err)));
@@ -1171,6 +1191,7 @@ pub fn AuthPage() -> impl IntoView {
 
             let email_val = email.get_untracked().trim().to_string();
             let password_val = password.get_untracked();
+            let username_val = username.get_untracked().trim().to_string();
 
             if email_val.is_empty() || password_val.is_empty() {
                 set_error.set(Some(translate(
@@ -1191,6 +1212,11 @@ pub fn AuthPage() -> impl IntoView {
                 let body = RegisterRequest {
                     email: email_val,
                     password: password_val,
+                    username: if username_val.is_empty() {
+                        None
+                    } else {
+                        Some(username_val)
+                    },
                 };
                 match api.auth_register(&body).await {
                     Ok(response) => {
@@ -1309,6 +1335,8 @@ pub fn AuthPage() -> impl IntoView {
                 let api = api.clone();
                 let go_after_login = go_after_login.clone();
                 let code = mfa_code.get_untracked().trim().to_string();
+                let locale = i18n.locale.get_untracked();
+                let session = session;
                 run_auth_async(async move {
                     match api
                         .auth_mfa_verify(&MfaVerifyRequest {
@@ -1318,9 +1346,15 @@ pub fn AuthPage() -> impl IntoView {
                         .await
                     {
                         Ok(_) => {
-                            set_password.set(String::new());
-                            set_redirecting.set(true);
-                            go_after_login();
+                            session.sync_from_api(&api).await;
+                            set_busy.set(false);
+                            if session.logged_in.get_untracked() {
+                                set_password.set(String::new());
+                                set_redirecting.set(true);
+                                go_after_login();
+                            } else {
+                                set_error.set(Some(translate(locale, "auth.error.session")));
+                            }
                         }
                         Err(err) => {
                             set_busy.set(false);
@@ -1627,8 +1661,8 @@ pub fn AuthPage() -> impl IntoView {
                     </label>
                     <input
                         id="auth-email"
-                        type="email"
-                        autocomplete="email"
+                        type="text"
+                        autocomplete="username email"
                         required
                         prop:value=move || email.get()
                         on:input=move |ev| set_email.set(event_target_value(&ev))
@@ -1636,6 +1670,23 @@ pub fn AuthPage() -> impl IntoView {
                         placeholder=move || translate(i18n.locale.get(), "auth.form.email_placeholder")
                     />
                 </div>
+
+                {(mode.get() == AuthMode::Register).then(|| view! {
+                    <div class=field_cls>
+                        <label for="auth-username" class=label_cls>
+                            {translate(i18n.locale.get(), "auth.register.username")}
+                        </label>
+                        <input
+                            id="auth-username"
+                            type="text"
+                            autocomplete="username"
+                            prop:value=move || username.get()
+                            on:input=move |ev| set_username.set(event_target_value(&ev))
+                            class=input_cls
+                            placeholder=translate(i18n.locale.get(), "auth.register.username_placeholder")
+                        />
+                    </div>
+                })}
 
                 <div class=field_cls>
                     <label for="auth-password" class=label_cls>

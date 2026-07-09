@@ -1,17 +1,121 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-use super::client::ApiClient;
+use super::client::{encode_path_segment, ApiClient};
+use super::common::MessageResponse;
 use super::error::ApiError;
-use super::types::{
-    CaptchaConfigResponse, ChangePasswordRequest, ForgotPasswordRequest, LoginResponse,
-    MessageResponse, MfaBackupCodesResponse, MfaEnableRequest, MfaSetupResponse,
-    MfaStatusResponse, MfaVerifyRequest, PasswordOrCodeRequest, ResetPasswordRequest,
-    SessionActionRequest, SessionResponse, UserResponse,
-};
 
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CaptchaConfigResponse {
+    pub enable_captcha: bool,
+    pub captcha_provider: String,
+    pub captcha_site_key: String,
+    pub trigger_after_failed_attempts: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LoginResponse {
+    pub message: String,
+    #[serde(default)]
+    pub mfa_required: Option<bool>,
+    #[serde(default)]
+    pub challenge_token: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UserResponse {
+    pub id: String,
+    pub email: String,
+    pub is_verified: bool,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub avatar_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateProfileRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub remove_avatar: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ForgotPasswordRequest {
+    pub email: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResetPasswordRequest {
+    pub token: String,
+    pub new_password: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChangePasswordRequest {
+    pub current_password: String,
+    pub new_password: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SessionActionRequest {
+    pub password: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SessionResponse {
+    pub id: String,
+    pub device_id: Option<String>,
+    pub device: Option<String>,
+    pub ip: Option<String>,
+    pub created_at: String,
+    pub is_current: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MfaSetupResponse {
+    pub secret: String,
+    pub otpauth_url: String,
+    #[serde(default)]
+    pub qr_code: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MfaEnableRequest {
+    pub code: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MfaVerifyRequest {
+    pub challenge_token: String,
+    pub code: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PasswordOrCodeRequest {
+    pub password_or_code: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MfaStatusResponse {
+    pub mfa_enabled: bool,
+    pub backup_codes_remaining: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MfaBackupCodesResponse {
+    pub message: String,
+    pub backup_codes: Vec<String>,
+}
+
+// ─── Request bodies (frontend-only shapes) ───────────────────────────────────
+
+/// Matches backend `LoginRequest` — `login` is email or username.
 #[derive(Debug, Clone, Serialize)]
 pub struct LoginRequest {
-    pub email: String,
+    pub login: String,
     pub password: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub captcha_token: Option<String>,
@@ -21,10 +125,24 @@ pub struct LoginRequest {
 pub struct RegisterRequest {
     pub email: String,
     pub password: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+/// Used when `/auth/captcha-config` is unreachable so login is not blocked in dev.
+pub fn captcha_config_disabled() -> CaptchaConfigResponse {
+    CaptchaConfigResponse {
+        enable_captcha: false,
+        captcha_provider: String::new(),
+        captcha_site_key: String::new(),
+        trigger_after_failed_attempts: 0,
+    }
+}
+
+#[derive(Serialize)]
 struct EmptyBody {}
+
+// ─── Client ──────────────────────────────────────────────────────────────────
 
 impl ApiClient {
     // ── Public config ────────────────────────────────────────────────────────
@@ -40,7 +158,8 @@ impl ApiClient {
     }
 
     pub async fn auth_verify_email(&self, token: &str) -> Result<MessageResponse, ApiError> {
-        self.get_query("/auth/verify", &[("token", token)]).await
+        self.get_no_retry_query("/auth/verify", &[("token", token)])
+            .await
     }
 
     // ── Login / logout / refresh ─────────────────────────────────────────────
@@ -56,7 +175,7 @@ impl ApiClient {
     }
 
     pub async fn auth_mfa_verify(&self, body: &MfaVerifyRequest) -> Result<LoginResponse, ApiError> {
-        self.post("/auth/mfa/verify", body).await
+        self.post_no_retry("/auth/mfa/verify", body).await
     }
 
     pub async fn auth_refresh(&self) -> Result<MessageResponse, ApiError> {
@@ -77,7 +196,8 @@ impl ApiClient {
     }
 
     pub async fn auth_validate_reset_token(&self, token: &str) -> Result<MessageResponse, ApiError> {
-        self.get_query("/auth/reset-password", &[("token", token)]).await
+        self.get_no_retry_query("/auth/reset-password", &[("token", token)])
+            .await
     }
 
     pub async fn auth_reset_password(
@@ -100,6 +220,22 @@ impl ApiClient {
         self.get("/me").await
     }
 
+    pub async fn update_profile(
+        &self,
+        body: &UpdateProfileRequest,
+    ) -> Result<UserResponse, ApiError> {
+        self.patch("/me", body).await
+    }
+
+    /// `POST /me/avatar` — multipart field name must be `file`.
+    pub async fn upload_avatar(&self, file: web_sys::File) -> Result<UserResponse, ApiError> {
+        let form = web_sys::FormData::new()
+            .map_err(|e| ApiError::Network(format!("FormData init failed: {e:?}")))?;
+        form.append_with_blob("file", &file)
+            .map_err(|e| ApiError::Network(format!("FormData append failed: {e:?}")))?;
+        self.post_multipart("/me/avatar", form).await
+    }
+
     // ── Sessions ─────────────────────────────────────────────────────────────
 
     pub async fn auth_sessions(&self) -> Result<Vec<SessionResponse>, ApiError> {
@@ -111,6 +247,7 @@ impl ApiClient {
         session_id: &str,
         password: &str,
     ) -> Result<MessageResponse, ApiError> {
+        let session_id = encode_path_segment(session_id);
         self.delete_with_body(
             &format!("/auth/sessions/{session_id}"),
             &SessionActionRequest {
