@@ -173,7 +173,7 @@ pub struct UpdateEventRequest {
     pub timezone: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RecurrenceResponse {
     pub frequency: String,
     pub interval: i32,
@@ -183,7 +183,7 @@ pub struct RecurrenceResponse {
     pub occurrences: Option<i32>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EventExceptionResponse {
     pub id: String,
     pub event_id: String,
@@ -201,7 +201,7 @@ pub struct EventExceptionResponse {
     pub is_cancelled: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EventResponse {
     pub id: String,
     pub calendar_id: String,

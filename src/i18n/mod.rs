@@ -223,7 +223,7 @@ pub fn is_known_route(path: &str) -> bool {
     let (stripped, _) = strip_locale_prefix(path);
     matches!(
         stripped.as_str(),
-        "/" | "/about" | "/contact" | "/news" | "/products" | "/enable" | "/auth" | "/login"
+        "/" | "/about" | "/contact" | "/news" | "/products" | "/calendar" | "/enable" | "/auth" | "/login"
             | "/signup" | "/account" | "/reset-password" | "/verify"
     )
         || stripped.starts_with("/news/")

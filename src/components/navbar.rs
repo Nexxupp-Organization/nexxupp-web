@@ -65,6 +65,11 @@ fn main_links() -> Vec<NavLink> {
             children: vec![],
         },
         NavLink {
+            name_key: "nav.calendar",
+            href: "/calendar",
+            children: vec![],
+        },
+        NavLink {
             name_key: "nav.contact",
             href: "/contact",
             children: vec![

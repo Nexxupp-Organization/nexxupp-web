@@ -1,4 +1,5 @@
 pub mod about;
+pub mod calendar;
 pub mod account;
 pub mod auth;
 mod auth_helpers;
@@ -12,6 +13,7 @@ pub mod product_detail;
 pub mod products;
 
 pub use about::AboutPage;
+pub use calendar::CalendarPage;
 pub use account::AccountPage;
 pub use auth::{AuthPage, AuthRedirectPage};
 pub use auth_helpers::api_with_device;

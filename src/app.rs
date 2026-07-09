@@ -15,8 +15,8 @@ use crate::i18n::{
     strip_locale_prefix, switch_locale_path,
 };
 use crate::pages::{
-    AboutPage, AccountPage, AuthPage, AuthRedirectPage, NewsPage, NewsPostPage, ContactPage,
-    EnablePage, HomePage, LegalPage, NotFoundPage, ProductDetailPage, ProductsPage,
+    AboutPage, AccountPage, AuthPage, AuthRedirectPage, CalendarPage, NewsPage, NewsPostPage,
+    ContactPage, EnablePage, HomePage, LegalPage, NotFoundPage, ProductDetailPage, ProductsPage,
     api_with_device,
 };
 
@@ -120,6 +120,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/news/:slug") view=NewsPostPage />
                     <Route path=path!("/products") view=ProductsPage />
                     <Route path=path!("/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/calendar") view=CalendarPage />
                     <Route path=path!("/enable") view=EnablePage />
                     <Route path=path!("/auth") view=AuthPage />
                     <Route path=path!("/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -137,6 +138,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/es/news/:slug") view=NewsPostPage />
                     <Route path=path!("/es/products") view=ProductsPage />
                     <Route path=path!("/es/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/es/calendar") view=CalendarPage />
                     <Route path=path!("/es/enable") view=EnablePage />
                     <Route path=path!("/es/auth") view=AuthPage />
                     <Route path=path!("/es/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -154,6 +156,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/fr/news/:slug") view=NewsPostPage />
                     <Route path=path!("/fr/products") view=ProductsPage />
                     <Route path=path!("/fr/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/fr/calendar") view=CalendarPage />
                     <Route path=path!("/fr/enable") view=EnablePage />
                     <Route path=path!("/fr/auth") view=AuthPage />
                     <Route path=path!("/fr/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -171,6 +174,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/de/news/:slug") view=NewsPostPage />
                     <Route path=path!("/de/products") view=ProductsPage />
                     <Route path=path!("/de/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/de/calendar") view=CalendarPage />
                     <Route path=path!("/de/enable") view=EnablePage />
                     <Route path=path!("/de/auth") view=AuthPage />
                     <Route path=path!("/de/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -188,6 +192,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/pt-BR/news/:slug") view=NewsPostPage />
                     <Route path=path!("/pt-BR/products") view=ProductsPage />
                     <Route path=path!("/pt-BR/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/pt-BR/calendar") view=CalendarPage />
                     <Route path=path!("/pt-BR/enable") view=EnablePage />
                     <Route path=path!("/pt-BR/auth") view=AuthPage />
                     <Route path=path!("/pt-BR/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -205,6 +210,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/hi/news/:slug") view=NewsPostPage />
                     <Route path=path!("/hi/products") view=ProductsPage />
                     <Route path=path!("/hi/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/hi/calendar") view=CalendarPage />
                     <Route path=path!("/hi/enable") view=EnablePage />
                     <Route path=path!("/hi/auth") view=AuthPage />
                     <Route path=path!("/hi/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -222,6 +228,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/ja/news/:slug") view=NewsPostPage />
                     <Route path=path!("/ja/products") view=ProductsPage />
                     <Route path=path!("/ja/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/ja/calendar") view=CalendarPage />
                     <Route path=path!("/ja/enable") view=EnablePage />
                     <Route path=path!("/ja/auth") view=AuthPage />
                     <Route path=path!("/ja/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -239,6 +246,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/ar/news/:slug") view=NewsPostPage />
                     <Route path=path!("/ar/products") view=ProductsPage />
                     <Route path=path!("/ar/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/ar/calendar") view=CalendarPage />
                     <Route path=path!("/ar/enable") view=EnablePage />
                     <Route path=path!("/ar/auth") view=AuthPage />
                     <Route path=path!("/ar/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -256,6 +264,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/zh-CN/news/:slug") view=NewsPostPage />
                     <Route path=path!("/zh-CN/products") view=ProductsPage />
                     <Route path=path!("/zh-CN/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/zh-CN/calendar") view=CalendarPage />
                     <Route path=path!("/zh-CN/enable") view=EnablePage />
                     <Route path=path!("/zh-CN/auth") view=AuthPage />
                     <Route path=path!("/zh-CN/login") view=|| view! { <AuthRedirectPage register=false /> } />
@@ -273,6 +282,7 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/ko/news/:slug") view=NewsPostPage />
                     <Route path=path!("/ko/products") view=ProductsPage />
                     <Route path=path!("/ko/products/:slug") view=ProductDetailPage />
+                    <Route path=path!("/ko/calendar") view=CalendarPage />
                     <Route path=path!("/ko/enable") view=EnablePage />
                     <Route path=path!("/ko/auth") view=AuthPage />
                     <Route path=path!("/ko/login") view=|| view! { <AuthRedirectPage register=false /> } />

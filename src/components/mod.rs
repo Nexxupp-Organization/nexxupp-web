@@ -1,3 +1,4 @@
+pub mod drag_and_drop;
 pub mod hero;
 pub mod home_products;
 pub mod lang_switcher;
@@ -7,6 +8,7 @@ pub mod product_showcase;
 pub mod reveal_button;
 pub mod turnstile;
 
+pub use drag_and_drop::{Draggable, DraggableItem, DraggableZone};
 pub use hero::Hero;
 pub use home_products::HomeProductsSpotlight;
 pub use lang_switcher::LangSwitcher;
