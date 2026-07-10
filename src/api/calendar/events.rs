@@ -78,7 +78,7 @@ impl ApiClient {
         self.delete(&format!("{PREFIX}/events/{id}")).await
     }
 
-    pub async fn event_restore(&self, event_id: &str) -> Result<EventResponse, ApiError> {
+    pub async fn event_restore(&self, event_id: &str) -> Result<MessageResponse, ApiError> {
         let id = encode_path_segment(event_id);
         self.post(&format!("{PREFIX}/events/{id}/restore"), &EmptyBody {})
             .await

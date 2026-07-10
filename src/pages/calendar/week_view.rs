@@ -12,6 +12,7 @@ use super::time::{
 use crate::api::{ApiClient, EventResponse, UpdateEventRequest};
 
 const SLOT_HEIGHT: f64 = 28.0;
+const DRAG_THRESHOLD_PX: f64 = 6.0;
 
 #[derive(Clone, PartialEq)]
 struct LayoutEvent {
@@ -34,6 +35,7 @@ pub fn WeekView(
     let (dragging, set_dragging) = signal::<Option<(String, i32)>>(None);
     let (drag_offset, set_drag_offset) = signal(0i32);
     let (drag_moved, set_drag_moved) = signal(false);
+    let (pointer_origin_y, set_pointer_origin_y) = signal(0f64);
 
     let layouts = Memo::new(move |_| {
         let start = week_start.get();
@@ -66,8 +68,9 @@ pub fn WeekView(
             .collect::<Vec<_>>()
     });
 
-    let on_pointer_down = Callback::new(move |(event_id, day_idx, offset): (String, i32, i32)| {
+    let on_pointer_down = Callback::new(move |(event_id, day_idx, offset, client_y): (String, i32, i32, f64)| {
         set_drag_moved.set(false);
+        set_pointer_origin_y.set(client_y);
         set_dragging.set(Some((event_id, day_idx)));
         set_drag_offset.set(offset);
     });
@@ -76,7 +79,9 @@ pub fn WeekView(
         if dragging.get_untracked().is_none() {
             return;
         }
-        set_drag_moved.set(true);
+        if (client_y - pointer_origin_y.get_untracked()).abs() >= DRAG_THRESHOLD_PX {
+            set_drag_moved.set(true);
+        }
         if let Some(grid) = grid_element() {
             let rect = grid.get_bounding_client_rect();
             let y = client_y - rect.top();
@@ -237,6 +242,7 @@ pub fn WeekView(
                                                 id.clone(),
                                                 day_idx,
                                                 snap_within_day(minutes_within_day(dt)),
+                                                ev.client_y() as f64,
                                             ));
                                         }
                                     }

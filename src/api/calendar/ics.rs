@@ -24,12 +24,12 @@ impl ApiClient {
         file: web_sys::File,
     ) -> Result<IcsImportResponse, ApiError> {
         let id = encode_path_segment(calendar_id);
-        let form = web_sys::FormData::new()
-            .map_err(|e| ApiError::Network(format!("FormData init failed: {e:?}")))?;
-        form.append_with_blob("file", &file)
-            .map_err(|e| ApiError::Network(format!("FormData append failed: {e:?}")))?;
-        self.post_multipart(&format!("{PREFIX}/calendars/{id}/import"), form)
-            .await
+        self.post_multipart_file(
+            &format!("{PREFIX}/calendars/{id}/import"),
+            "file",
+            file,
+        )
+        .await
     }
 }
 

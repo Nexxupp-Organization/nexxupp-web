@@ -204,6 +204,33 @@ impl ApiClient {
         self.decode(status, &response_body).await
     }
 
+    /// Multipart upload with auth refresh retry (rebuilds form each attempt).
+    pub async fn post_multipart_file<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        field_name: &'static str,
+        file: web_sys::File,
+    ) -> Result<T, ApiError> {
+        let url = self.url(path);
+        let client = self.clone();
+        let (status, response_body) = self
+            .with_auth_retry(path, move || {
+                let client = client.clone();
+                let url = url.clone();
+                let file = file.clone();
+                async move {
+                    let form = web_sys::FormData::new()
+                        .map_err(|e| ApiError::Network(format!("FormData init failed: {e:?}")))?;
+                    form.append_with_blob(field_name, &file).map_err(|e| {
+                        ApiError::Network(format!("FormData append failed: {e:?}"))
+                    })?;
+                    client.send_post_multipart(&url, form).await
+                }
+            })
+            .await?;
+        self.decode(status, &response_body).await
+    }
+
     pub async fn delete<T: DeserializeOwned>(&self, path: &str) -> Result<T, ApiError> {
         let url = self.url(path);
         let (status, body) = self

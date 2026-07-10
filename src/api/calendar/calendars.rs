@@ -48,7 +48,7 @@ impl ApiClient {
         self.delete(&format!("{PREFIX}/calendars/{id}")).await
     }
 
-    pub async fn calendar_restore(&self, id: &str) -> Result<CalendarResponse, ApiError> {
+    pub async fn calendar_restore(&self, id: &str) -> Result<MessageResponse, ApiError> {
         let id = encode_path_segment(id);
         self.post(
             &format!("{PREFIX}/calendars/{id}/restore"),

@@ -1,14 +1,15 @@
 use chrono::NaiveDate;
 use leptos::prelude::*;
-use leptos::task::spawn_local;
+
 
 use super::forms::{
-    download_text, opt_string, parse_i32, CalActionRow, CalBtn, CalDataList, CalFeedback,
-    CalField, CalInput, CalSection, CalTextarea,
+    download_text, opt_string, parse_i32, show_status, spawn_api, CalActionRow, CalBtn,
+    CalDataList, CalFeedback, CalField, CalInput, CalSection, CalTextarea,
 };
 use super::time::{default_event_range, format_naive, week_range};
 use crate::api::{
-    ActivityResponse, ApiClient, AttendeeResponse, CalendarAiAssistRequest, CreateCalendarRequest,
+    ActivityResponse, ApiClient, AttendeeResponse, CalendarAiAssistRequest, CalendarResponse,
+    CreateCalendarRequest,
     CreateEventExceptionRequest, CreateEventRequest,
     CreateReminderRequest, CreateShareLinkRequest, EventExceptionResponse, EventResponse,
     InviteAttendeeRequest, InviteMemberRequest, MemberResponse, MemberRole, RecurrenceFrequency,
@@ -17,12 +18,8 @@ use crate::api::{
 };
 use crate::api::ApiError;
 
-fn show_status(write_status: WriteSignal<String>, msg: impl Into<String>) {
-    write_status.set(msg.into());
-}
-
 fn api_err(e: ApiError) -> String {
-    e.to_string()
+    format!("Error: {e}")
 }
 
 #[component]
@@ -30,6 +27,8 @@ pub fn CalendarToolsPanel(
     calendar_id: ReadSignal<Option<String>>,
     selected_event_id: ReadSignal<Option<String>>,
     week_start: ReadSignal<NaiveDate>,
+    on_calendars: Callback<Vec<CalendarResponse>>,
+    on_events: Callback<Vec<EventResponse>>,
     on_reload: Callback<()>,
 ) -> impl IntoView {
     let (status, set_status) = signal(String::new());
@@ -59,7 +58,8 @@ pub fn CalendarToolsPanel(
                     calendar_id=calendar_id
                     week_start=week_start
                     write_status=set_status
-                    on_reload=on_reload
+                    on_calendars=on_calendars
+                    on_events=on_events
                 />
             </CalSection>
 
@@ -145,9 +145,8 @@ fn CreateCalendarSection(
             <CalBtn
                 label="Create"
                 primary=true
-                on_click=move |_| {
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                on_click=Callback::new(move |_| {
+                    spawn_api(move |api| async move {
                         let body = CreateCalendarRequest {
                             name: name.get_untracked(),
                             color: opt_string(&color.get_untracked()),
@@ -161,7 +160,7 @@ fn CreateCalendarSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }
@@ -173,27 +172,22 @@ fn CalendarSettingsSection(
     write_status: WriteSignal<String>,
     on_reload: Callback<()>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
     let (name, set_name) = signal(String::new());
     let (color, set_color) = signal(String::new());
     let (description, set_description) = signal(String::new());
     let (restore_id, set_restore_id) = signal(String::new());
 
-    Effect::new({
-                let api = expect_context::<ApiClient>();
-        move |_| {
+    Effect::new(move |_| {
             let Some(id) = calendar_id.get() else {
                 return;
             };
-            let api = expect_context::<ApiClient>();
-            spawn_local(async move {
+            spawn_api(move |api| async move {
                 if let Ok(cal) = api.calendar_get(&id).await {
                     set_name.set(cal.name);
                     set_color.set(cal.color);
                     set_description.set(cal.description.unwrap_or_default());
                 }
             });
-        }
     });
 
     view! {
@@ -210,13 +204,12 @@ fn CalendarSettingsSection(
             <CalBtn
                 label="Save"
                 primary=true
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = UpdateCalendarRequest {
                             name: Some(name.get_untracked()),
                             color: Some(color.get_untracked()),
@@ -230,17 +223,16 @@ fn CalendarSettingsSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Delete"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_delete(&id).await {
                             Ok(m) => {
                                 show_status(write_status, m.message);
@@ -249,17 +241,16 @@ fn CalendarSettingsSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Mark seen"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_mark_seen(&id).await {
                             Ok(m) => {
                                 show_status(write_status, m.message);
@@ -268,7 +259,7 @@ fn CalendarSettingsSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalField label="Restore calendar ID">
@@ -277,23 +268,22 @@ fn CalendarSettingsSection(
         <CalActionRow>
             <CalBtn
                 label="Restore"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = restore_id.get_untracked();
                     if id.is_empty() {
                         show_status(write_status, "Enter a calendar ID");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_restore(&id).await {
-                            Ok(c) => {
-                                show_status(write_status, format!("Restored: {}", c.name));
+                            Ok(m) => {
+                                show_status(write_status, m.message);
                                 on_reload.run(());
                             }
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }
@@ -304,9 +294,9 @@ fn SearchPresenceSection(
     calendar_id: ReadSignal<Option<String>>,
     week_start: ReadSignal<NaiveDate>,
     write_status: WriteSignal<String>,
-    on_reload: Callback<()>,
+    on_calendars: Callback<Vec<CalendarResponse>>,
+    on_events: Callback<Vec<EventResponse>>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
     let (cal_search, set_cal_search) = signal(String::new());
     let (event_search, set_event_search) = signal(String::new());
     let (online, set_online) = signal(String::new());
@@ -318,22 +308,21 @@ fn SearchPresenceSection(
         <CalActionRow>
             <CalBtn
                 label="Search calendars"
-                on_click=move |_| {
-                    let api = expect_context::<ApiClient>();
+                on_click=Callback::new(move |_| {
                     let q = opt_string(&cal_search.get_untracked());
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_list(q.as_deref()).await {
                             Ok(list) => {
                                 show_status(
                                     write_status,
                                     format!("Found {} calendar(s)", list.len()),
                                 );
-                                on_reload.run(());
+                                on_calendars.run(list);
                             }
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalField label="Search events (current week)">
@@ -342,38 +331,36 @@ fn SearchPresenceSection(
         <CalActionRow>
             <CalBtn
                 label="Search events"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
                     let week = week_start.get_untracked();
                     let (start, end) = week_range(week);
                     let q = opt_string(&event_search.get_untracked());
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api
                             .calendar_events(&id, &start, &end, q.as_deref())
                             .await
                         {
                             Ok(list) => {
                                 show_status(write_status, format!("Found {} event(s)", list.len()));
-                                on_reload.run(());
+                                on_events.run(list);
                             }
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Online members"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_online_members(&id).await {
                             Ok(r) => {
                                 set_online.set(format!("{} user(s): {:?}", r.count, r.user_ids));
@@ -382,7 +369,7 @@ fn SearchPresenceSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalFeedback message=online />
@@ -394,20 +381,18 @@ fn ActivitiesSection(
     calendar_id: ReadSignal<Option<String>>,
     write_status: WriteSignal<String>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
     let (activities, set_activities) = signal::<Vec<ActivityResponse>>(Vec::new());
 
     view! {
         <CalActionRow>
             <CalBtn
                 label="Load activities"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_activities(&id).await {
                             Ok(list) => {
                                 set_activities.set(list.clone());
@@ -416,7 +401,7 @@ fn ActivitiesSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalDataList
@@ -443,7 +428,6 @@ fn MembersSection(
     calendar_id: ReadSignal<Option<String>>,
     write_status: WriteSignal<String>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
     let (members, set_members) = signal::<Vec<MemberResponse>>(Vec::new());
     let (invite_email, set_invite_email) = signal(String::new());
     let (invite_username, set_invite_username) = signal(String::new());
@@ -451,29 +435,25 @@ fn MembersSection(
     let (invite_role, set_invite_role) = signal("editor".to_string());
     let (transfer_user_id, set_transfer_user_id) = signal(String::new());
 
-    let load = {
-                let api = expect_context::<ApiClient>();
-        move |_| {
-            let Some(id) = calendar_id.get_untracked() else {
-                show_status(write_status, "Select a calendar first");
-                return;
-            };
-            let api = expect_context::<ApiClient>();
-            spawn_local(async move {
-                match api.calendar_members(&id).await {
-                    Ok(list) => {
-                        set_members.set(list.clone());
-                        show_status(write_status, format!("{} member(s)", list.len()));
-                    }
-                    Err(e) => show_status(write_status, api_err(e)),
+    let load = Callback::new(move |_| {
+        let Some(id) = calendar_id.get_untracked() else {
+            show_status(write_status, "Select a calendar first");
+            return;
+        };
+        spawn_api(move |api| async move {
+            match api.calendar_members(&id).await {
+                Ok(list) => {
+                    set_members.set(list.clone());
+                    show_status(write_status, format!("{} member(s)", list.len()));
                 }
-            });
-        }
-    };
+                Err(e) => show_status(write_status, api_err(e)),
+            }
+        });
+    });
 
     view! {
         <CalActionRow>
-            <CalBtn label="Load members" on_click=move |ev| load(ev) />
+            <CalBtn label="Load members" on_click=load />
         </CalActionRow>
         <CalDataList
             items=members
@@ -496,9 +476,8 @@ fn MembersSection(
                             class="cal-test-link"
                             on:click=move |_| {
                                 let Some(cal_id) = calendar_id.get_untracked() else { return };
-                                let api = expect_context::<ApiClient>();
                                 let uid = uid_remove.clone();
-                                spawn_local(async move {
+                                spawn_api(move |api| async move {
                                     match api.calendar_remove_member(&cal_id, &uid).await {
                                         Ok(msg) => show_status(write_status, msg.message),
                                         Err(e) => show_status(write_status, api_err(e)),
@@ -514,9 +493,8 @@ fn MembersSection(
                             class="cal-test-link"
                             on:click=move |_| {
                                 let Some(cal_id) = calendar_id.get_untracked() else { return };
-                                let api = expect_context::<ApiClient>();
                                 let uid = uid_role.clone();
-                                spawn_local(async move {
+                                spawn_api(move |api| async move {
                                     let body = UpdateMemberRoleRequest {
                                         role: MemberRole::Editor,
                                     };
@@ -549,18 +527,17 @@ fn MembersSection(
             <CalBtn
                 label="Invite member"
                 primary=true
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
                     let role = if invite_role.get_untracked() == "viewer" {
                         MemberRole::Viewer
                     } else {
                         MemberRole::Editor
                     };
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = InviteMemberRequest {
                             email: opt_string(&invite_email.get_untracked()),
                             username: opt_string(&invite_username.get_untracked()),
@@ -574,7 +551,7 @@ fn MembersSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalField label="Transfer ownership to user ID">
@@ -583,7 +560,7 @@ fn MembersSection(
         <CalActionRow>
             <CalBtn
                 label="Transfer ownership"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
@@ -593,15 +570,14 @@ fn MembersSection(
                         show_status(write_status, "Enter a user ID");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = TransferOwnershipRequest { user_id: uid };
                         match api.calendar_transfer_ownership(&id, &body).await {
                             Ok(m) => show_status(write_status, m.message),
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }
@@ -612,7 +588,7 @@ fn ShareSection(
     calendar_id: ReadSignal<Option<String>>,
     write_status: WriteSignal<String>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
+
     let (links, set_links) = signal::<Vec<ShareLinkResponse>>(Vec::new());
     let (permission, set_permission) = signal("viewer".to_string());
     let (share_token, set_share_token) = signal(String::new());
@@ -622,13 +598,12 @@ fn ShareSection(
         <CalActionRow>
             <CalBtn
                 label="List share links"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_share_links(&id).await {
                             Ok(list) => {
                                 set_links.set(list.clone());
@@ -637,23 +612,22 @@ fn ShareSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Create link"
                 primary=true
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
                     let perm = if permission.get_untracked() == "editor" {
                         MemberRole::Editor
                     } else {
                         MemberRole::Viewer
                     };
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = CreateShareLinkRequest {
                             permission: perm,
                             max_uses: 10,
@@ -669,7 +643,7 @@ fn ShareSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalField label="New link permission (editor/viewer)">
@@ -679,7 +653,7 @@ fn ShareSection(
             items=links
             empty="No share links loaded"
             row=move |link: ShareLinkResponse| {
-                let api = expect_context::<ApiClient>();
+            
                 let link_id = link.id.clone();
                 let token = link.token.clone();
                 view! {
@@ -697,9 +671,8 @@ fn ShareSection(
                             class="cal-test-link"
                             on:click=move |_| {
                                 let Some(cal_id) = calendar_id.get_untracked() else { return };
-                                let api = expect_context::<ApiClient>();
                                 let lid = link_id.clone();
-                                spawn_local(async move {
+                                spawn_api(move |api| async move {
                                     match api.calendar_delete_share_link(&cal_id, &lid).await {
                                         Ok(m) => show_status(write_status, m.message),
                                         Err(e) => show_status(write_status, api_err(e)),
@@ -719,14 +692,13 @@ fn ShareSection(
         <CalActionRow>
             <CalBtn
                 label="Load share view"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let token = share_token.get_untracked();
                     if token.is_empty() {
                         show_status(write_status, "Enter a token");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_by_share_token(&token).await {
                             Ok(view) => {
                                 set_share_preview.set(format!(
@@ -740,7 +712,7 @@ fn ShareSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalFeedback message=share_preview />
@@ -754,7 +726,7 @@ fn CreateEventSection(
     write_status: WriteSignal<String>,
     on_reload: Callback<()>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
+
     let (title, set_title) = signal("New event".to_string());
     let (start_at, set_start_at) = signal(String::new());
     let (end_at, set_end_at) = signal(String::new());
@@ -792,13 +764,12 @@ fn CreateEventSection(
             <CalBtn
                 label="Create event"
                 primary=true
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(cal_id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let rec = match recurrence.get_untracked().to_lowercase().as_str() {
                             "daily" => Some(RecurrenceRequest {
                                 frequency: RecurrenceFrequency::Daily,
@@ -846,7 +817,7 @@ fn CreateEventSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }
@@ -859,7 +830,7 @@ fn EventEditorSection(
     write_status: WriteSignal<String>,
     on_reload: Callback<()>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
+
     let (event_id_input, set_event_id_input) = signal(String::new());
     let (title, set_title) = signal(String::new());
     let (description, set_description) = signal(String::new());
@@ -873,8 +844,7 @@ fn EventEditorSection(
     let (loaded, set_loaded) = signal::<Option<EventResponse>>(None);
 
     let load_event = Callback::new(move |id: String| {
-                let api = expect_context::<ApiClient>();
-        spawn_local(async move {
+                spawn_api(move |api| async move {
             match api.event_get(&id).await {
                 Ok(e) => {
                     set_title.set(e.title.clone());
@@ -908,7 +878,7 @@ fn EventEditorSection(
         <CalActionRow>
             <CalBtn
                 label="Load event"
-                on_click=move |_| load_event.run(event_id_input.get_untracked())
+                on_click=Callback::new(move |_| load_event.run(event_id_input.get_untracked()))
             />
         </CalActionRow>
         {move || loaded.get().map(|e| view! {
@@ -952,14 +922,13 @@ fn EventEditorSection(
             <CalBtn
                 label="Save event"
                 primary=true
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id_input.get_untracked();
                     if id.is_empty() {
                         show_status(write_status, "No event loaded");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = UpdateEventRequest {
                             title: Some(title.get_untracked()),
                             description: opt_string(&description.get_untracked()),
@@ -979,17 +948,16 @@ fn EventEditorSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Delete"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id_input.get_untracked();
                     if id.is_empty() {
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.event_delete(&id).await {
                             Ok(m) => {
                                 show_status(write_status, m.message);
@@ -998,34 +966,32 @@ fn EventEditorSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Restore"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id_input.get_untracked();
                     if id.is_empty() {
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.event_restore(&id).await {
-                            Ok(e) => show_status(write_status, format!("Restored: {}", e.title)),
+                            Ok(m) => show_status(write_status, m.message),
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Suggest time"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(cal_id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
                     let id = event_id_input.get_untracked();
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = SuggestAlternativeTimeRequest {
                             start_at: start_at.get_untracked(),
                             end_at: end_at.get_untracked(),
@@ -1044,7 +1010,7 @@ fn EventEditorSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }
@@ -1055,7 +1021,7 @@ fn AttendeesRemindersSection(
     selected_event_id: ReadSignal<Option<String>>,
     write_status: WriteSignal<String>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
+
     let (attendees, set_attendees) = signal::<Vec<AttendeeResponse>>(Vec::new());
     let (reminders, set_reminders) = signal::<Vec<ReminderResponse>>(Vec::new());
     let (attendee_email, set_attendee_email) = signal(String::new());
@@ -1072,14 +1038,13 @@ fn AttendeesRemindersSection(
         <CalActionRow>
             <CalBtn
                 label="Load attendees"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id();
                     if id.is_empty() {
                         show_status(write_status, "Select an event first");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.event_attendees(&id).await {
                             Ok(list) => {
                                 set_attendees.set(list.clone());
@@ -1088,18 +1053,17 @@ fn AttendeesRemindersSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Load reminders"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id();
                     if id.is_empty() {
                         show_status(write_status, "Select an event first");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.event_reminders(&id).await {
                             Ok(list) => {
                                 set_reminders.set(list.clone());
@@ -1108,7 +1072,7 @@ fn AttendeesRemindersSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalDataList
@@ -1124,15 +1088,14 @@ fn AttendeesRemindersSection(
         <CalActionRow>
             <CalBtn
                 label="Invite attendee"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id();
                     let email = attendee_email.get_untracked();
                     if id.is_empty() || email.is_empty() {
                         show_status(write_status, "Need event + email");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = InviteAttendeeRequest {
                             email,
                             max_uses: 1,
@@ -1143,7 +1106,7 @@ fn AttendeesRemindersSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalDataList
@@ -1158,9 +1121,8 @@ fn AttendeesRemindersSection(
                             type="button"
                             class="cal-test-link"
                             on:click=move |_| {
-                                let api = expect_context::<ApiClient>();
                                 let rid = rid.clone();
-                                spawn_local(async move {
+                                spawn_api(move |api| async move {
                                     match api.reminder_delete(&rid).await {
                                         Ok(m) => show_status(write_status, m.message),
                                         Err(e) => show_status(write_status, api_err(e)),
@@ -1180,7 +1142,7 @@ fn AttendeesRemindersSection(
         <CalActionRow>
             <CalBtn
                 label="Add reminder"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id();
                     let Some(mins) = parse_i32(&minutes_before.get_untracked()) else {
                         show_status(write_status, "Invalid minutes");
@@ -1190,8 +1152,7 @@ fn AttendeesRemindersSection(
                         show_status(write_status, "Select an event first");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = CreateReminderRequest {
                             minutes_before: mins,
                         };
@@ -1202,7 +1163,7 @@ fn AttendeesRemindersSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }
@@ -1213,7 +1174,7 @@ fn ExceptionsSection(
     selected_event_id: ReadSignal<Option<String>>,
     write_status: WriteSignal<String>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
+
     let (exceptions, set_exceptions) = signal::<Vec<EventExceptionResponse>>(Vec::new());
     let (original_start, set_original_start) = signal(String::new());
     let (ex_start, set_ex_start) = signal(String::new());
@@ -1226,14 +1187,13 @@ fn ExceptionsSection(
         <CalActionRow>
             <CalBtn
                 label="Load exceptions"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id();
                     if id.is_empty() {
                         show_status(write_status, "Select a recurring event");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.event_exceptions(&id).await {
                             Ok(list) => {
                                 set_exceptions.set(list.clone());
@@ -1242,14 +1202,13 @@ fn ExceptionsSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalDataList
             items=exceptions
             empty="No exceptions"
             row=move |ex: EventExceptionResponse| {
-                let api = expect_context::<ApiClient>();
                 let eid = event_id();
                 let ex_id = ex.id.clone();
                 view! {
@@ -1262,10 +1221,9 @@ fn ExceptionsSection(
                             type="button"
                             class="cal-test-link"
                             on:click=move |_| {
-                                let api = expect_context::<ApiClient>();
                                 let eid = eid.clone();
                                 let ex_id = ex_id.clone();
-                                spawn_local(async move {
+                                spawn_api(move |api| async move {
                                     match api.event_delete_exception(&eid, &ex_id).await {
                                         Ok(m) => show_status(write_status, m.message),
                                         Err(e) => show_status(write_status, api_err(e)),
@@ -1300,14 +1258,13 @@ fn ExceptionsSection(
             <CalBtn
                 label="Create exception"
                 primary=true
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let id = event_id();
                     if id.is_empty() || original_start.get_untracked().is_empty() {
                         show_status(write_status, "Need event + original_start");
                         return;
                     }
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = CreateEventExceptionRequest {
                             original_start: original_start.get_untracked(),
                             start_at: opt_string(&ex_start.get_untracked()),
@@ -1322,7 +1279,7 @@ fn ExceptionsSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }
@@ -1335,20 +1292,19 @@ fn IcsSection(
     write_status: WriteSignal<String>,
     on_reload: Callback<()>,
 ) -> impl IntoView {
-    let api = expect_context::<ApiClient>();
+
     let file_input = NodeRef::<leptos::html::Input>::new();
 
     view! {
         <CalActionRow>
             <CalBtn
                 label="Export calendar .ics"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_export_ics(&id).await {
                             Ok(text) => {
                                 download_text("calendar.ics", &text);
@@ -1357,17 +1313,16 @@ fn IcsSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Export event .ics"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = selected_event_id.get_untracked() else {
                         show_status(write_status, "Select an event first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.event_export_ics(&id).await {
                             Ok(text) => {
                                 download_text("event.ics", &text);
@@ -1376,7 +1331,7 @@ fn IcsSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <input type="file" accept=".ics,text/calendar" class="cal-test-file" node_ref=file_input />
@@ -1384,7 +1339,7 @@ fn IcsSection(
             <CalBtn
                 label="Import .ics"
                 primary=true
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(cal_id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
@@ -1403,8 +1358,7 @@ fn IcsSection(
                     let Some(file) = files.get(0) else {
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_import_ics(&cal_id, file).await {
                             Ok(r) => {
                                 show_status(write_status, format!("Imported {} events", r.imported));
@@ -1413,7 +1367,7 @@ fn IcsSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }
@@ -1436,13 +1390,12 @@ fn AiSection(
             <CalBtn
                 label="Ask AI"
                 primary=true
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let Some(id) = calendar_id.get_untracked() else {
                         show_status(write_status, "Select a calendar first");
                         return;
                     };
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         let body = CalendarAiAssistRequest {
                             message: message.get_untracked(),
                             timezone: "UTC".to_string(),
@@ -1463,7 +1416,7 @@ fn AiSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalFeedback message=reply />
@@ -1485,10 +1438,9 @@ fn InvitesSection(
         <CalActionRow>
             <CalBtn
                 label="Accept calendar invite"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let token = cal_token.get_untracked();
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_invite_accept(&token).await {
                             Ok(m) => {
                                 show_status(write_status, m.message);
@@ -1497,20 +1449,19 @@ fn InvitesSection(
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Decline"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let token = cal_token.get_untracked();
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.calendar_invite_decline(&token).await {
                             Ok(m) => show_status(write_status, m.message),
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
         <CalField label="Event invite token">
@@ -1519,29 +1470,27 @@ fn InvitesSection(
         <CalActionRow>
             <CalBtn
                 label="Accept event invite"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let token = event_token.get_untracked();
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.event_invite_accept(&token).await {
                             Ok(m) => show_status(write_status, m.message),
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
             <CalBtn
                 label="Decline"
-                on_click=move |_| {
+                on_click=Callback::new(move |_| {
                     let token = event_token.get_untracked();
-                    let api = expect_context::<ApiClient>();
-                    spawn_local(async move {
+                    spawn_api(move |api| async move {
                         match api.event_invite_decline(&token).await {
                             Ok(m) => show_status(write_status, m.message),
                             Err(e) => show_status(write_status, api_err(e)),
                         }
                     });
-                }
+                })
             />
         </CalActionRow>
     }

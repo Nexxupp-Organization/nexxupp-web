@@ -1,6 +1,9 @@
 use leptos::ev;
 use leptos::prelude::*;
+use leptos::task::spawn_local;
 use wasm_bindgen::JsCast;
+
+use crate::api::ApiClient;
 
 /// Download text as a file in the browser.
 pub fn download_text(filename: &str, content: &str) {
@@ -41,6 +44,22 @@ pub fn opt_string(value: &str) -> Option<String> {
 
 pub fn parse_i32(value: &str) -> Option<i32> {
     value.trim().parse().ok()
+}
+
+pub fn show_status(write_status: WriteSignal<String>, msg: impl Into<String>) {
+    write_status.set(msg.into());
+}
+
+/// Run an API call on the local executor. Grabs [`ApiClient`] synchronously so context is valid.
+pub fn spawn_api<F, Fut>(f: F)
+where
+    F: FnOnce(ApiClient) -> Fut + 'static,
+    Fut: std::future::Future<Output = ()> + 'static,
+{
+    let api = expect_context::<ApiClient>();
+    spawn_local(async move {
+        f(api).await;
+    });
 }
 
 #[component]
@@ -101,8 +120,16 @@ pub fn CalFeedback(message: ReadSignal<String>) -> impl IntoView {
     view! {
         {move || {
             let text = message.get();
-            (!text.is_empty()).then(|| view! {
-                <p class="cal-test-feedback">{text}</p>
+            (!text.is_empty()).then(|| {
+                let is_error = text.starts_with("Error:")
+                    || text.contains("API error")
+                    || text.contains("Failed to parse");
+                let class = if is_error {
+                    "cal-test-feedback cal-test-feedback--error"
+                } else {
+                    "cal-test-feedback"
+                };
+                view! { <p class=class>{text}</p> }
             })
         }}
     }
@@ -116,7 +143,7 @@ pub fn CalActionRow(children: Children) -> impl IntoView {
 #[component]
 pub fn CalBtn(
     label: &'static str,
-    on_click: impl Fn(ev::MouseEvent) + 'static,
+    on_click: Callback<()>,
     #[prop(default = false)] primary: bool,
 ) -> impl IntoView {
     let class = if primary {
@@ -125,7 +152,7 @@ pub fn CalBtn(
         "cal-btn"
     };
     view! {
-        <button type="button" class=class on:click=on_click>{label}</button>
+        <button type="button" class=class on:click=move |_| on_click.run(())>{label}</button>
     }
 }
 

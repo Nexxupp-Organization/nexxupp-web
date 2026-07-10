@@ -40,7 +40,7 @@ impl ApiClient {
         calendar_id: &str,
         member_id: &str,
         body: &UpdateMemberRoleRequest,
-    ) -> Result<MemberResponse, ApiError> {
+    ) -> Result<MessageResponse, ApiError> {
         let cal = encode_path_segment(calendar_id);
         let member = encode_path_segment(member_id);
         self.patch(

@@ -268,6 +268,11 @@ const CALENDAR_STYLES: &str = r#"
   padding: 0.5rem 0.65rem;
   white-space: pre-wrap;
 }
+.cal-test-feedback--error {
+  color: #9b2c2c;
+  background: color-mix(in srgb, #c53030 8%, var(--color-canvas));
+  border-color: color-mix(in srgb, #c53030 25%, var(--color-line));
+}
 .cal-test-list {
   list-style: none;
   padding: 0;
@@ -577,6 +582,8 @@ pub fn CalendarPage() -> impl IntoView {
                                             calendar_id=selected_id
                                             selected_event_id=selected_event_id
                                             week_start=week_start
+                                            on_calendars=Callback::new(move |list| set_calendars.set(list))
+                                            on_events=Callback::new(move |list| set_events.set(list))
                                             on_reload=Callback::new(move |_: ()| set_reload.update(|n| *n += 1))
                                         />
                                     }.into_any()
