@@ -1,4 +1,4 @@
-use super::types::{CreateShareLinkRequest, ShareLinkResponse};
+use super::types::{CreateShareLinkRequest, ShareLinkResponse, ShareTokenViewResponse};
 use crate::api::client::{encode_path_segment, ApiClient};
 use crate::api::common::MessageResponse;
 use crate::api::error::ApiError;
@@ -10,7 +10,7 @@ impl ApiClient {
     pub async fn calendar_by_share_token(
         &self,
         token: &str,
-    ) -> Result<super::types::CalendarResponse, ApiError> {
+    ) -> Result<ShareTokenViewResponse, ApiError> {
         let token = encode_path_segment(token);
         self.get_no_retry(&format!("{PREFIX}/calendars/share/{token}"))
             .await

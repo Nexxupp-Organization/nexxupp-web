@@ -26,11 +26,14 @@ struct LayoutEvent {
 pub fn WeekView(
     week_start: ReadSignal<NaiveDate>,
     events: ReadSignal<Vec<EventResponse>>,
+    selected_event_id: ReadSignal<Option<String>>,
     on_events_change: Callback<Vec<EventResponse>>,
+    on_event_select: Callback<String>,
 ) -> impl IntoView {
     let api = expect_context::<ApiClient>();
     let (dragging, set_dragging) = signal::<Option<(String, i32)>>(None);
     let (drag_offset, set_drag_offset) = signal(0i32);
+    let (drag_moved, set_drag_moved) = signal(false);
 
     let layouts = Memo::new(move |_| {
         let start = week_start.get();
@@ -64,6 +67,7 @@ pub fn WeekView(
     });
 
     let on_pointer_down = Callback::new(move |(event_id, day_idx, offset): (String, i32, i32)| {
+        set_drag_moved.set(false);
         set_dragging.set(Some((event_id, day_idx)));
         set_drag_offset.set(offset);
     });
@@ -72,6 +76,7 @@ pub fn WeekView(
         if dragging.get_untracked().is_none() {
             return;
         }
+        set_drag_moved.set(true);
         if let Some(grid) = grid_element() {
             let rect = grid.get_bounding_client_rect();
             let y = client_y - rect.top();
@@ -84,7 +89,13 @@ pub fn WeekView(
         let Some((event_id, day_idx)) = dragging.get_untracked() else {
             return;
         };
+        let moved = drag_moved.get_untracked();
         set_dragging.set(None);
+
+        if !moved {
+            on_event_select.run(event_id);
+            return;
+        }
 
         let Some(layout) = layouts
             .get_untracked()
@@ -189,6 +200,13 @@ pub fn WeekView(
                                     .as_ref()
                                     .is_some_and(|(drag_id, _)| drag_id == &id_for_drag)
                             };
+                            let id_for_selected = id.clone();
+                            let is_selected = move || {
+                                selected_event_id
+                                    .get()
+                                    .as_deref()
+                                    .is_some_and(|sel| sel == id_for_selected.as_str())
+                            };
                             let id_for_display = id.clone();
                             let display_top = move || {
                                 if dragging
@@ -205,6 +223,7 @@ pub fn WeekView(
                                 <div
                                     class="cal-event-block"
                                     class:cal-event-block--dragging=is_dragging
+                                    class:cal-event-block--selected=is_selected
                                     style=move || format!(
                                         "top: {}px; height: {}px; left: calc({day_idx} * 100% / 7 + 0.2rem); width: calc(100% / 7 - 0.4rem); --event-color: {color}",
                                         display_top(),

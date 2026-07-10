@@ -96,6 +96,14 @@ pub struct CreateShareLinkRequest {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ShareTokenViewResponse {
+    pub link: ShareLinkResponse,
+    pub calendar: CalendarResponse,
+    pub events: Vec<EventResponse>,
+    pub permission: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ShareLinkResponse {
     pub id: String,
     pub calendar_id: String,

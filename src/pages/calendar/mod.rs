@@ -1,3 +1,5 @@
+mod forms;
+mod panels;
 mod time;
 mod week_view;
 
@@ -7,6 +9,7 @@ use leptos::task::spawn_local;
 use leptos_router::components::A;
 
 use self::time::{default_event_range, format_naive, monday_of, today_naive, week_range, week_title};
+use self::panels::CalendarToolsPanel;
 use self::week_view::WeekView;
 use crate::api::{
     ApiClient, CalendarResponse, CreateCalendarRequest, CreateEventRequest, EventResponse,
@@ -177,6 +180,130 @@ const CALENDAR_STYLES: &str = r#"
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cal-event-block--selected {
+  outline: 2px solid color-mix(in srgb, var(--color-brand) 70%, white);
+  outline-offset: 1px;
+  z-index: 2;
+}
+.cal-test-panel {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-canvas);
+}
+.cal-test-heading {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-hero);
+  margin-bottom: 0.35rem;
+}
+.cal-test-lead {
+  font-size: 0.8125rem;
+  color: var(--color-sage-light);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.cal-test-section {
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+  padding: 0.75rem 0;
+}
+.cal-test-section:first-of-type {
+  border-top: none;
+}
+.cal-test-summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-sage-dark);
+  list-style: none;
+}
+.cal-test-summary::-webkit-details-marker {
+  display: none;
+}
+.cal-test-body {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.cal-test-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.cal-test-label {
+  font-family: var(--cal-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-sage-faint);
+}
+.cal-test-input {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-canvas-muted);
+  font-size: 0.8125rem;
+  color: var(--color-sage-dark);
+}
+.cal-test-textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+.cal-test-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.cal-test-feedback {
+  font-size: 0.8125rem;
+  color: var(--color-brand);
+  background: color-mix(in srgb, var(--color-brand) 8%, var(--color-canvas));
+  border: 1px solid color-mix(in srgb, var(--color-brand) 20%, var(--color-line));
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  white-space: pre-wrap;
+}
+.cal-test-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.cal-test-list-item,
+.cal-test-list-empty {
+  font-size: 0.8125rem;
+  color: var(--color-sage);
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.4rem;
+  background: var(--color-canvas-muted);
+}
+.cal-test-link {
+  font-size: 0.75rem;
+  color: var(--color-brand);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.cal-test-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--color-sage);
+}
+.cal-test-file {
+  font-size: 0.8125rem;
+  color: var(--color-sage-light);
+}
 "#;
 
 #[component]
@@ -199,6 +326,7 @@ pub fn CalendarPage() -> impl IntoView {
     let (page_error, set_page_error) = signal(false);
     let (week_start, set_week_start) = signal(monday_of(today_naive()));
     let (reload, set_reload) = signal(0u32);
+    let (selected_event_id, set_selected_event_id) = signal::<Option<String>>(None);
 
     // Product + auth gate
     Effect::new({
@@ -441,7 +569,15 @@ pub fn CalendarPage() -> impl IntoView {
                                         <WeekView
                                             week_start=week_start
                                             events=events
+                                            selected_event_id=selected_event_id
                                             on_events_change=Callback::new(move |evts| set_events.set(evts))
+                                            on_event_select=Callback::new(move |id| set_selected_event_id.set(Some(id)))
+                                        />
+                                        <CalendarToolsPanel
+                                            calendar_id=selected_id
+                                            selected_event_id=selected_event_id
+                                            week_start=week_start
+                                            on_reload=Callback::new(move |_: ()| set_reload.update(|n| *n += 1))
                                         />
                                     }.into_any()
                                 } else {

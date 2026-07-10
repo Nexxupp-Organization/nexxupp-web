@@ -39,7 +39,7 @@ pub use calendar::{
     CreateReminderRequest, CreateShareLinkRequest, EventExceptionResponse, EventResponse,
     IcsImportResponse, InviteAttendeeRequest, InviteMemberRequest, MemberResponse, MemberRole,
     OnlineMembersResponse, RecurrenceFrequency, RecurrenceRequest, RecurrenceResponse,
-    ReminderResponse, ShareLinkResponse, SuggestAlternativeTimeRequest,
+    ReminderResponse, ShareLinkResponse, ShareTokenViewResponse, SuggestAlternativeTimeRequest,
     SuggestAlternativeTimeResponse, TransferOwnershipRequest, UpdateCalendarRequest,
     UpdateEventRequest, UpdateMemberRoleRequest, WsNotification, WsOutboundMessage,
 };
