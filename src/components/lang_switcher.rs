@@ -1,3 +1,5 @@
+//! Language switcher control (trigger + open state). Dropdown UI lives in `lang_dropdown`.
+
 use leptos::ev;
 use leptos::html::Div;
 use leptos::leptos_dom::helpers::window_event_listener_untyped;
@@ -5,6 +7,7 @@ use leptos::prelude::*;
 use leptos_router::hooks::{use_location, use_navigate};
 use wasm_bindgen::JsCast;
 
+use crate::components::lang_dropdown::LangDropdown;
 use crate::i18n::{I18n, Locale, save_locale, switch_locale_path, translate};
 
 #[component]
@@ -12,8 +15,8 @@ fn GlobeIcon(#[prop(optional, into)] class: String) -> impl IntoView {
     view! {
         <svg
             class=class
-            width="13"
-            height="13"
+            width="14"
+            height="14"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -31,24 +34,6 @@ fn GlobeIcon(#[prop(optional, into)] class: String) -> impl IntoView {
 }
 
 #[component]
-fn CheckIcon() -> impl IntoView {
-    view! {
-        <svg
-            class="w-3 h-3 shrink-0 text-brand"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-        >
-            <path d="M20 6 9 17l-5-5"/>
-        </svg>
-    }
-}
-
-#[component]
 pub fn LangSwitcher() -> impl IntoView {
     let i18n = I18n::use_ctx();
     let location = use_location();
@@ -61,7 +46,7 @@ pub fn LangSwitcher() -> impl IntoView {
         save_locale(locale);
         i18n.locale.set(locale);
         set_open.set(false);
-        let _ = navigate(&path, Default::default());
+        navigate(&path, Default::default());
     });
 
     Effect::new(move |_| {
@@ -85,19 +70,19 @@ pub fn LangSwitcher() -> impl IntoView {
                 set_open.set(false);
                 return;
             };
-            if let Some(root_el) = root.as_ref() {
-                if root_el.contains(Some(target_node)) {
-                    return;
-                }
+            if let Some(root_el) = root.as_ref()
+                && root_el.contains(Some(target_node))
+            {
+                return;
             }
             set_open.set(false);
         });
 
         let key_handle = window_event_listener_untyped("keydown", move |ev| {
-            if let Some(key_ev) = ev.dyn_ref::<web_sys::KeyboardEvent>() {
-                if key_ev.key() == "Escape" {
-                    set_open.set(false);
-                }
+            if let Some(key_ev) = ev.dyn_ref::<web_sys::KeyboardEvent>()
+                && key_ev.key() == "Escape"
+            {
+                set_open.set(false);
             }
         });
 
@@ -108,13 +93,84 @@ pub fn LangSwitcher() -> impl IntoView {
     });
 
     view! {
+        <style>
+            "
+            .lang-trigger {
+                display: inline-flex;
+                height: 2.25rem;
+                align-items: center;
+                gap: 0.4rem;
+                border-radius: 9999px;
+                border: 1px solid rgb(255 255 255 / 0.12);
+                background: rgb(255 255 255 / 0.04);
+                padding: 0 0.75rem 0 0.65rem;
+                color: #a3a3a3;
+                font-size: 13px;
+                font-weight: 500;
+                letter-spacing: -0.01em;
+                line-height: 1;
+                transition:
+                    color 180ms cubic-bezier(0.32, 0.72, 0, 1),
+                    background-color 180ms cubic-bezier(0.32, 0.72, 0, 1),
+                    border-color 180ms cubic-bezier(0.32, 0.72, 0, 1),
+                    box-shadow 180ms cubic-bezier(0.32, 0.72, 0, 1),
+                    transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+            }
+            .lang-trigger:hover {
+                color: #ffffff;
+                background: rgb(255 255 255 / 0.08);
+                border-color: rgb(255 255 255 / 0.18);
+            }
+            .lang-trigger[data-open='true'] {
+                color: #ffffff;
+                background: rgb(255 255 255 / 0.1);
+                border-color: rgb(255 255 255 / 0.22);
+                box-shadow: 0 0 0 3px rgb(255 255 255 / 0.06);
+            }
+            .lang-trigger:focus-visible {
+                outline: none;
+                box-shadow: 0 0 0 2px #000, 0 0 0 4px rgb(255 255 255 / 0.35);
+            }
+            .lang-trigger:active {
+                transform: scale(0.98);
+            }
+            .lang-trigger__code {
+                font-family: 'IBM Plex Mono', ui-monospace, monospace;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: inherit;
+                opacity: 0.9;
+            }
+            .lang-trigger__name {
+                max-width: 5.5rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .lang-trigger__chevron {
+                width: 0.625rem;
+                height: 0.625rem;
+                flex-shrink: 0;
+                opacity: 0.7;
+                transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease;
+            }
+            .lang-trigger[data-open='true'] .lang-trigger__chevron {
+                transform: rotate(180deg);
+                opacity: 1;
+            }
+            @media (max-width: 639px) {
+                .lang-trigger__name { display: none; }
+            }
+            "
+        </style>
+
         <div class="relative shrink-0" node_ref=root_ref>
             <button
                 type="button"
-                class=move || format!(
-                    "lang-switcher-btn group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 min-h-[32px] text-[12px] font-medium tracking-tight text-brand transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas {}",
-                    if open.get() { "lang-switcher-btn--open" } else { "" }
-                )
+                class="lang-trigger"
+                data-open=move || if open.get() { "true" } else { "false" }
                 aria-label=move || translate(i18n.locale.get(), "nav.lang")
                 aria-expanded=move || open.get().to_string()
                 aria-haspopup="listbox"
@@ -123,22 +179,19 @@ pub fn LangSwitcher() -> impl IntoView {
                     set_open.update(|v| *v = !*v);
                 }
             >
-                <GlobeIcon class="shrink-0 text-sage group-hover:text-brand transition-colors duration-200".to_string()/>
-                <span class="font-mono text-[10px] font-semibold tracking-[0.08em] text-brand/90 uppercase">
+                <GlobeIcon class="shrink-0 opacity-90".to_string()/>
+                <span class="lang-trigger__code">
                     {move || i18n.locale.get().short_code()}
                 </span>
-                <span class="hidden sm:inline max-w-[88px] truncate text-[12px] font-normal text-sage-dark">
+                <span class="lang-trigger__name">
                     {move || translate(i18n.locale.get(), i18n.locale.get().lang_key())}
                 </span>
                 <svg
-                    class=move || format!(
-                        "w-2.5 h-2.5 shrink-0 text-sage-light transition-transform duration-200 {}",
-                        if open.get() { "rotate-180" } else { "" }
-                    )
+                    class="lang-trigger__chevron"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2"
+                    stroke-width="2.25"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     aria-hidden="true"
@@ -148,57 +201,7 @@ pub fn LangSwitcher() -> impl IntoView {
             </button>
 
             <Show when=move || open.get()>
-                <div class="lang-dropdown-anchor absolute z-[60] start-0 end-auto sm:end-0 top-full pt-2">
-                    <div class="lang-dropdown-caret absolute start-4 sm:start-auto sm:end-4 top-1 w-2.5 h-2.5 rotate-45 rounded-[2px]"></div>
-
-                    <div class="lang-dropdown-panel relative w-[min(196px,calc(100vw-2.5rem))] overflow-hidden">
-                        <div class="lang-dropdown-header px-3 pt-2.5 pb-2">
-                            <span class="text-[9px] font-semibold uppercase tracking-[0.14em] text-sage-light">
-                                {move || translate(i18n.locale.get(), "nav.lang")}
-                            </span>
-                        </div>
-
-                        <div
-                            role="listbox"
-                            class="lang-dropdown-scroll max-h-[min(240px,50dvh)] overflow-y-auto px-1.5 pb-1.5"
-                        >
-                            {Locale::ALL
-                                .into_iter()
-                                .map(|locale| {
-                                    let is_active = move || i18n.locale.get() == locale;
-                                    view! {
-                                        <button
-                                            type="button"
-                                            role="option"
-                                            aria-selected=move || is_active().to_string()
-                                            class=move || format!(
-                                                "lang-dropdown-item group/item flex items-center gap-2 w-full text-start px-2.5 py-2 rounded-[10px] text-[13px] tracking-tight transition-all duration-150 {}",
-                                                if is_active() {
-                                                    "lang-dropdown-item--active text-brand font-medium"
-                                                } else {
-                                                    "text-[#1a1a1a] hover:text-brand"
-                                                }
-                                            )
-                                            on:click=move |_| switch_to.run(locale)
-                                        >
-                                            <span class="w-3.5 shrink-0 flex items-center justify-center">
-                                                <Show when=is_active fallback=|| view! { <span class="w-3 h-3"></span> }>
-                                                    <CheckIcon/>
-                                                </Show>
-                                            </span>
-                                            <span class="flex-1 min-w-0 truncate">
-                                                {move || translate(i18n.locale.get(), locale.lang_key())}
-                                            </span>
-                                            <span class="font-mono text-[9px] font-semibold tracking-[0.1em] uppercase text-sage-light group-hover/item:text-sage">
-                                                {locale.short_code()}
-                                            </span>
-                                        </button>
-                                    }
-                                })
-                                .collect_view()}
-                        </div>
-                    </div>
-                </div>
+                <LangDropdown on_select=switch_to />
             </Show>
         </div>
     }

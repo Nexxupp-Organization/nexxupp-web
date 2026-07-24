@@ -2,842 +2,18 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::components::A;
 
-use crate::api::{ApiClient, ApiError, ProductCatalogItem, ProductUserStatus, UserProductsResponse};
+use crate::api::{
+    ApiClient, ApiError, ProductCatalogItem, ProductUserStatus, UserProductsResponse,
+};
 use crate::i18n::{I18n, translate};
 use crate::soft_load::{await_min_skeleton, loading_started};
 
 const ENABLE_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
 const ENABLE_HEADLINE: &str = "w-full max-w-none sm:max-w-[36rem] md:max-w-[38rem] lg:max-w-[36rem] xl:max-w-[38rem] text-[2.375rem] sm:text-[2.625rem] md:text-[2.875rem] lg:text-[3.125rem] xl:text-[3.375rem] font-semibold leading-[1.14] sm:leading-[1.12] lg:leading-[1.15] tracking-[-0.02em] lg:tracking-[-0.025em] text-left text-hero";
 const ENABLE_HERO_IMAGE: &str = "/hero/hero.png";
-const ENABLE_PANEL: &str = "enable-hero-panel block w-full rounded-2xl border border-line bg-canvas-muted";
+const ENABLE_PANEL: &str =
+    "sm:py-[2.25rem] sm:px-8 sm:rounded-2xl sm:min-h-[280px] lg:py-11 lg:px-10 lg:rounded-2xl p-4 rounded-2xl block w-full border border-line bg-canvas-muted";
 
-const ENABLE_STYLES: &str = r#"
-.enable-editorial {
-  --enable-mono: "IBM Plex Mono", ui-monospace, monospace;
-}
-
-.enable-stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .enable-stats {
-    margin-top: 2.5rem;
-  }
-}
-
-.enable-mobile-account {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 2.75rem;
-  margin-top: 1.25rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 0.85rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-sage-dark);
-  text-decoration: none;
-  transition: color 180ms ease, border-color 180ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.enable-mobile-account svg {
-  flex-shrink: 0;
-  opacity: 0.55;
-}
-
-.enable-desktop-account {
-  display: none;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 2rem;
-  align-self: flex-start;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-sage-dark);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.enable-desktop-account svg {
-  flex-shrink: 0;
-  opacity: 0.55;
-}
-
-@media (min-width: 1024px) {
-  .enable-mobile-account {
-    display: none;
-  }
-
-  .enable-desktop-account {
-    display: inline-flex;
-  }
-}
-
-.enable-stat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  font-family: var(--enable-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--color-sage);
-}
-
-.enable-stat-pill strong {
-  font-weight: 600;
-  color: var(--color-hero);
-}
-
-.enable-setup-notice {
-  flex: 1 1 100%;
-  width: auto;
-  padding: 0.75rem 0.9rem;
-  border-radius: 0.85rem;
-  background: color-mix(in srgb, #e8c468 10%, var(--color-canvas));
-  border: 1px solid color-mix(in srgb, #e8c468 24%, var(--color-line));
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--color-sage-dark);
-}
-
-.enable-hero-panel {
-  padding: 1rem;
-  border-radius: 1rem;
-  animation: enable-panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-}
-
-@media (min-width: 640px) {
-  .enable-hero-panel {
-    padding: 2.25rem 2rem;
-    border-radius: 1rem;
-    min-height: 280px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .enable-hero-panel {
-    padding: 2.75rem 2.5rem;
-    border-radius: 1rem;
-  }
-}
-
-@keyframes enable-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.enable-panel-head {
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid var(--color-line);
-}
-
-@media (min-width: 640px) {
-  .enable-panel-head {
-    padding-bottom: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-}
-
-.enable-panel-title {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--color-hero);
-  margin-bottom: 0.4rem;
-}
-
-@media (min-width: 640px) {
-  .enable-panel-title {
-    font-size: 1.125rem;
-  }
-}
-
-.enable-panel-lead {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--color-sage);
-  max-width: 40rem;
-}
-
-@media (min-width: 640px) {
-  .enable-panel-lead {
-    font-size: 0.875rem;
-  }
-}
-
-.enable-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.products-showcase-card {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  padding: 1.25rem;
-  border-radius: 1.125rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  animation: enable-card-in 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: border-color 220ms ease, box-shadow 220ms ease;
-}
-
-.products-showcase-card:hover {
-  border-color: color-mix(in srgb, var(--color-brand) 20%, var(--color-line));
-  box-shadow: 0 14px 36px -12px color-mix(in srgb, var(--color-brand) 12%, transparent);
-}
-
-.products-showcase-card--busy {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-@media (min-width: 768px) {
-  .products-showcase-card {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    align-items: start;
-    gap: 2rem;
-    padding: 1.75rem 2rem;
-  }
-}
-
-@keyframes enable-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.products-showcase-visual {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.85rem;
-}
-
-@media (min-width: 768px) {
-  .products-showcase-visual {
-    align-items: center;
-    padding-top: 0.25rem;
-  }
-}
-
-.products-monogram {
-  flex-shrink: 0;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--color-brand) 12%, var(--color-canvas-elevated)),
-    color-mix(in srgb, var(--color-brand) 4%, var(--color-canvas))
-  );
-  border: 1px solid color-mix(in srgb, var(--color-brand) 18%, var(--color-line));
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-brand);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
-}
-
-@media (min-width: 768px) {
-  .products-monogram {
-    width: 5.5rem;
-    height: 5.5rem;
-    font-size: 1.75rem;
-    border-radius: 1.375rem;
-  }
-}
-
-.products-showcase-slug {
-  font-family: var(--enable-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-sage-faint);
-}
-
-.products-showcase-body {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.products-showcase-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-}
-
-.products-showcase-tag {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-sage-light);
-}
-
-.products-showcase-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.28rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--color-brand) 20%, var(--color-line));
-  background: color-mix(in srgb, var(--color-brand) 7%, var(--color-canvas));
-  font-family: var(--enable-mono);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-brand);
-}
-
-.products-showcase-status--muted {
-  border-color: var(--color-line);
-  background: color-mix(in srgb, var(--color-line) 12%, var(--color-canvas));
-  color: var(--color-sage-light);
-}
-
-.products-showcase-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-brand);
-}
-
-.products-showcase-name {
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-  color: var(--color-hero);
-}
-
-@media (min-width: 640px) {
-  .products-showcase-name {
-    font-size: 1.75rem;
-  }
-}
-
-.products-showcase-desc {
-  font-size: 0.9375rem;
-  font-weight: 300;
-  line-height: 1.65;
-  color: var(--color-sage);
-  max-width: 40rem;
-}
-
-.products-showcase-date {
-  margin-top: -0.35rem;
-  font-family: var(--enable-mono);
-  font-size: 0.6875rem;
-  color: var(--color-sage-faint);
-}
-
-.products-showcase-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  padding-top: 0.25rem;
-}
-
-.products-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 2.5rem;
-  padding: 0.55rem 1rem;
-  border-radius: 0.65rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
-}
-
-.products-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.products-btn-primary {
-  background: var(--color-brand);
-  color: var(--color-canvas);
-  border: 1px solid var(--color-brand);
-}
-
-.products-btn-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-brand) 88%, black);
-  border-color: color-mix(in srgb, var(--color-brand) 88%, black);
-}
-
-.products-btn-ghost {
-  background: transparent;
-  color: var(--color-sage-dark);
-  border: 1px solid var(--color-line);
-}
-
-.products-btn-ghost:hover:not(:disabled) {
-  color: var(--color-brand);
-  border-color: color-mix(in srgb, var(--color-brand) 24%, var(--color-line));
-  background: color-mix(in srgb, var(--color-brand) 4%, var(--color-canvas));
-}
-
-.enable-showcase-skel {
-  border-radius: 1.125rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  padding: 1.25rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .enable-showcase-skel {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    padding: 1.75rem 2rem;
-    gap: 2rem;
-  }
-}
-
-@media (max-width: 639px) {
-  .products-showcase-actions {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .products-showcase-actions .enable-btn,
-  .products-showcase-actions .products-btn {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .enable-btn-content {
-    min-width: 0;
-    width: 100%;
-  }
-
-  .enable-panel-head {
-    margin-bottom: 1.25rem;
-  }
-
-  .enable-panel-title {
-    font-size: 1rem;
-  }
-
-  .enable-panel-lead {
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-
-  .enable-stats {
-    gap: 0.4rem;
-  }
-
-  .enable-stat-pill {
-    font-size: 0.625rem;
-    padding: 0.4rem 0.65rem;
-  }
-
-  .enable-setup-notice {
-    font-size: 0.8125rem;
-    padding: 0.65rem 0.75rem;
-  }
-
-  .enable-gate {
-    min-height: 0;
-    padding: 1.25rem 0.25rem;
-  }
-
-  .enable-gate-title {
-    font-size: 1.25rem;
-  }
-
-  .enable-gate-body {
-    font-size: 0.875rem;
-    line-height: 1.55;
-  }
-
-  .enable-loading-panel {
-    min-height: 10rem;
-    border-radius: 1rem;
-  }
-
-  .enable-modal-backdrop {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .enable-modal {
-    max-width: none;
-    border-radius: 1.25rem 1.25rem 0 0;
-    padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom, 0px));
-    max-height: 92dvh;
-    overflow-y: auto;
-  }
-
-  .enable-modal-actions {
-    flex-direction: column-reverse;
-    gap: 0.5rem;
-  }
-
-  .enable-modal-actions .enable-btn {
-    width: 100%;
-  }
-}
-
-.enable-btn {
-  position: relative;
-  min-height: 2.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 280ms ease,
-    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.enable-btn:active:not(:disabled):not(.enable-btn--loading) {
-  transform: scale(0.97);
-}
-
-.enable-btn:disabled:not(.enable-btn--loading) {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.enable-btn--loading {
-  cursor: wait;
-}
-
-.enable-btn-content {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 5.75rem;
-  min-height: 1.3rem;
-}
-
-.enable-btn-face {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  white-space: nowrap;
-  transition:
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.enable-btn-face--idle {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.enable-btn-face--busy {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform: translateY(5px) scale(0.96);
-  pointer-events: none;
-}
-
-.enable-btn--loading .enable-btn-face--idle {
-  opacity: 0;
-  transform: translateY(-5px) scale(0.96);
-}
-
-.enable-btn--loading .enable-btn-face--busy {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.enable-spinner {
-  width: 0.95rem;
-  height: 0.95rem;
-  flex-shrink: 0;
-  animation: enable-spin 0.85s linear infinite;
-}
-
-@keyframes enable-spin {
-  to { transform: rotate(360deg); }
-}
-
-.enable-btn-primary {
-  color: var(--color-canvas);
-  background: var(--color-brand);
-  border: 1px solid var(--color-brand);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-brand) 18%, transparent);
-}
-
-.enable-btn-primary:hover:not(:disabled) {
-  background: var(--color-hero);
-}
-
-.enable-btn-danger {
-  color: var(--color-sage-dark);
-  background: transparent;
-  border: 1px solid var(--color-line);
-}
-
-.enable-btn-danger:hover:not(:disabled) {
-  color: var(--color-brand);
-  border-color: color-mix(in srgb, var(--color-brand) 35%, var(--color-line));
-}
-
-.enable-empty,
-.enable-error {
-  text-align: center;
-  padding: 2.5rem 1.5rem;
-  color: var(--color-sage);
-  font-weight: 300;
-  border-radius: 1rem;
-  border: 1px dashed color-mix(in srgb, var(--color-line) 90%, transparent);
-  background: color-mix(in srgb, var(--color-canvas) 50%, transparent);
-}
-
-.enable-loading-panel {
-  border-radius: 1rem;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-line) 20%, transparent) 0%,
-    color-mix(in srgb, var(--color-line) 38%, transparent) 50%,
-    color-mix(in srgb, var(--color-line) 20%, transparent) 100%
-  );
-  background-size: 200% 100%;
-  animation: enable-skeleton 1.6s ease-in-out infinite 120ms;
-}
-
-@keyframes enable-skeleton {
-  0% { background-position: 120% 0; }
-  100% { background-position: -120% 0; }
-}
-
-.enable-gate {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1rem;
-}
-
-@media (min-width: 640px) {
-  .enable-gate {
-    min-height: 280px;
-    padding: 3rem 2rem;
-  }
-}
-
-.enable-gate-card {
-  text-align: center;
-  width: 100%;
-  max-width: 26rem;
-  animation: enable-gate-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes enable-gate-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.enable-skel {
-  background: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--color-line) 45%, transparent) 20%,
-    color-mix(in srgb, var(--color-line) 85%, transparent) 40%,
-    color-mix(in srgb, var(--color-line) 45%, transparent) 60%
-  );
-  background-size: 200% 100%;
-  animation: enable-skeleton 1.6s ease-in-out infinite;
-  border-radius: 0.75rem;
-}
-
-.enable-gate-icon {
-  width: 3.25rem;
-  height: 3.25rem;
-  margin: 0 auto 1.25rem;
-  border-radius: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-brand);
-  background: color-mix(in srgb, var(--color-brand) 8%, var(--color-canvas));
-  border: 1px solid color-mix(in srgb, var(--color-brand) 12%, var(--color-line));
-}
-
-.enable-gate-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-hero);
-  margin-bottom: 0.75rem;
-}
-
-.enable-gate-body {
-  font-size: 0.9375rem;
-  font-weight: 300;
-  line-height: 1.65;
-  color: var(--color-sage);
-  margin-bottom: 1.5rem;
-}
-
-.enable-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-  background: color-mix(in srgb, var(--color-hero) 42%, transparent);
-  backdrop-filter: blur(4px);
-  animation: enable-backdrop-in 280ms ease both;
-}
-
-@keyframes enable-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.enable-modal {
-  width: 100%;
-  max-width: 28rem;
-  border-radius: 1.25rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  padding: 1.5rem;
-  box-shadow: 0 24px 48px color-mix(in srgb, var(--color-hero) 18%, transparent);
-  animation: enable-modal-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes enable-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.enable-modal-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-hero);
-  margin-bottom: 0.75rem;
-}
-
-.enable-modal-warning {
-  font-size: 0.9375rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--color-sage);
-  margin-bottom: 1.25rem;
-}
-
-.enable-modal-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-}
-
-.enable-modal-label {
-  font-family: var(--enable-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-sage-light);
-}
-
-.enable-modal-input {
-  min-height: 2.75rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas-muted);
-  color: var(--color-hero);
-  font-size: 0.9375rem;
-}
-
-.enable-modal-input:focus {
-  outline: none;
-  border-color: color-mix(in srgb, var(--color-brand) 35%, var(--color-line));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 12%, transparent);
-}
-
-.enable-modal-error {
-  font-size: 0.875rem;
-  color: var(--color-brand);
-  margin-bottom: 0.75rem;
-}
-
-.enable-modal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  margin-top: 0.25rem;
-}
-
-"#;
 
 #[derive(Clone)]
 struct PendingDelete {
@@ -881,7 +57,7 @@ fn format_product_date(raw: &str) -> String {
 #[component]
 fn EnableSpinner() -> impl IntoView {
     view! {
-        <svg class="enable-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg class="w-[0.95rem] h-[0.95rem] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" opacity="0.22"/>
             <path
                 d="M21 12a9 9 0 0 0-9-9"
@@ -907,8 +83,8 @@ fn AnimatedButton(
         <button
             type=if submit { "submit" } else { "button" }
             class=move || format!(
-                "enable-btn products-btn {btn_class} {}",
-                if loading.get() { "enable-btn--loading" } else { "" }
+                "relative min-h-10 py-2 px-4 rounded-xl text-sm font-semibold cursor-pointer inline-flex items-center justify-center transition-all gap-[0.4rem] rounded-[0.65rem] font-medium no-underline {btn_class} {}",
+                ""
             )
             disabled=move || disabled.get() || loading.get()
             on:click=move |ev| {
@@ -921,11 +97,11 @@ fn AnimatedButton(
                 let _ = ev;
             }
         >
-            <span class="enable-btn-content">
-                <span class="enable-btn-face enable-btn-face--idle">
+            <span class="max-sm:min-w-0 max-sm:w-full relative inline-flex items-center justify-center min-w-[5.75rem] min-h-[1.3rem]">
+                <span class="inline-flex items-center justify-center gap-[0.45rem] whitespace-nowrap transition-all opacity-100">
                     {move || idle_text.get()}
                 </span>
-                <span class="enable-btn-face enable-btn-face--busy">
+                <span class="inline-flex items-center justify-center gap-[0.45rem] whitespace-nowrap transition-all absolute inset-0 opacity-0 pointer-events-none">
                     <EnableSpinner />
                     {move || busy_text.get()}
                 </span>
@@ -934,10 +110,7 @@ fn AnimatedButton(
     }
 }
 
-#[component]
-fn EnableStyles() -> impl IntoView {
-    view! { <style>{ENABLE_STYLES}</style> }
-}
+
 
 #[component]
 fn EnableStatsRow(response: UserProductsResponse) -> impl IntoView {
@@ -947,17 +120,17 @@ fn EnableStatsRow(response: UserProductsResponse) -> impl IntoView {
     let needs_setup = response.needs_setup;
 
     view! {
-        <div class="enable-stats">
-            <span class="enable-stat-pill">
+        <div class="sm:mt-10 max-sm:gap-[0.4rem] flex items-center gap-2 mt-5">
+            <span class="max-sm:text-[0.625rem] max-sm:py-[0.4rem] max-sm:px-2.5 inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
                 <span>{move || translate(i18n.locale.get(), "enable.stats.enabled")}</span>
                 <strong>{enabled.to_string()}</strong>
             </span>
-            <span class="enable-stat-pill">
+            <span class="max-sm:text-[0.625rem] max-sm:py-[0.4rem] max-sm:px-2.5 inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
                 <span>{move || translate(i18n.locale.get(), "enable.stats.catalog")}</span>
                 <strong>{total.to_string()}</strong>
             </span>
             {needs_setup.then(|| view! {
-                <p class="enable-setup-notice">
+                <p class="max-sm:text-[13px] max-sm:py-2.5 max-sm:px-3 flex-1 w-auto py-3 px-3.5 rounded-[0.85rem] bg-[color-mix(in_srgb,#e8c46810%,var(--color-canvas))] border border-line/70 text-sm leading-normal text-sage-dark">
                     {move || translate(i18n.locale.get(), "enable.setup_required")}
                 </p>
             })}
@@ -991,21 +164,21 @@ fn DeleteConfirmModal(
 
     view! {
         <div
-            class="enable-modal-backdrop"
+            class="max-sm:items-end max-sm:p-0 fixed inset-0 z-[60] flex items-center justify-center p-5 bg-[color-mix(in_srgb,var(--color-hero)42%,transparent)]"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="enable-delete-title"
+            aria-labelledby=""
             on:click=move |ev| {
                 if ev.target() == ev.current_target() {
                     on_cancel.run(());
                 }
             }
         >
-            <div class="enable-modal" on:click=|ev: leptos::ev::MouseEvent| ev.stop_propagation()>
-                <h2 id="enable-delete-title" class="enable-modal-title">
+            <div class="max-sm:max-w-[none] max-sm:rounded-[1.25rem 1.25rem 0 0] max-sm:overflow-y-auto w-full max-w-[28rem] rounded-[1.25rem] border border-line bg-canvas p-6 shadow-sm" on:click=|ev: leptos::ev::MouseEvent| ev.stop_propagation()>
+                <h2 id="" class="text-xl font-semibold tracking-tight text-hero mb-3">
                     {move || translate(i18n.locale.get(), "enable.delete.title")}
                 </h2>
-                <p class="enable-modal-warning">{warning}</p>
+                <p class="text-[15px] font-light leading-relaxed text-sage mb-5">{warning}</p>
 
                 <form
                     class="space-y-0"
@@ -1016,13 +189,13 @@ fn DeleteConfirmModal(
                         }
                     }
                 >
-                    <div class="enable-modal-field">
-                        <label class="enable-modal-label" for="enable-delete-confirm">
+                    <div class="flex flex-col gap-[0.4rem] mb-4">
+                        <label class="font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-sage-light" for="">
                             {move || translate(i18n.locale.get(), "enable.delete.confirm_label")}
                         </label>
                         <input
-                            id="enable-delete-confirm"
-                            class="enable-modal-input"
+                            id=""
+                            class="min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas-muted text-hero text-[15px]"
                             type="text"
                             autocomplete="off"
                             placeholder=move || translate(i18n.locale.get(), "enable.delete.confirm_placeholder")
@@ -1030,13 +203,13 @@ fn DeleteConfirmModal(
                         />
                     </div>
 
-                    <div class="enable-modal-field">
-                        <label class="enable-modal-label" for="enable-delete-password">
+                    <div class="flex flex-col gap-[0.4rem] mb-4">
+                        <label class="font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-sage-light" for="">
                             {move || translate(i18n.locale.get(), password_label_key())}
                         </label>
                         <input
-                            id="enable-delete-password"
-                            class="enable-modal-input"
+                            id=""
+                            class="min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas-muted text-hero text-[15px]"
                             type="password"
                             autocomplete="current-password"
                             placeholder=move || translate(i18n.locale.get(), "enable.delete.password_placeholder")
@@ -1045,13 +218,13 @@ fn DeleteConfirmModal(
                     </div>
 
                     {move || delete_error.get().map(|message| view! {
-                        <p class="enable-modal-error" role="alert">{message}</p>
+                        <p class="text-sm text-brand mb-3" role="alert">{message}</p>
                     })}
 
-                    <div class="enable-modal-actions">
+                    <div class="max-sm:gap-2 flex items-center justify-end gap-[0.6rem] mt-1">
                         <button
                             type="button"
-                            class="enable-btn enable-btn-danger"
+                            class="relative min-h-10 py-2 px-4 rounded-xl text-sm font-semibold cursor-pointer inline-flex items-center justify-center transition-all text-sage-dark bg-transparent border border-line"
                             disabled=move || busy.get()
                             on:click=move |_| on_cancel.run(())
                         >
@@ -1061,7 +234,7 @@ fn DeleteConfirmModal(
                             submit=true
                             loading=Signal::derive(move || busy.get())
                             disabled=Signal::derive(|| false)
-                            btn_class="enable-btn-primary"
+                            btn_class="text-canvas bg-brand border border-brand shadow-sm"
                             idle_text=Signal::derive(move || translate(i18n.locale.get(), "enable.delete.submit"))
                             busy_text=Signal::derive(move || translate(i18n.locale.get(), "enable.delete.deleting"))
                         />
@@ -1076,28 +249,28 @@ fn DeleteConfirmModal(
 fn EnableLoadingSkeleton() -> impl IntoView {
     view! {
         <div class=ENABLE_PANEL aria-busy="true" aria-live="polite">
-            <div class="enable-panel-head space-y-3">
-                <div class="enable-skel h-7 w-48"></div>
-                <div class="enable-skel h-4 w-full max-w-xl"></div>
-                <div class="enable-skel h-4 w-5/6 max-w-lg"></div>
+            <div class="sm:pb-6 sm:mb-6 max-sm:mb-5 pb-5 mb-5 border-b border-line space-y-3">
+                <div class="rounded-xl h-7 w-48"></div>
+                <div class="rounded-xl h-4 w-full max-w-xl"></div>
+                <div class="rounded-xl h-4 w-5/6 max-w-lg"></div>
             </div>
-            <div class="enable-list pt-2">
+            <div class="flex flex-col gap-5 pt-2">
                 {(0..3).map(|_| view! {
-                    <div class="enable-showcase-skel">
+                    <div class="md:grid-cols-[7.5rem_minmax(0,_1fr)] md:py-7 md:px-8 md:gap-8 rounded-[1.125rem] border border-line bg-canvas p-5 grid grid-cols-1 gap-6">
                         <div class="flex flex-col items-start gap-3 md:items-center">
-                            <div class="enable-skel h-[4.5rem] w-[4.5rem] md:h-[5.5rem] md:w-[5.5rem] rounded-[1.25rem]"></div>
-                            <div class="enable-skel h-3 w-16"></div>
+                            <div class="rounded-xl h-[4.5rem] w-[4.5rem] md:h-[5.5rem] md:w-[5.5rem] rounded-[1.25rem]"></div>
+                            <div class="rounded-xl h-3 w-16"></div>
                         </div>
                         <div class="space-y-3 min-w-0">
                             <div class="flex gap-2">
-                                <div class="enable-skel h-3 w-20"></div>
-                                <div class="enable-skel h-5 w-24 rounded-full"></div>
+                                <div class="rounded-xl h-3 w-20"></div>
+                                <div class="rounded-xl h-5 w-24 rounded-full"></div>
                             </div>
-                            <div class="enable-skel h-7 w-2/5"></div>
-                            <div class="enable-skel h-3 w-full max-w-md"></div>
+                            <div class="rounded-xl h-7 w-2/5"></div>
+                            <div class="rounded-xl h-3 w-full max-w-md"></div>
                             <div class="flex flex-wrap gap-2 pt-1">
-                                <div class="enable-skel h-10 w-28 rounded-[0.65rem]"></div>
-                                <div class="enable-skel h-10 w-24 rounded-[0.65rem]"></div>
+                                <div class="rounded-xl h-10 w-28 rounded-[0.65rem]"></div>
+                                <div class="rounded-xl h-10 w-24 rounded-[0.65rem]"></div>
                             </div>
                         </div>
                     </div>
@@ -1155,62 +328,59 @@ fn ProductEnableRow(
 
     let can_enable = status == ProductUserStatus::Available || status == ProductUserStatus::Deleted;
     let can_delete = status == ProductUserStatus::Enabled;
-    let row_delay = format!("{}ms", 120 + index.saturating_mul(70));
+    let _row_delay = format!("{}ms", 120 + index.saturating_mul(70));
 
     view! {
         <article
-            class=move || format!(
-                "products-showcase-card{}",
-                if busy_slug.get().as_deref() == Some(slug_busy_row.as_str()) {
-                    " products-showcase-card--busy"
+            class=move || format!(" {}", if busy_slug.get().as_deref() == Some(slug_busy_row.as_str()) {
+                    "opacity-55 pointer-events-none"
                 } else {
                     ""
                 }
             )
-            style=format!("animation-delay: {row_delay};")
         >
-            <div class="products-showcase-visual">
-                <div class="products-monogram" aria-hidden="true">
+            <div class="md:min-h-[100%] relative min-h-[11rem]">
+                <div class="md:absolute md:inset-0 md:min-h-[100%] md:text-[3.25rem] flex items-center justify-center w-full min-h-[11rem] text-[2.75rem] font-semibold tracking-tight text-brand" aria-hidden="true">
                     {initial_of(&name_monogram)}
                 </div>
-                <span class="products-showcase-slug">{slug.clone()}</span>
+                <span class="font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-sage-faint">{slug.clone()}</span>
             </div>
 
-            <div class="products-showcase-body">
-                <div class="products-showcase-meta">
+            <div class="md:py-7 md:px-8 flex flex-col gap-4 min-w-0 p-5">
+                <div class="flex items-center gap-[0.5rem 0.75rem]">
                     {tag_from_api.clone().map(|tag| view! {
-                        <span class="products-showcase-tag">{tag}</span>
+                        <span class="text-[0.6875rem] font-semibold tracking-wider uppercase text-sage-light">{tag}</span>
                     })}
                     {match status {
                         ProductUserStatus::Enabled => view! {
-                            <span class="products-showcase-status">
-                                <span class="products-showcase-status-dot" aria-hidden="true"></span>
+                            <span class="inline-flex items-center gap-[0.35rem] py-[0.28rem] px-[0.6rem] rounded-full border border-line/70 bg-[color-mix(in_srgb,var(--color-brand)7%,var(--color-canvas))] font-mono text-[0.625rem] font-semibold tracking-[0.06em] uppercase text-brand">
+                                <span class="w-[6px] h-[6px] rounded-full bg-brand" aria-hidden="true"></span>
                                 {status_label}
                             </span>
                         }.into_any(),
                         _ => view! {
-                            <span class="products-showcase-status products-showcase-status--muted">
+                            <span class="inline-flex items-center gap-[0.35rem] py-[0.28rem] px-[0.6rem] rounded-full border border-line/70 bg-[color-mix(in_srgb,var(--color-brand)7%,var(--color-canvas))] font-mono text-[0.625rem] font-semibold tracking-[0.06em] uppercase text-brand border-line bg-line/70 text-sage-light">
                                 {status_label}
                             </span>
                         }.into_any(),
                     }}
                 </div>
 
-                <h2 class="products-showcase-name">{name}</h2>
+                <h2 class="sm:text-[1.75rem] text-2xl font-semibold tracking-tight leading-tight text-hero">{name}</h2>
                 {(!description.is_empty()).then(|| view! {
-                    <p class="products-showcase-desc">{description}</p>
+                    <p class="text-[15px] font-light leading-relaxed text-sage max-w-[40rem]">{description}</p>
                 })}
                 {meta_label().map(|label| view! {
-                    <p class="products-showcase-date">{label}</p>
+                    <p class="mt-[-0.35rem] font-mono text-[0.6875rem] text-sage-faint">{label}</p>
                 })}
 
-                <div class="products-showcase-actions">
+                <div class="flex items-center gap-2.5 pt-1">
                     {(status == ProductUserStatus::Enabled).then(|| {
                         let slug_href = slug.clone();
                         view! {
                             <A
                                 href=move || i18n.localize(&format!("/products/{slug_href}"))
-                                attr:class="enable-btn products-btn products-btn-ghost"
+                                attr:class="relative min-h-10 py-2 px-4 rounded-xl text-sm font-semibold cursor-pointer inline-flex items-center justify-center transition-all gap-[0.4rem] rounded-[0.65rem] font-medium no-underline bg-transparent text-sage-dark border border-line"
                             >
                                 <span>{move || translate(i18n.locale.get(), "enable.action.open_product")}</span>
                             </A>
@@ -1220,7 +390,7 @@ fn ProductEnableRow(
                     <AnimatedButton
                         loading=Signal::derive(move || busy_slug.get().as_deref() == Some(slug_busy_label.as_str()))
                         disabled=Signal::derive(move || !can_enable)
-                        btn_class="products-btn-primary"
+                        btn_class="bg-brand text-canvas border border-brand"
                         idle_text=Signal::derive(move || translate(i18n.locale.get(), "enable.action.enable"))
                         busy_text=Signal::derive(move || translate(i18n.locale.get(), "enable.action.enabling"))
                         on_click=Callback::new(move |_: ()| on_enable.run(slug_for_enable.clone()))
@@ -1230,7 +400,7 @@ fn ProductEnableRow(
                         <button
                             type="button"
                             class=move || format!(
-                                "enable-btn products-btn products-btn-ghost {}",
+                                "relative min-h-10 py-2 px-4 rounded-xl text-sm font-semibold cursor-pointer inline-flex items-center justify-center transition-all gap-[0.4rem] rounded-[0.65rem] font-medium no-underline bg-transparent text-sage-dark border border-line {}",
                                 if busy_slug.get().as_deref() == Some(slug_busy_delete_class.as_str()) {
                                     "opacity-60"
                                 } else {
@@ -1303,10 +473,7 @@ pub fn EnablePage() -> impl IntoView {
         }
     });
 
-    Effect::new({
-        let reload = reload.clone();
-        move |_| reload.run(())
-    });
+    Effect::new(move |_| reload.run(()));
 
     let on_enable = Callback::new({
         let api = api.clone();
@@ -1339,7 +506,6 @@ pub fn EnablePage() -> impl IntoView {
 
     let on_confirm_delete = Callback::new({
         let api = api.clone();
-        let close_delete_modal = close_delete_modal.clone();
         move |_: ()| {
             if delete_in_progress.get_untracked() {
                 return;
@@ -1348,19 +514,13 @@ pub fn EnablePage() -> impl IntoView {
             let locale = i18n.locale.get_untracked();
 
             if confirm_text.get().trim() != "DELETE" {
-                set_delete_error.set(Some(translate(
-                    locale,
-                    "enable.delete.error_confirm",
-                )));
+                set_delete_error.set(Some(translate(locale, "enable.delete.error_confirm")));
                 return;
             }
 
             let password = password_or_code.get();
             if password.trim().is_empty() {
-                set_delete_error.set(Some(translate(
-                    locale,
-                    "enable.delete.error_auth",
-                )));
+                set_delete_error.set(Some(translate(locale, "enable.delete.error_auth")));
                 return;
             }
 
@@ -1369,7 +529,6 @@ pub fn EnablePage() -> impl IntoView {
             };
 
             let api = api.clone();
-            let close_delete_modal = close_delete_modal.clone();
             let slug = target.slug.clone();
             set_delete_in_progress.set(true);
             set_delete_error.set(None);
@@ -1405,9 +564,8 @@ pub fn EnablePage() -> impl IntoView {
     });
 
     view! {
-        <section class="enable-editorial w-full overflow-x-hidden">
-            <EnableStyles />
-            {move || pending_delete.get().map(|target| view! {
+        <section class="w-full overflow-x-hidden">
+{move || pending_delete.get().map(|target| view! {
                 <DeleteConfirmModal
                     target=target
                     mfa_enabled=Signal::derive(move || mfa_enabled.get())
@@ -1436,7 +594,7 @@ pub fn EnablePage() -> impl IntoView {
                         <EnableStatsRow response=response />
                     })}
 
-                    <A href=move || i18n.localize("/account") attr:class="enable-desktop-account">
+                    <A href=move || i18n.localize("/account") attr:class="lg:inline-flex max-md:hidden items-center gap-2 mt-8 self-start text-sm font-medium text-sage-dark no-underline">
                         <span>{move || translate(i18n.locale.get(), "enable.sidebar.account")}</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="m9 18 6-6-6-6"/>
@@ -1444,7 +602,7 @@ pub fn EnablePage() -> impl IntoView {
                     </A>
                 </div>
 
-                <A href=move || i18n.localize("/account") attr:class="enable-mobile-account">
+                <A href=move || i18n.localize("/account") attr:class="lg:hidden flex items-center justify-between gap-3 w-full min-h-11 mt-5 py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-sm font-medium text-sage-dark no-underline transition-all">
                     <span>{move || translate(i18n.locale.get(), "enable.sidebar.account")}</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="m9 18 6-6-6-6"/>
@@ -1468,9 +626,9 @@ pub fn EnablePage() -> impl IntoView {
                 } else if load_error.get() {
                     view! {
                         <div class=ENABLE_PANEL>
-                            <div class="enable-gate">
-                                <div class="enable-gate-card">
-                                    <div class="enable-gate-icon" aria-hidden="true">
+                            <div class="max-sm:min-h-0 max-sm:py-5 max-sm:px-1 sm:min-h-[280px] sm:py-12 sm:px-8 flex items-center justify-center py-8 px-4">
+                                <div class="text-center w-full max-w-[26rem]">
+                                    <div class="w-[3.25rem] h-[3.25rem] rounded-2xl flex items-center justify-center text-brand bg-[color-mix(in_srgb,var(--color-brand)8%,var(--color-canvas))] border border-line/70" aria-hidden="true">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
                                             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
                                             <rect x="14" y="3" width="7" height="7" rx="1.5"/>
@@ -1478,10 +636,10 @@ pub fn EnablePage() -> impl IntoView {
                                             <rect x="14" y="14" width="7" height="7" rx="1.5"/>
                                         </svg>
                                     </div>
-                                    <h2 class="enable-gate-title">
+                                    <h2 class="max-sm:text-xl text-2xl font-semibold tracking-tight text-hero mb-3">
                                         {translate(i18n.locale.get(), "enable.title")}
                                     </h2>
-                                    <p class="enable-gate-body">
+                                    <p class="max-sm:text-sm max-sm:leading-relaxed text-[15px] font-light leading-relaxed text-sage mb-6">
                                         {move || if auth_required.get() {
                                             translate(i18n.locale.get(), "enable.error_auth")
                                         } else {
@@ -1497,7 +655,7 @@ pub fn EnablePage() -> impl IntoView {
                                         view! {
                                             <A
                                                 href=move || i18n.localize("/auth")
-                                                attr:class="enable-btn enable-btn-primary inline-flex items-center justify-center w-full"
+                                                attr:class="relative min-h-10 py-2 px-4 rounded-xl text-sm font-semibold cursor-pointer inline-flex items-center justify-center transition-all text-canvas bg-brand border border-brand shadow-sm w-full"
                                             >
                                                 {translate(i18n.locale.get(), "nav.login")}
                                             </A>
@@ -1506,7 +664,7 @@ pub fn EnablePage() -> impl IntoView {
                                         view! {
                                             <button
                                                 type="button"
-                                                class="state-retry-btn w-full"
+                                                class="inline-flex items-center justify-center min-h-10 py-2 px-5 rounded-xl text-sm font-semibold text-canvas bg-brand border border-brand cursor-pointer transition-all w-full"
                                                 on:click=move |_| reload.run(())
                                             >
                                                 {translate(i18n.locale.get(), "enable.action.retry")}
@@ -1520,24 +678,24 @@ pub fn EnablePage() -> impl IntoView {
                 } else if let Some(response) = data.get() {
                     view! {
                         <div class=format!("{ENABLE_PANEL} content-reveal")>
-                            <div class="enable-panel-head">
-                                <h2 class="enable-panel-title">
+                            <div class="sm:pb-6 sm:mb-6 max-sm:mb-5 pb-5 mb-5 border-b border-line">
+                                <h2 class="sm:text-lg max-sm:text-base text-base font-semibold tracking-tight text-hero mb-[0.4rem]">
                                     {translate(i18n.locale.get(), "enable.panel.title")}
                                 </h2>
-                                <p class="enable-panel-lead">
+                                <p class="sm:text-sm max-sm:text-[13px] max-sm:leading-normal text-[13px] font-light leading-relaxed text-sage max-w-[40rem]">
                                     {translate(i18n.locale.get(), "enable.panel.lead")}
                                 </p>
                             </div>
 
                             {if response.products.is_empty() {
                                 view! {
-                                    <div class="enable-empty">
+                                    <div class="text-center py-10 px-6 text-sage font-light rounded-2xl bg-[color-mix(in_srgb,var(--color-canvas)50%,transparent)]">
                                         {translate(i18n.locale.get(), "enable.empty")}
                                     </div>
                                 }.into_any()
                             } else {
                                 view! {
-                                    <div class="enable-list" role="list">
+                                    <div class="flex flex-col gap-5" role="list">
                                         {response.products.into_iter().enumerate().map(|(index, item)| view! {
                                             <ProductEnableRow
                                                 item=item

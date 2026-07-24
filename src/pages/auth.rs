@@ -1,618 +1,39 @@
 use leptos::ev;
 use leptos::prelude::*;
+use leptos_router::NavigateOptions;
 use leptos_router::components::A;
 use leptos_router::hooks::{use_location, use_navigate, use_query_map};
-use leptos_router::NavigateOptions;
 
 use crate::api::{
-    captcha_config_disabled, ApiClient, CaptchaConfigResponse, ForgotPasswordRequest,
-    LoginRequest, MfaVerifyRequest, RegisterRequest, ResetPasswordRequest,
+    ApiClient, CaptchaConfigResponse, ForgotPasswordRequest, LoginRequest, MfaVerifyRequest,
+    RegisterRequest, ResetPasswordRequest, captcha_config_disabled,
 };
 use crate::auth_session::AuthSession;
 use crate::components::TurnstileCaptcha;
-use crate::i18n::{strip_locale_prefix, I18n, translate};
-use crate::pages::auth_helpers::{api_error_message, run_auth_async, schedule_navigate};
+use crate::i18n::{I18n, strip_locale_prefix, translate};
+use crate::pages::auth_helpers::{
+    api_error_message, hard_redirect, run_auth_async, schedule_navigate,
+};
 
-const AUTH_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px] py-12 sm:py-16 md:py-20";
+const AUTH_SHELL: &str =
+    "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px] py-12 sm:py-16 md:py-20";
 const AUTH_ENTRY_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
 const AUTH_HEADER_Y: &str = "pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-6 sm:pb-8 md:pb-10";
 const AUTH_STAGE_Y: &str = "pb-8 sm:pb-10 md:pb-12 lg:pb-14";
 const AUTH_CONTENT_Y: &str = "pb-6 sm:pb-10 md:pb-12 lg:pb-14";
 const AUTH_HERO_IMAGE: &str = "/hero/hero.png";
 const AUTH_HEADLINE: &str = "w-full max-w-none sm:max-w-[36rem] md:max-w-[38rem] lg:max-w-[36rem] xl:max-w-[38rem] text-[2.375rem] sm:text-[2.625rem] md:text-[2.875rem] lg:text-[3.125rem] xl:text-[3.375rem] font-semibold leading-[1.14] sm:leading-[1.12] lg:leading-[1.15] tracking-[-0.02em] lg:tracking-[-0.025em] text-left text-hero";
-const AUTH_PANEL: &str = "auth-hero-panel block w-full rounded-2xl border border-line bg-canvas-muted overflow-hidden";
+const AUTH_PANEL: &str =
+    "sm:py-[2.25rem] sm:px-8 sm:min-h-[280px] lg:py-11 lg:px-10 p-4 rounded-2xl block w-full border border-line bg-canvas-muted overflow-hidden";
 
-const AUTH_PAGE_STYLES: &str = r#"
-.auth-editorial {
-  --auth-mono: "IBM Plex Mono", ui-monospace, monospace;
-}
 
-.auth-stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .auth-stats {
-    margin-top: 2rem;
-  }
-}
-
-.auth-stat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  font-family: var(--auth-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--color-sage);
-}
-
-.auth-stage-in {
-  animation: auth-panel-in 480ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
-}
-
-.auth-hero-panel {
-  padding: 1rem;
-  border-radius: 1rem;
-  animation: auth-panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-}
-
-@media (min-width: 640px) {
-  .auth-hero-panel {
-    padding: 2.25rem 2rem;
-    min-height: 280px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .auth-hero-panel { padding: 2.75rem 2.5rem; }
-}
-
-.auth-shell {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.75rem;
-}
-
-.auth-shell--enter {
-  animation: auth-shell-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@media (min-width: 1024px) {
-  .auth-shell {
-    grid-template-columns: 19rem minmax(0, 1fr);
-    gap: 3rem;
-    align-items: start;
-  }
-}
-
-.auth-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  min-width: 0;
-}
-
-@media (min-width: 1024px) {
-  .auth-sidebar { position: sticky; top: 4.5rem; }
-}
-
-.auth-identity-card {
-  border-radius: 1rem;
-  background: var(--color-canvas);
-  border: 1px solid var(--color-line);
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  animation: auth-shell-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.auth-identity-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
-  animation: auth-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.auth-avatar {
-  flex-shrink: 0;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 0.9rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-hero);
-  background: var(--color-canvas-muted);
-  border: 1px solid var(--color-line);
-}
-
-.auth-identity-id { min-width: 0; flex: 1; }
-
-.auth-identity-label {
-  font-family: var(--auth-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-sage-faint);
-  margin-bottom: 0.35rem;
-}
-
-.auth-identity-title {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
-  color: var(--color-hero);
-}
-
-.auth-identity-status {
-  margin-top: 0.35rem;
-  font-family: var(--auth-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: var(--color-sage-light);
-}
-
-.auth-identity-lead {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--color-sage);
-  animation: auth-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
-}
-
-.auth-metrics {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--color-line);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.auth-metric {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid var(--color-line);
-  animation: auth-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.auth-metric:last-child { border-bottom: none; }
-
-.auth-metric-label {
-  font-family: var(--auth-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-sage-faint);
-}
-
-.auth-metric-value {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-sage-dark);
-  text-align: right;
-}
-
-.auth-tabs {
-  display: flex;
-  gap: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-bottom: 1px solid var(--color-line);
-  animation: auth-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
-}
-
-.auth-tabs::-webkit-scrollbar { display: none; }
-
-@media (min-width: 1024px) {
-  .auth-tabs {
-    flex-direction: column;
-    border-bottom: none;
-    border-right: 1px solid var(--color-line);
-    padding-right: 0.5rem;
-  }
-}
-
-.auth-tab {
-  flex: 1 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0.5rem 0.85rem;
-  margin-bottom: -1px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--color-sage-light);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 280ms ease, border-color 280ms ease, transform 200ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.auth-tab svg {
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-  opacity: 0.55;
-}
-
-@media (min-width: 1024px) {
-  .auth-tab {
-    justify-content: flex-start;
-    margin-bottom: 0;
-    margin-right: -1px;
-    border-bottom: none;
-    border-right: 2px solid transparent;
-    padding: 0.55rem 0.75rem;
-  }
-}
-
-.auth-tab:active:not(.auth-tab--active) { transform: scale(0.97); }
-
-.auth-tab--active {
-  color: var(--color-hero);
-  border-bottom-color: var(--color-hero);
-}
-
-@media (min-width: 1024px) {
-  .auth-tab--active {
-    border-bottom-color: transparent;
-    border-right-color: var(--color-hero);
-  }
-}
-
-.auth-tab--active svg { opacity: 0.8; }
-
-.auth-content {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  animation: auth-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
-}
-
-.auth-panel-card {
-  padding: 0;
-  border: none;
-  background: transparent;
-  animation: auth-panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-}
-
-.auth-panel-card--busy {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.auth-chapter-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.85rem;
-  margin-bottom: 0.6rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.auth-chapter-title {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--color-hero);
-  line-height: 1.3;
-}
-
-@media (min-width: 640px) {
-  .auth-chapter-title { font-size: 1.125rem; }
-}
-
-.auth-chapter-lead {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--color-sage);
-  max-width: 40rem;
-  margin-bottom: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .auth-chapter-lead {
-    font-size: 0.875rem;
-    margin-bottom: 1.5rem;
-  }
-}
-
-.auth-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.auth-field-label {
-  font-family: var(--auth-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-sage-light);
-}
-
-.auth-input {
-  min-height: 2.9rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 0.85rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  color: var(--color-hero);
-  font-size: 1rem;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.auth-input:focus {
-  outline: none;
-  border-color: color-mix(in srgb, var(--color-brand) 35%, var(--color-line));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 10%, transparent);
-}
-
-.auth-form-grid {
-  display: grid;
-  gap: 1rem;
-}
-
-.auth-hint {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  line-height: 1.55;
-  color: var(--color-sage-faint);
-}
-
-.auth-link-btn {
-  align-self: flex-start;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-sage-light);
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: color 180ms ease;
-}
-
-.auth-link-btn:hover { color: var(--color-brand); }
-
-.auth-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.25rem;
-}
-
-@media (max-width: 639px) {
-  .auth-actions { flex-direction: column; }
-}
-
-.auth-btn {
-  position: relative;
-  min-height: 2.75rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: 0.8rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 280ms ease, color 280ms ease, border-color 280ms ease, opacity 280ms ease, transform 200ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.auth-btn:active:not(:disabled):not(.auth-btn--loading) { transform: scale(0.97); }
-
-@media (max-width: 639px) {
-  .auth-btn { width: 100%; }
-}
-
-.auth-btn:disabled:not(.auth-btn--loading) {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.auth-btn--loading { cursor: wait; }
-
-.auth-btn-content {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 5.75rem;
-  min-height: 1.3rem;
-}
-
-.auth-btn-face {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  white-space: nowrap;
-  transition: opacity 260ms ease, transform 260ms ease;
-}
-
-.auth-btn-face--idle { opacity: 1; transform: translateY(0); }
-
-.auth-btn-face--busy {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform: translateY(5px);
-  pointer-events: none;
-}
-
-.auth-btn--loading .auth-btn-face--idle {
-  opacity: 0;
-  transform: translateY(-5px);
-}
-
-.auth-btn--loading .auth-btn-face--busy {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.auth-spinner {
-  width: 0.95rem;
-  height: 0.95rem;
-  animation: auth-spin 0.85s linear infinite;
-}
-
-.auth-btn-primary {
-  color: var(--color-canvas);
-  background: var(--color-brand);
-  border: 1px solid var(--color-brand);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-brand) 18%, transparent);
-}
-
-.auth-btn-primary:hover:not(:disabled) {
-  background: var(--color-hero);
-}
-
-.auth-btn-ghost {
-  color: var(--color-sage-dark);
-  background: transparent;
-  border: 1px solid var(--color-line);
-}
-
-.auth-btn-ghost:hover:not(:disabled) { color: var(--color-brand); }
-
-.auth-banner {
-  border-radius: 1rem;
-  padding: 0.95rem 1.1rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  animation: auth-banner-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.auth-banner--error {
-  color: var(--color-brand);
-  background: color-mix(in srgb, var(--color-brand) 5%, var(--color-canvas-muted));
-  border: 1px solid color-mix(in srgb, var(--color-brand) 14%, var(--color-line));
-}
-
-.auth-status-card { padding: 0.25rem 0; }
-
-.auth-status-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--color-hero);
-  margin-bottom: 0.5rem;
-}
-
-.auth-status-copy {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--color-sage);
-}
-
-@keyframes auth-shell-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes auth-row-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes auth-panel-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes auth-banner-in {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes auth-spin {
-  to { transform: rotate(360deg); }
-}
-
-.auth-captcha-loading {
-  min-height: 70px;
-  border-radius: 0.85rem;
-  border: 1px solid var(--color-line);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-line) 20%, transparent) 0%,
-    color-mix(in srgb, var(--color-line) 38%, transparent) 50%,
-    color-mix(in srgb, var(--color-line) 20%, transparent) 100%
-  );
-  background-size: 200% 100%;
-  animation: auth-captcha-skeleton 1.6s ease-in-out infinite;
-}
-
-@keyframes auth-captcha-skeleton {
-  0% { background-position: 120% 0; }
-  100% { background-position: -120% 0; }
-}
-
-.auth-redirecting {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 0.85rem;
-  min-height: 220px;
-  padding: 2.5rem 1.5rem;
-}
-
-.auth-redirecting-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-hero);
-}
-
-.auth-redirecting-hint {
-  font-size: 0.9375rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--color-sage);
-  max-width: 20rem;
-}
-
-.auth-spinner-lg {
-  width: 2rem;
-  height: 2rem;
-  border: 2px solid color-mix(in srgb, var(--color-line) 70%, transparent);
-  border-top-color: var(--color-brand);
-  border-radius: 50%;
-  animation: auth-spin 0.85s linear infinite;
-}
-"#;
 const INPUT_CLASS: &str = "w-full min-h-[44px] px-4 py-3 rounded-xl border border-line bg-canvas text-brand placeholder-sage-faint focus:outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/15 transition duration-200";
-const LABEL_CLASS: &str = "block text-xs font-semibold uppercase tracking-wider text-sage-light mb-2";
+const LABEL_CLASS: &str =
+    "block text-xs font-semibold uppercase tracking-wider text-sage-light mb-2";
 const BTN_PRIMARY: &str = "w-full min-h-[44px] py-3.5 rounded-xl font-semibold bg-accent hover:bg-accent-dark text-canvas shadow-md shadow-accent/15 active:scale-[0.98] transition duration-200 disabled:opacity-60";
 const GO_LOGIN_LINK_CLASS: &str = "inline-flex mt-2 px-6 py-2.5 rounded-xl bg-canvas-elevated border border-line text-sm font-semibold text-sage-dark hover:text-brand transition";
-const ERROR_BANNER_CLASS: &str = "text-sm text-red-700/90 bg-red-50 border border-red-200/80 rounded-xl px-4 py-3";
+const ERROR_BANNER_CLASS: &str =
+    "text-sm text-red-700/90 bg-red-50 border border-red-200/80 rounded-xl px-4 py-3";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum AuthMode {
@@ -656,6 +77,34 @@ fn is_auth_entry_path(path: &str) -> bool {
     matches!(stripped.as_str(), "/auth" | "/reset-password" | "/verify")
 }
 
+/// Safe in-app redirect target from `?return_to=` (OAuth paths may include `http://` in query values).
+fn safe_return_to(query: &leptos_router::params::ParamsMap) -> Option<String> {
+    let return_to = query.get("return_to")?;
+    let path = return_to.split('?').next().unwrap_or(return_to.as_str());
+    if path.starts_with('/')
+        && !path.starts_with("//")
+        && !path.starts_with("http://")
+        && !path.starts_with("https://")
+    {
+        Some(return_to)
+    } else {
+        None
+    }
+}
+
+/// OAuth `return_to` URLs carry a full query string — use a full navigation, not SPA `navigate()`.
+fn complete_post_auth_redirect(
+    navigate: impl Fn(&str, leptos_router::NavigateOptions) + Clone + 'static,
+    query: &leptos_router::params::ParamsMap,
+    i18n: &I18n,
+) {
+    if let Some(target) = safe_return_to(query) {
+        hard_redirect(&target);
+    } else {
+        schedule_navigate(navigate, i18n.localize("/account"));
+    }
+}
+
 fn auth_entry_target(i18n: &I18n, register: bool) -> String {
     let base = i18n.localize("/auth");
     if register {
@@ -666,11 +115,7 @@ fn auth_entry_target(i18n: &I18n, register: bool) -> String {
 }
 
 fn auth_or(is_auth_entry: bool, entry_cls: &'static str, normal_cls: &'static str) -> &'static str {
-    if is_auth_entry {
-        entry_cls
-    } else {
-        normal_cls
-    }
+    if is_auth_entry { entry_cls } else { normal_cls }
 }
 
 fn auth_entry_copy_keys(mode: AuthMode) -> (&'static str, &'static str) {
@@ -687,15 +132,12 @@ fn auth_chapter_keys(mode: AuthMode) -> (&'static str, &'static str) {
     }
 }
 
-#[component]
-fn AuthPageStyles() -> impl IntoView {
-    view! { <style>{AUTH_PAGE_STYLES}</style> }
-}
+
 
 #[component]
 fn AuthSpinner() -> impl IntoView {
     view! {
-        <svg class="auth-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg class="w-[0.95rem] h-[0.95rem]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" opacity="0.2" />
             <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
@@ -719,7 +161,7 @@ fn AuthCaptchaField(
 
     view! {
         <div class="space-y-2">
-            <p class="auth-hint text-center">
+            <p class="text-[13px] font-light leading-relaxed text-sage-faint text-center">
                 {move || translate(i18n.locale.get(), "auth.captcha.hint")}
             </p>
             <TurnstileCaptcha
@@ -737,12 +179,12 @@ fn AuthRedirectingPanel() -> impl IntoView {
     let i18n = I18n::use_ctx();
 
     view! {
-        <div class="auth-redirecting state-reveal" role="status" aria-live="polite" aria-busy="true">
-            <div class="auth-spinner-lg" aria-hidden="true"></div>
-            <p class="auth-redirecting-title">
+        <div class="flex flex-col items-center justify-center text-center gap-3.5 min-h-[220px] py-10 px-6 animate-fade-up" role="status" aria-live="polite" aria-busy="true">
+            <div class="w-8 h-8 border border-line/70 rounded-full" aria-hidden="true"></div>
+            <p class="text-lg font-semibold tracking-tight text-hero">
                 {move || translate(i18n.locale.get(), "auth.redirecting")}
             </p>
-            <p class="auth-redirecting-hint">
+            <p class="text-[15px] font-light leading-relaxed text-sage max-w-[20rem]">
                 {move || translate(i18n.locale.get(), "auth.redirecting_hint")}
             </p>
         </div>
@@ -754,8 +196,7 @@ fn AuthSubmitButton(
     loading: Signal<bool>,
     idle_key: &'static str,
     busy_key: &'static str,
-    #[prop(optional)]
-    extra_disabled: Option<Signal<bool>>,
+    #[prop(optional)] extra_disabled: Option<Signal<bool>>,
     /// When set, uses a direct click handler instead of form submit (more reliable in CSR).
     #[prop(optional)]
     on_activate: Option<Callback<()>>,
@@ -766,8 +207,8 @@ fn AuthSubmitButton(
         <button
             type=if use_click { "button" } else { "submit" }
             class=move || format!(
-                "auth-btn auth-btn-primary {}",
-                if loading.get() { "auth-btn--loading" } else { "" }
+                "max-sm:w-full relative min-h-11 py-2 px-4 rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all text-canvas bg-brand border border-brand shadow-sm {}",
+                ""
             )
             disabled=move || {
                 loading.get()
@@ -782,11 +223,11 @@ fn AuthSubmitButton(
                 }
             }
         >
-            <span class="auth-btn-content">
-                <span class="auth-btn-face auth-btn-face--idle">
+            <span class="relative inline-flex items-center justify-center min-w-[5.75rem] min-h-[1.3rem]">
+                <span class="inline-flex items-center justify-center gap-[0.45rem] whitespace-nowrap transition-all opacity-100">
                     {move || translate(i18n.locale.get(), idle_key)}
                 </span>
-                <span class="auth-btn-face auth-btn-face--busy">
+                <span class="inline-flex items-center justify-center gap-[0.45rem] whitespace-nowrap transition-all absolute inset-0 opacity-0 pointer-events-none">
                     <AuthSpinner />
                     {move || translate(i18n.locale.get(), busy_key)}
                 </span>
@@ -803,12 +244,12 @@ fn AuthModeTabs(
 ) -> impl IntoView {
     let i18n = I18n::use_ctx();
     view! {
-        <nav class="auth-tabs" aria-label="Authentication">
+        <nav class="lg:flex-col lg:pr-2 flex gap-0 border-b border-line" aria-label="Authentication">
             <button
                 type="button"
                 class=move || format!(
-                    "auth-tab {}",
-                    if mode.get() == AuthMode::Login { "auth-tab--active" } else { "" }
+                    "lg:justify-start lg:mb-0 lg:mr-[-1px] lg:py-2 lg:px-3 flex-1 flex items-center justify-center gap-2 min-h-10 py-2 px-3.5 mb-[-1px] border-0 border-b border-transparent bg-transparent text-sage-light text-[13px] font-medium whitespace-nowrap cursor-pointer transition-all {}",
+                    if mode.get() == AuthMode::Login { "text-hero" } else { "" }
                 )
                 aria-current=move || if mode.get() == AuthMode::Login { "true" } else { "false" }
                 on:click=move |_| on_login.run(())
@@ -822,8 +263,8 @@ fn AuthModeTabs(
             <button
                 type="button"
                 class=move || format!(
-                    "auth-tab {}",
-                    if mode.get() == AuthMode::Register { "auth-tab--active" } else { "" }
+                    "lg:justify-start lg:mb-0 lg:mr-[-1px] lg:py-2 lg:px-3 flex-1 flex items-center justify-center gap-2 min-h-10 py-2 px-3.5 mb-[-1px] border-0 border-b border-transparent bg-transparent text-sage-light text-[13px] font-medium whitespace-nowrap cursor-pointer transition-all {}",
+                    if mode.get() == AuthMode::Register { "text-hero" } else { "" }
                 )
                 aria-current=move || if mode.get() == AuthMode::Register { "true" } else { "false" }
                 on:click=move |_| on_register.run(())
@@ -843,7 +284,7 @@ fn AuthModeTabs(
 fn AuthEntryBanner(message: Signal<Option<String>>) -> impl IntoView {
     view! {
         {move || message.get().map(|msg| view! {
-            <div class="auth-banner auth-banner--error" role="alert">{msg}</div>
+            <div class="rounded-2xl py-[0.95rem] px-4 text-[15px] leading-relaxed text-brand bg-[color-mix(in_srgb,var(--color-brand)5%,var(--color-canvas-muted))] border border-line/70" role="alert">{msg}</div>
         })}
     }
 }
@@ -887,7 +328,7 @@ pub fn AuthRedirectPage(#[prop(default = false)] register: bool) -> impl IntoVie
 
     Effect::new(move |_| {
         let target = auth_entry_target(&i18n, register);
-        let _ = navigate(
+        navigate(
             &target,
             NavigateOptions {
                 replace: true,
@@ -913,6 +354,7 @@ pub fn AuthPage() -> impl IntoView {
     let (email, set_email) = signal(String::new());
     let (username, set_username) = signal(String::new());
     let (password, set_password) = signal(String::new());
+    let (show_password, set_show_password) = signal(false);
     let (new_password, set_new_password) = signal(String::new());
     let (mfa_code, set_mfa_code) = signal(String::new());
     let (challenge_token, set_challenge_token) = signal::<Option<String>>(None);
@@ -929,6 +371,15 @@ pub fn AuthPage() -> impl IntoView {
     let (login_failed_attempts, set_login_failed_attempts) = signal(0u32);
     let (auth_init_started, set_auth_init_started) = signal(false);
     let (redirecting, set_redirecting) = signal(false);
+
+    Effect::new(move |_| {
+        if let Some(hint) = query.get().get("login_hint") {
+            let hint = hint.trim();
+            if !hint.is_empty() && email.get_untracked().is_empty() {
+                set_email.set(hint.to_string());
+            }
+        }
+    });
 
     let is_auth_entry = Memo::new(move |_| is_auth_entry_path(&location.pathname.get()));
     let show_redirect = Signal::derive(move || {
@@ -1008,7 +459,7 @@ pub fn AuthPage() -> impl IntoView {
     let go_after_login = {
         let navigate = navigate.clone();
         move || {
-            schedule_navigate(navigate.clone(), i18n.localize("/account"));
+            complete_post_auth_redirect(navigate.clone(), &query.get(), &i18n);
         }
     };
 
@@ -1016,7 +467,7 @@ pub fn AuthPage() -> impl IntoView {
         let navigate = navigate.clone();
         move || {
             let target = i18n.localize("/auth");
-            let _ = navigate(
+            navigate(
                 &target,
                 NavigateOptions {
                     replace: true,
@@ -1035,7 +486,7 @@ pub fn AuthPage() -> impl IntoView {
             let path = location.pathname.get();
             let (stripped, _) = strip_locale_prefix(&path);
             if matches!(stripped.as_str(), "/auth" | "/login" | "/signup") {
-                schedule_navigate(navigate.clone(), i18n.localize("/account"));
+                complete_post_auth_redirect(navigate.clone(), &query.get(), &i18n);
             }
         }
     });
@@ -1116,7 +567,10 @@ pub fn AuthPage() -> impl IntoView {
             let password_val = password.get_untracked();
 
             if email_val.is_empty() || password_val.is_empty() {
-                set_error.set(Some(translate(i18n.locale.get_untracked(), "auth.error.required")));
+                set_error.set(Some(translate(
+                    i18n.locale.get_untracked(),
+                    "auth.error.required",
+                )));
                 return;
             }
 
@@ -1139,8 +593,6 @@ pub fn AuthPage() -> impl IntoView {
             let go_after_login = go_after_login.clone();
             let captcha_val = captcha_token.get_untracked();
             let locale = i18n.locale.get_untracked();
-            let session = session;
-
             run_auth_async(async move {
                 set_busy.set(true);
                 let body = LoginRequest {
@@ -1239,7 +691,6 @@ pub fn AuthPage() -> impl IntoView {
         let api = api.clone();
         let go_after_login = go_after_login.clone();
         let try_login = try_login.clone();
-        let submit_register = submit_register.clone();
         move |ev: ev::SubmitEvent| {
             ev.prevent_default();
             if busy.get_untracked() {
@@ -1323,7 +774,10 @@ pub fn AuthPage() -> impl IntoView {
             let password_val = password.get_untracked();
 
             if email_val.is_empty() || password_val.is_empty() {
-                set_error.set(Some(translate(i18n.locale.get_untracked(), "auth.error.required")));
+                set_error.set(Some(translate(
+                    i18n.locale.get_untracked(),
+                    "auth.error.required",
+                )));
                 return;
             }
 
@@ -1336,7 +790,6 @@ pub fn AuthPage() -> impl IntoView {
                 let go_after_login = go_after_login.clone();
                 let code = mfa_code.get_untracked().trim().to_string();
                 let locale = i18n.locale.get_untracked();
-                let session = session;
                 run_auth_async(async move {
                     match api
                         .auth_mfa_verify(&MfaVerifyRequest {
@@ -1362,7 +815,6 @@ pub fn AuthPage() -> impl IntoView {
                         }
                     }
                 });
-                return;
             }
         }
     });
@@ -1375,7 +827,7 @@ pub fn AuthPage() -> impl IntoView {
             reset_transient_state();
             bump_captcha_reset();
             let target = auth_entry_target(&i18n, false);
-            let _ = navigate(
+            navigate(
                 &target,
                 NavigateOptions {
                     replace: true,
@@ -1393,7 +845,7 @@ pub fn AuthPage() -> impl IntoView {
             reset_transient_state();
             bump_captcha_reset();
             let target = auth_entry_target(&i18n, true);
-            let _ = navigate(
+            navigate(
                 &target,
                 NavigateOptions {
                     replace: true,
@@ -1409,20 +861,20 @@ pub fn AuthPage() -> impl IntoView {
     };
 
     let on_login_tab = Callback::new({
-        let switch = switch_to_login.clone();
+        let switch = switch_to_login;
         move |_| switch.run(())
     });
     let on_register_tab = Callback::new({
-        let switch = switch_to_register.clone();
+        let switch = switch_to_register;
         move |_| switch.run(())
     });
 
     let auth_forms = move || {
         let entry = is_auth_entry.get();
-        let field_cls = auth_or(entry, "auth-field", "");
-        let label_cls = auth_or(entry, "auth-field-label", LABEL_CLASS);
-        let input_cls = auth_or(entry, "auth-input", INPUT_CLASS);
-        let form_cls = auth_or(entry, "auth-form-grid", "space-y-6");
+        let field_cls = auth_or(entry, "flex flex-col gap-[0.4rem]", "");
+        let label_cls = auth_or(entry, "font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-sage-light", LABEL_CLASS);
+        let input_cls = auth_or(entry, "min-h-12 py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base transition-all", INPUT_CLASS);
+        let form_cls = auth_or(entry, "grid gap-4", "space-y-6");
 
         if matches!(screen.get(), AuthScreen::VerifyEmail) && busy.get() {
             return view! {
@@ -1435,8 +887,8 @@ pub fn AuthPage() -> impl IntoView {
 
         if let Some(message) = success.get() {
             return view! {
-                <div class=auth_or(entry, "auth-status-card", "text-center py-4 space-y-3")>
-                    <h2 class=auth_or(entry, "auth-status-title", "text-xl font-semibold text-hero")>
+                <div class=auth_or(entry, "py-1 px-0", "text-center py-4 space-y-3")>
+                    <h2 class=auth_or(entry, "text-lg font-semibold text-hero mb-2", "text-xl font-semibold text-hero")>
                         {move || match screen.get() {
                             AuthScreen::VerifyEmail => translate(i18n.locale.get(), "auth.verify.success_title"),
                             AuthScreen::ForgotPassword => translate(i18n.locale.get(), "auth.forgot.success_title"),
@@ -1444,7 +896,7 @@ pub fn AuthPage() -> impl IntoView {
                             _ => translate(i18n.locale.get(), "auth.register.success_title"),
                         }}
                     </h2>
-                    <p class=auth_or(entry, "auth-status-copy", "text-sage text-sm leading-relaxed")>{message}</p>
+                    <p class=auth_or(entry, "text-sm leading-relaxed text-sage", "text-sage text-sm leading-relaxed")>{message}</p>
                     <GoToLoginLink i18n=i18n />
                 </div>
             }
@@ -1453,16 +905,16 @@ pub fn AuthPage() -> impl IntoView {
 
         if let Some(message) = register_success.get() {
             return view! {
-                <div class=auth_or(entry, "auth-status-card", "text-center py-4 space-y-3")>
-                    <h2 class=auth_or(entry, "auth-status-title", "text-xl font-semibold text-hero")>
+                <div class=auth_or(entry, "py-1 px-0", "text-center py-4 space-y-3")>
+                    <h2 class=auth_or(entry, "text-lg font-semibold text-hero mb-2", "text-xl font-semibold text-hero")>
                         {translate(i18n.locale.get(), "auth.register.success_title")}
                     </h2>
-                    <p class=auth_or(entry, "auth-status-copy", "text-sage text-sm leading-relaxed")>{message}</p>
+                    <p class=auth_or(entry, "text-sm leading-relaxed text-sage", "text-sage text-sm leading-relaxed")>{message}</p>
                     {entry.then(|| view! {
-                        <div class="auth-actions">
+                        <div class="max-sm:flex-col flex gap-[0.6rem] mt-5">
                             <button
                                 type="button"
-                                class="auth-btn auth-btn-primary"
+                                class="max-sm:w-full relative min-h-11 py-2 px-4 rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all text-canvas bg-brand border border-brand shadow-sm"
                                 on:click=move |_| switch_to_login.run(())
                             >
                                 {translate(i18n.locale.get(), "auth.register.go_login")}
@@ -1486,7 +938,7 @@ pub fn AuthPage() -> impl IntoView {
         if challenge_token.get().is_some() {
             return view! {
                 <form on:submit=move |ev| on_submit.run(ev) class=form_cls>
-                    <p class=auth_or(entry, "auth-chapter-lead", "text-sage text-sm leading-relaxed")>
+                    <p class=auth_or(entry, "sm:text-sm sm:mb-6 text-[13px] font-light leading-relaxed text-sage max-w-[40rem] mb-5", "text-sage text-sm leading-relaxed")>
                         {translate(i18n.locale.get(), "auth.mfa.hint")}
                     </p>
                     <div class=field_cls>
@@ -1507,7 +959,7 @@ pub fn AuthPage() -> impl IntoView {
                     {entry.then(|| view! { <AuthEntryBanner message=error.into() /> })}
                     {(!entry).then(|| view! { <ErrorBanner message=error.into() /> })}
                     {entry.then(|| view! {
-                        <div class="auth-actions">
+                        <div class="max-sm:flex-col flex gap-[0.6rem] mt-5">
                             <AuthSubmitButton
                                 loading=Signal::derive(move || busy.get())
                                 idle_key="auth.mfa.submit"
@@ -1549,7 +1001,7 @@ pub fn AuthPage() -> impl IntoView {
                     </div>
                     {entry.then(|| view! { <AuthEntryBanner message=error.into() /> })}
                     {(!entry).then(|| view! { <ErrorBanner message=error.into() /> })}
-                    <div class=move || if entry { "auth-actions" } else { "" }>
+                    <div class=move || if entry { "max-sm:flex-col flex gap-[0.6rem] mt-5" } else { "" }>
                         {entry.then(|| view! {
                             <AuthSubmitButton
                                 loading=Signal::derive(move || busy.get())
@@ -1569,7 +1021,7 @@ pub fn AuthPage() -> impl IntoView {
                         <button
                             type="button"
                             on:click=move |_| switch_to_login.run(())
-                            class=auth_or(entry, "auth-btn auth-btn-ghost", "w-full text-sm text-sage-light hover:text-brand transition")
+                            class=auth_or(entry, "max-sm:w-full relative min-h-11 py-2 px-4 rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all text-sage-dark bg-transparent border border-line", "w-full text-sm text-sage-light hover:text-brand transition")
                         >
                             {translate(i18n.locale.get(), "auth.forgot.back_login")}
                         </button>
@@ -1597,14 +1049,14 @@ pub fn AuthPage() -> impl IntoView {
                                     on:input=move |ev| set_new_password.set(event_target_value(&ev))
                                     class=input_cls
                                 />
-                                <p class=auth_or(entry, "auth-hint", "mt-2 text-xs text-sage-light leading-relaxed")>
+                                <p class=auth_or(entry, "text-[13px] font-light leading-relaxed text-sage-faint", "mt-2 text-xs text-sage-light leading-relaxed")>
                                     {translate(i18n.locale.get(), "auth.register.password_hint")}
                                 </p>
                             </div>
                             {entry.then(|| view! { <AuthEntryBanner message=error.into() /> })}
                             {(!entry).then(|| view! { <ErrorBanner message=error.into() /> })}
                             {entry.then(|| view! {
-                                <div class="auth-actions">
+                                <div class="max-sm:flex-col flex gap-[0.6rem] mt-5">
                                     <AuthSubmitButton
                                         loading=Signal::derive(move || busy.get())
                                         idle_key="auth.reset.submit"
@@ -1656,11 +1108,11 @@ pub fn AuthPage() -> impl IntoView {
         view! {
             <form on:submit=move |ev| on_submit.run(ev) class=form_cls>
                 <div class=field_cls>
-                    <label for="auth-email" class=label_cls>
+                    <label for="" class=label_cls>
                         {translate(i18n.locale.get(), "auth.form.email")}
                     </label>
                     <input
-                        id="auth-email"
+                        id=""
                         type="text"
                         autocomplete="username email"
                         required
@@ -1673,11 +1125,11 @@ pub fn AuthPage() -> impl IntoView {
 
                 {(mode.get() == AuthMode::Register).then(|| view! {
                     <div class=field_cls>
-                        <label for="auth-username" class=label_cls>
+                        <label for="" class=label_cls>
                             {translate(i18n.locale.get(), "auth.register.username")}
                         </label>
                         <input
-                            id="auth-username"
+                            id=""
                             type="text"
                             autocomplete="username"
                             prop:value=move || username.get()
@@ -1692,23 +1144,61 @@ pub fn AuthPage() -> impl IntoView {
                     <label for="auth-password" class=label_cls>
                         {translate(i18n.locale.get(), "auth.form.password")}
                     </label>
-                    <input
-                        id="auth-password"
-                        type="password"
-                        autocomplete=move || if mode.get() == AuthMode::Login { "current-password" } else { "new-password" }
-                        required
-                        prop:value=move || password.get()
-                        on:input=move |ev| set_password.set(event_target_value(&ev))
-                        class=input_cls
-                        placeholder=move || translate(i18n.locale.get(), "auth.form.password_placeholder")
-                    />
+                    <div class="relative">
+                        <input
+                            id="auth-password"
+                            type=move || if show_password.get() { "text" } else { "password" }
+                            autocomplete=move || if mode.get() == AuthMode::Login { "current-password" } else { "new-password" }
+                            required
+                            prop:value=move || password.get()
+                            on:input=move |ev| set_password.set(event_target_value(&ev))
+                            class=format!("{input_cls} pe-12")
+                            placeholder=move || translate(i18n.locale.get(), "auth.form.password_placeholder")
+                        />
+                        <button
+                            type="button"
+                            class="absolute inset-y-0 end-0 flex items-center justify-center w-11 text-sage-light hover:text-brand transition-colors focus-visible:outline-none focus-visible:text-brand"
+                            aria-label=move || {
+                                if show_password.get() {
+                                    translate(i18n.locale.get(), "auth.form.hide_password")
+                                } else {
+                                    translate(i18n.locale.get(), "auth.form.show_password")
+                                }
+                            }
+                            aria-pressed=move || show_password.get().to_string()
+                            on:click=move |ev| {
+                                ev.prevent_default();
+                                set_show_password.update(|v| *v = !*v);
+                            }
+                        >
+                            {move || if show_password.get() {
+                                // Eye-off: password visible → click to hide
+                                view! {
+                                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                                        <line x1="1" y1="1" x2="23" y2="23"/>
+                                    </svg>
+                                }.into_any()
+                            } else {
+                                // Eye: password hidden → click to show
+                                view! {
+                                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                }.into_any()
+                            }}
+                        </button>
+                    </div>
                     {(mode.get() == AuthMode::Register).then(|| view! {
-                        <p class=auth_or(entry, "auth-hint", "mt-2 text-xs text-sage-light leading-relaxed")>
+                        <p class=auth_or(entry, "text-[13px] font-light leading-relaxed text-sage-faint", "mt-2 text-xs text-sage-light leading-relaxed")>
                             {translate(i18n.locale.get(), "auth.register.password_hint")}
                         </p>
                     })}
                     {(mode.get() == AuthMode::Login).then(|| view! {
-                        <button type="button" on:click=show_forgot class=auth_or(entry, "auth-link-btn", "mt-2 text-xs text-sage-light hover:text-brand transition")>
+                        <button type="button" on:click=show_forgot class=auth_or(entry, "self-start text-[13px] font-medium text-sage-light bg-[none] border-0 p-0 cursor-pointer transition-all", "mt-2 text-xs text-sage-light hover:text-brand transition")>
                             {translate(i18n.locale.get(), "auth.forgot.link")}
                         </button>
                     })}
@@ -1721,10 +1211,10 @@ pub fn AuthPage() -> impl IntoView {
                     {
                         return view! {
                             <div class="space-y-2">
-                                <p class="auth-hint text-center">
+                                <p class="text-[13px] font-light leading-relaxed text-sage-faint text-center">
                                     {translate(i18n.locale.get(), "auth.captcha.loading")}
                                 </p>
-                                <div class="auth-captcha-loading" aria-hidden="true"></div>
+                                <div class="min-h-[70px] rounded-[0.85rem] border border-line" aria-hidden="true"></div>
                             </div>
                         }.into_any();
                     }
@@ -1745,7 +1235,7 @@ pub fn AuthPage() -> impl IntoView {
                 {(!entry).then(|| view! { <ErrorBanner message=error.into() /> })}
 
                 {entry.then(|| view! {
-                    <div class="auth-actions">
+                    <div class="max-sm:flex-col flex gap-[0.6rem] mt-5">
                         <Show
                             when=move || mode.get() == AuthMode::Login
                             fallback=move || view! {
@@ -1807,10 +1297,8 @@ pub fn AuthPage() -> impl IntoView {
                 </section>
             }
         >
-            <section class="auth-editorial w-full overflow-x-hidden">
-                <AuthPageStyles />
-
-                <div class=format!("{AUTH_ENTRY_SHELL} {AUTH_HEADER_Y} animate-fade-up")>
+            <section class="w-full overflow-x-hidden">
+<div class=format!("{AUTH_ENTRY_SHELL} {AUTH_HEADER_Y} animate-fade-up")>
                     <div class="w-full min-w-0 flex flex-col items-start">
                         <h1 class=AUTH_HEADLINE>
                             {move || {
@@ -1827,11 +1315,11 @@ pub fn AuthPage() -> impl IntoView {
                         <p class="mt-2 sm:mt-3 text-xs sm:text-sm font-light leading-[1.6] sm:leading-[1.65] text-sage-light max-w-2xl">
                             {move || translate(i18n.locale.get(), "auth.subtitle_detail")}
                         </p>
-                        <div class="auth-stats">
-                            <span class="auth-stat-pill">
+                        <div class="sm:mt-8 flex items-center gap-2 mt-5">
+                            <span class="inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
                                 {move || translate(i18n.locale.get(), "auth.visual.pill_identity")}
                             </span>
-                            <span class="auth-stat-pill">
+                            <span class="inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
                                 {move || translate(i18n.locale.get(), "auth.visual.pill_products")}
                             </span>
                         </div>
@@ -1842,28 +1330,28 @@ pub fn AuthPage() -> impl IntoView {
                     <img
                         src=AUTH_HERO_IMAGE
                         alt="Nexxupp research environment"
-                        class="auth-stage-in block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-2xl object-cover object-center"
+                        class="block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-2xl object-cover object-center"
                     />
                 </div>
 
                 <div class=format!("{AUTH_ENTRY_SHELL} {AUTH_CONTENT_Y} animate-fade-up")>
                     <div class=AUTH_PANEL>
-                        <div class="auth-shell auth-shell--enter">
-                            <aside class="auth-sidebar">
-                                <div class="auth-identity-card">
-                                    <div class="auth-identity-row">
-                                        <div class="auth-avatar" aria-hidden="true">
+                        <div class="lg:grid-cols-[19rem_minmax(0,_1fr)] lg:gap-12 grid grid-cols-1 gap-7">
+                            <aside class="lg:sticky lg:top-[4.5rem] flex flex-col gap-5 min-w-0">
+                                <div class="rounded-2xl bg-canvas border border-line p-5 flex flex-col gap-4">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="shrink-0 w-[3.25rem] h-[3.25rem] rounded-[0.9rem] flex items-center justify-center text-hero bg-canvas-muted border border-line" aria-hidden="true">
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
                                                 <rect x="5" y="11" width="14" height="10" rx="2"/>
                                                 <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
                                             </svg>
                                         </div>
-                                        <div class="auth-identity-id">
-                                            <p class="auth-identity-label">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-mono text-[0.625rem] font-medium tracking-wider uppercase text-sage-faint mb-[0.35rem]">
                                                 {move || translate(i18n.locale.get(), "auth.rail.identity")}
                                             </p>
-                                            <p class="auth-identity-title">Nexxupp</p>
-                                            <p class="auth-identity-status">
+                                            <p class="text-[15px] font-semibold tracking-tight leading-snug text-hero">Nexxupp</p>
+                                            <p class="mt-[0.35rem] font-mono text-[0.6875rem] font-medium tracking-[0.03em] text-sage-light">
                                                 {move || if mode.get() == AuthMode::Register {
                                                     translate(i18n.locale.get(), "nav.signup")
                                                 } else {
@@ -1872,51 +1360,51 @@ pub fn AuthPage() -> impl IntoView {
                                             </p>
                                         </div>
                                     </div>
-                                    <p class="auth-identity-lead">
+                                    <p class="text-[13px] font-light leading-relaxed text-sage">
                                         {move || translate(i18n.locale.get(), "auth.sidebar.lead")}
                                     </p>
-                                    <dl class="auth-metrics">
-                                        <div class="auth-metric" style="animation-delay: 120ms;">
-                                            <dt class="auth-metric-label">
+                                    <dl class="flex flex-col m-0 p-0 border-t border-b border-line">
+                                        <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:120ms]">
+                                            <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
                                                 {move || translate(i18n.locale.get(), "auth.sidebar.metric_sso")}
                                             </dt>
-                                            <dd class="auth-metric-value">SSO</dd>
+                                            <dd class="text-[13px] font-medium text-sage-dark text-right">SSO</dd>
                                         </div>
-                                        <div class="auth-metric" style="animation-delay: 190ms;">
-                                            <dt class="auth-metric-label">
+                                        <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:190ms]">
+                                            <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
                                                 {move || translate(i18n.locale.get(), "auth.sidebar.metric_products")}
                                             </dt>
-                                            <dd class="auth-metric-value">All</dd>
+                                            <dd class="text-[13px] font-medium text-sage-dark text-right">All</dd>
                                         </div>
-                                        <div class="auth-metric" style="animation-delay: 260ms;">
-                                            <dt class="auth-metric-label">
+                                        <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:260ms]">
+                                            <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
                                                 {move || translate(i18n.locale.get(), "auth.sidebar.metric_secure")}
                                             </dt>
-                                            <dd class="auth-metric-value">MFA</dd>
+                                            <dd class="text-[13px] font-medium text-sage-dark text-right">MFA</dd>
                                         </div>
                                     </dl>
                                 </div>
                                 <Show when=move || screen.get() == AuthScreen::LoginRegister>
                                     <AuthModeTabs
-                                        mode=mode.into()
+                                        mode=mode
                                         on_login=on_login_tab
                                         on_register=on_register_tab
                                     />
                                 </Show>
                             </aside>
 
-                            <div class="auth-content">
-                                <div class="auth-panel-card">
+                            <div class="min-w-0 flex flex-col gap-5">
+                                <div class="p-0 border-0 bg-transparent">
                                     <Show when=move || screen.get() == AuthScreen::LoginRegister>
-                                        <div class="auth-chapter-head">
-                                            <h2 class="auth-chapter-title">
+                                        <div class="flex gap-[0.5rem 0.85rem] mb-[0.6rem] pb-4 border-b border-line">
+                                            <h2 class="sm:text-lg text-base font-semibold tracking-tight text-hero leading-snug">
                                                 {move || {
                                                     let (title_key, _) = auth_chapter_keys(mode.get());
                                                     translate(i18n.locale.get(), title_key)
                                                 }}
                                             </h2>
                                         </div>
-                                        <p class="auth-chapter-lead">
+                                        <p class="sm:text-sm sm:mb-6 text-[13px] font-light leading-relaxed text-sage max-w-[40rem] mb-5">
                                             {move || {
                                                 let (_, lead_key) = auth_chapter_keys(mode.get());
                                                 translate(i18n.locale.get(), lead_key)
@@ -1924,12 +1412,12 @@ pub fn AuthPage() -> impl IntoView {
                                         </p>
                                     </Show>
                                     <Show when=move || screen.get() == AuthScreen::ForgotPassword>
-                                        <div class="auth-chapter-head">
-                                            <h2 class="auth-chapter-title">
+                                        <div class="flex gap-[0.5rem 0.85rem] mb-[0.6rem] pb-4 border-b border-line">
+                                            <h2 class="sm:text-lg text-base font-semibold tracking-tight text-hero leading-snug">
                                                 {move || translate(i18n.locale.get(), "auth.forgot.title")}
                                             </h2>
                                         </div>
-                                        <p class="auth-chapter-lead">
+                                        <p class="sm:text-sm sm:mb-6 text-[13px] font-light leading-relaxed text-sage max-w-[40rem] mb-5">
                                             {move || translate(i18n.locale.get(), "auth.forgot.subtitle")}
                                         </p>
                                     </Show>

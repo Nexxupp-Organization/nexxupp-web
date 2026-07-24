@@ -6,11 +6,9 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use web_sys::RequestCredentials;
 
+use super::common::EmptyBody;
 use super::config::api_base_url;
 use super::error::ApiError;
-
-#[derive(Serialize)]
-struct EmptyBody {}
 
 #[derive(Clone, Debug)]
 pub struct ApiClient {
@@ -102,9 +100,7 @@ impl ApiClient {
     /// GET returning raw response text (e.g. ICS export).
     pub async fn get_text(&self, path: &str) -> Result<String, ApiError> {
         let url = self.url(path);
-        let (status, body) = self
-            .with_auth_retry(path, || self.send_get(&url))
-            .await?;
+        let (status, body) = self.with_auth_retry(path, || self.send_get(&url)).await?;
         if !(200..300).contains(&status) {
             return Err(ApiError::from_response(status, &body));
         }
@@ -136,9 +132,7 @@ impl ApiClient {
             url = format!("{url}?{qs}");
         }
 
-        let (status, body) = self
-            .with_auth_retry(path, || self.send_get(&url))
-            .await?;
+        let (status, body) = self.with_auth_retry(path, || self.send_get(&url)).await?;
 
         self.decode(status, &body).await
     }
@@ -221,9 +215,8 @@ impl ApiClient {
                 async move {
                     let form = web_sys::FormData::new()
                         .map_err(|e| ApiError::Network(format!("FormData init failed: {e:?}")))?;
-                    form.append_with_blob(field_name, &file).map_err(|e| {
-                        ApiError::Network(format!("FormData append failed: {e:?}"))
-                    })?;
+                    form.append_with_blob(field_name, &file)
+                        .map_err(|e| ApiError::Network(format!("FormData append failed: {e:?}")))?;
                     client.send_post_multipart(&url, form).await
                 }
             })
@@ -266,13 +259,14 @@ impl ApiClient {
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
 
-        Ok((
-            response.status(),
-            response.text().await.unwrap_or_default(),
-        ))
+        Ok((response.status(), response.text().await.unwrap_or_default()))
     }
 
-    async fn send_post<B: Serialize>(&self, url: &str, body: &B) -> Result<(u16, String), ApiError> {
+    async fn send_post<B: Serialize>(
+        &self,
+        url: &str,
+        body: &B,
+    ) -> Result<(u16, String), ApiError> {
         let response = self
             .apply_device_header(Request::post(url))
             .header("Content-Type", "application/json")
@@ -283,10 +277,7 @@ impl ApiClient {
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
 
-        Ok((
-            response.status(),
-            response.text().await.unwrap_or_default(),
-        ))
+        Ok((response.status(), response.text().await.unwrap_or_default()))
     }
 
     async fn send_patch<B: Serialize>(
@@ -304,10 +295,7 @@ impl ApiClient {
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
 
-        Ok((
-            response.status(),
-            response.text().await.unwrap_or_default(),
-        ))
+        Ok((response.status(), response.text().await.unwrap_or_default()))
     }
 
     async fn send_post_multipart(
@@ -324,10 +312,7 @@ impl ApiClient {
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
 
-        Ok((
-            response.status(),
-            response.text().await.unwrap_or_default(),
-        ))
+        Ok((response.status(), response.text().await.unwrap_or_default()))
     }
 
     async fn send_put<B: Serialize>(&self, url: &str, body: &B) -> Result<(u16, String), ApiError> {
@@ -341,10 +326,7 @@ impl ApiClient {
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
 
-        Ok((
-            response.status(),
-            response.text().await.unwrap_or_default(),
-        ))
+        Ok((response.status(), response.text().await.unwrap_or_default()))
     }
 
     async fn send_delete(&self, url: &str) -> Result<(u16, String), ApiError> {
@@ -355,10 +337,7 @@ impl ApiClient {
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
 
-        Ok((
-            response.status(),
-            response.text().await.unwrap_or_default(),
-        ))
+        Ok((response.status(), response.text().await.unwrap_or_default()))
     }
 
     async fn send_delete_with_body<B: Serialize>(
@@ -376,28 +355,20 @@ impl ApiClient {
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
 
-        Ok((
-            response.status(),
-            response.text().await.unwrap_or_default(),
-        ))
+        Ok((response.status(), response.text().await.unwrap_or_default()))
     }
 
     /// On 401, refresh access token once and retry (refresh token lasts ~30 days).
-    async fn with_auth_retry<F, Fut>(
-        &self,
-        path: &str,
-        send: F,
-    ) -> Result<(u16, String), ApiError>
+    async fn with_auth_retry<F, Fut>(&self, path: &str, send: F) -> Result<(u16, String), ApiError>
     where
         F: Fn() -> Fut,
         Fut: std::future::Future<Output = Result<(u16, String), ApiError>>,
     {
         let (status, body) = send().await?;
 
-        if status == 401 && should_refresh_on_401(path) {
-            if refresh_session_inner(self).await.is_ok() {
-                return send().await;
-            }
+        if status == 401 && should_refresh_on_401(path) && refresh_session_inner(self).await.is_ok()
+        {
+            return send().await;
         }
 
         Ok((status, body))

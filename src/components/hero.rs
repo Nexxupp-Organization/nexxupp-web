@@ -5,41 +5,57 @@ use crate::i18n::{I18n, translate};
 
 const HERO_IMAGE: &str = "/hero/hero.png";
 
-const SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
-const HEADER_Y: &str = "pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-6 sm:pb-8 md:pb-10";
-const STAGE_Y: &str = "pb-8 sm:pb-10 md:pb-12 lg:pb-14";
-const HEADLINE: &str = "w-full max-w-none sm:max-w-[36rem] md:max-w-[38rem] lg:max-w-[36rem] xl:max-w-[38rem] text-[2.375rem] sm:text-[2.625rem] md:text-[2.875rem] lg:text-[3.125rem] xl:text-[3.375rem] font-semibold leading-[1.14] sm:leading-[1.12] lg:leading-[1.15] tracking-[-0.02em] lg:tracking-[-0.025em] text-left text-hero";
+// Match navbar shell: full width + same horizontal gutters (px-5 sm:px-6 md:px-8).
+const SHELL: &str = "w-full max-w-none mx-auto px-5 sm:px-6 md:px-8";
+const HEADER_Y: &str = "pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-8 sm:pb-10";
+const STAGE_Y: &str = "pb-16 sm:pb-20 md:pb-24";
+
+const HEADLINE: &str = "font-sans font-semibold text-[2rem] sm:text-[2.5rem] md:text-[2.875rem] lg:text-[3.25rem] xl:text-[3.5rem] leading-[1.1] sm:leading-[1.08] tracking-[-0.025em] text-ink max-w-[18ch] sm:max-w-[20ch] md:max-w-[22ch]";
 
 #[component]
 pub fn Hero() -> impl IntoView {
     let i18n = I18n::use_ctx();
 
     view! {
-        <section class="w-full">
-            <div class=format!("{SHELL} {HEADER_Y}")>
-                <div class="flex flex-col items-start lg:flex-row lg:items-end lg:justify-between lg:gap-x-12 xl:gap-x-16">
-                    <h1 class=HEADLINE>
-                        {move || translate(i18n.locale.get(), "home.hero.tagline_line1")}
-                        <br />
-                        {move || translate(i18n.locale.get(), "home.hero.tagline_line2")}
-                        <br />
-                        {move || translate(i18n.locale.get(), "home.hero.tagline_line3")}
-                    </h1>
+        <section class="relative w-full overflow-hidden">
+            // Atmospheric orbs — soft brand-tinted decoration only
+            <div class="pointer-events-none absolute inset-0 -z-0" aria-hidden="true">
+                <div class="absolute -top-24 right-[-8%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle_at_center,var(--color-orb-mint)_0%,transparent_68%)] opacity-70 blur-2xl"></div>
+                <div class="absolute top-[20%] left-[-10%] h-[22rem] w-[22rem] rounded-full bg-[radial-gradient(circle_at_center,var(--color-orb-peach)_0%,transparent_70%)] opacity-50 blur-2xl"></div>
+                <div class="absolute bottom-0 right-[20%] h-[18rem] w-[18rem] rounded-full bg-[radial-gradient(circle_at_center,var(--color-orb-lavender)_0%,transparent_72%)] opacity-40 blur-3xl"></div>
+            </div>
+
+            <div class=format!("relative z-10 {SHELL} {HEADER_Y}")>
+                <div class="flex flex-col items-start gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-x-16">
+                    <div class="min-w-0 shrink">
+                        <h1 class=HEADLINE>
+                            {move || translate(i18n.locale.get(), "home.hero.tagline_line1")}
+                            <br />
+                            {move || translate(i18n.locale.get(), "home.hero.tagline_line2")}
+                            <br />
+                            {move || translate(i18n.locale.get(), "home.hero.tagline_line3")}
+                        </h1>
+                    </div>
 
                     <RevealButton
                         href="/news".to_string()
                         label_key="home.hero.explore_news"
-                        class="mt-6 sm:mt-8 md:mt-10 lg:mt-0 lg:mb-1.5 lg:shrink-0"
+                        class="lg:mb-1.5"
                     />
                 </div>
             </div>
 
-            <div class=format!("{SHELL} {STAGE_Y}")>
-                <img
-                    src=HERO_IMAGE
-                    alt="Nexxupp research environment"
-                    class="block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-2xl object-cover object-center"
-                />
+            <div class=format!("relative z-10 {SHELL} {STAGE_Y}")>
+                // Full image visible (natural 2:1) — no crop on desktop.
+                <div class="overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem] border border-hairline bg-surface-card shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
+                    <img
+                        src=HERO_IMAGE
+                        alt="Nexxupp research environment"
+                        width="1200"
+                        height="600"
+                        class="block h-auto w-full object-contain object-center"
+                    />
+                </div>
             </div>
         </section>
     }

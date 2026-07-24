@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use crate::api::{ApiClient, PublicProductsListResponse};
-use crate::components::{ProductCard, ProductsStyles, RevealButton};
+use crate::components::{ProductCard, RevealButton};
 use crate::i18n::{I18n, translate};
 use crate::soft_load::{await_min_skeleton, loading_started};
 
@@ -12,7 +12,7 @@ const PRODUCTS_STAGE_Y: &str = "pb-8 sm:pb-10 md:pb-12 lg:pb-14";
 const PRODUCTS_CONTENT_Y: &str = "pb-6 sm:pb-10 md:pb-12 lg:pb-14";
 const PRODUCTS_HEADLINE: &str = "w-full max-w-none sm:max-w-[36rem] md:max-w-[38rem] lg:max-w-[36rem] xl:max-w-[38rem] text-[2.375rem] sm:text-[2.625rem] md:text-[2.875rem] lg:text-[3.125rem] xl:text-[3.375rem] font-semibold leading-[1.14] sm:leading-[1.12] lg:leading-[1.15] tracking-[-0.02em] lg:tracking-[-0.025em] text-left text-hero";
 const PRODUCTS_HERO_IMAGE: &str = "/hero/hero.png";
-const PRODUCTS_PANEL: &str = "products-hero-panel block w-full rounded-2xl border border-line bg-canvas-muted overflow-hidden";
+const PRODUCTS_PANEL: &str = "sm:p-8 sm:min-h-0 lg:p-10 p-4 rounded-2xl block w-full border border-line bg-canvas-muted overflow-hidden";
 
 #[component]
 fn ProductsStatsRow(catalog: PublicProductsListResponse) -> impl IntoView {
@@ -21,12 +21,12 @@ fn ProductsStatsRow(catalog: PublicProductsListResponse) -> impl IntoView {
     let live = catalog.live_count;
 
     view! {
-        <div class="products-stats">
-            <span class="products-stat-pill">
+        <div class="sm:mt-8 flex items-center gap-2 mt-6">
+            <span class="inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
                 <span>{move || translate(i18n.locale.get(), "products.stats.catalog")}</span>
                 <strong>{total.to_string()}</strong>
             </span>
-            <span class="products-stat-pill">
+            <span class="inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
                 <span>{move || translate(i18n.locale.get(), "products.stats.live")}</span>
                 <strong>{live.to_string()}</strong>
             </span>
@@ -96,10 +96,8 @@ pub fn ProductsPage() -> impl IntoView {
     });
 
     view! {
-        <section class="products-editorial w-full overflow-x-hidden">
-            <ProductsStyles />
-
-            <div class=format!("{PRODUCTS_SHELL} {PRODUCTS_HEADER_Y} animate-fade-up")>
+        <section class="w-full overflow-x-hidden">
+<div class=format!("{PRODUCTS_SHELL} {PRODUCTS_HEADER_Y} animate-fade-up")>
                 <ProductsMainHeader catalog=catalog.get() />
             </div>
 
@@ -107,7 +105,7 @@ pub fn ProductsPage() -> impl IntoView {
                 <img
                     src=PRODUCTS_HERO_IMAGE
                     alt="Nexxupp product environment"
-                    class="products-stage-in block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-2xl object-cover object-center"
+                    class="block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-2xl object-cover object-center"
                 />
             </div>
 
@@ -115,9 +113,9 @@ pub fn ProductsPage() -> impl IntoView {
                 <div class=PRODUCTS_PANEL>
                     {move || if loading.get() {
                         view! {
-                            <div class="products-showcase" aria-busy="true">
+                            <div class="flex flex-col gap-5" aria-busy="true">
                                 {(0..2).map(|_| view! {
-                                    <div class="products-showcase-card opacity-60 animate-pulse">
+                                    <div class="md:grid-cols-[minmax(220px,_280px)_minmax(0,_1fr)] md:items-stretch grid grid-cols-1 gap-0 p-0 rounded-[1.125rem] border border-line bg-canvas overflow-hidden transition-all opacity-60 animate-pulse">
                                         <div class="min-h-44 md:min-h-full bg-line/30"></div>
                                         <div class="space-y-3 p-5 md:p-7">
                                             <div class="h-4 w-16 bg-line/40 rounded-full"></div>
@@ -131,20 +129,20 @@ pub fn ProductsPage() -> impl IntoView {
                         }.into_any()
                     } else if load_error.get() {
                         view! {
-                            <div class="products-empty">
+                            <div class="text-center py-[3.5rem] px-4 rounded-2xl bg-[color-mix(in_srgb,var(--color-canvas)70%,transparent)]">
                                 <p>{translate(i18n.locale.get(), "products.error")}</p>
                             </div>
                         }.into_any()
                     } else if let Some(response) = catalog.get() {
                         if response.products.is_empty() {
                             view! {
-                                <div class="products-empty">
+                                <div class="text-center py-[3.5rem] px-4 rounded-2xl bg-[color-mix(in_srgb,var(--color-canvas)70%,transparent)]">
                                     <p>{translate(i18n.locale.get(), "products.empty")}</p>
                                 </div>
                             }.into_any()
                         } else {
                             view! {
-                                <div class="products-showcase" role="list">
+                                <div class="flex flex-col gap-5" role="list">
                                     {response.products.into_iter().map(|product| view! {
                                         <ProductCard product=product />
                                     }).collect_view()}

@@ -223,19 +223,28 @@ pub fn is_known_route(path: &str) -> bool {
     let (stripped, _) = strip_locale_prefix(path);
     matches!(
         stripped.as_str(),
-        "/" | "/about" | "/contact" | "/news" | "/products" | "/calendar" | "/enable" | "/auth" | "/login"
-            | "/signup" | "/account" | "/reset-password" | "/verify"
-    )
-        || stripped.starts_with("/news/")
+        "/" | "/about"
+            | "/contact"
+            | "/news"
+            | "/products"
+            | "/enable"
+            | "/oauth/authorize"
+            | "/auth"
+            | "/login"
+            | "/signup"
+            | "/account"
+            | "/reset-password"
+            | "/verify"
+    ) || stripped.starts_with("/news/")
         || stripped.starts_with("/products/")
         || stripped.starts_with("/legal/")
 }
 
 pub fn save_locale(locale: Locale) {
-    if let Some(window) = web_sys::window() {
-        if let Ok(Some(storage)) = window.local_storage() {
-            let _ = storage.set_item(STORAGE_KEY, locale.url_segment());
-        }
+    if let Some(window) = web_sys::window()
+        && let Ok(Some(storage)) = window.local_storage()
+    {
+        let _ = storage.set_item(STORAGE_KEY, locale.url_segment());
     }
 }
 
@@ -276,22 +285,21 @@ pub fn switch_locale_path(current_path: &str, new_locale: Locale) -> String {
 }
 
 pub fn set_document_locale(locale: Locale) {
-    if let Some(window) = web_sys::window() {
-        if let Some(document) = window.document() {
-            if let Some(html) = document.document_element() {
-                let _ = html.set_attribute("lang", locale.html_lang());
-                let _ = html.set_attribute("dir", if locale.is_rtl() { "rtl" } else { "ltr" });
-            }
-        }
+    if let Some(window) = web_sys::window()
+        && let Some(document) = window.document()
+        && let Some(html) = document.document_element()
+    {
+        let _ = html.set_attribute("lang", locale.html_lang());
+        let _ = html.set_attribute("dir", if locale.is_rtl() { "rtl" } else { "ltr" });
     }
 }
 
 /// Update the browser tab title (e.g. news article SEO title).
 pub fn set_document_title(title: &str) {
-    if let Some(window) = web_sys::window() {
-        if let Some(document) = window.document() {
-            document.set_title(title);
-        }
+    if let Some(window) = web_sys::window()
+        && let Some(document) = window.document()
+    {
+        document.set_title(title);
     }
 }
 

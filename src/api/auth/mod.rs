@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-use super::client::{encode_path_segment, ApiClient};
-use super::common::MessageResponse;
+use super::client::{ApiClient, encode_path_segment};
+use super::common::{EmptyBody, MessageResponse};
 use super::error::ApiError;
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -23,6 +23,85 @@ pub struct LoginResponse {
     pub challenge_token: Option<String>,
 }
 
+/// Parent-account preferences (`GET/PATCH /me/settings`, also nested on `/me`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct UserSettings {
+    #[serde(default = "default_locale")]
+    pub locale: String,
+    #[serde(default = "default_theme")]
+    pub theme: String,
+    #[serde(default = "default_timezone")]
+    pub timezone: String,
+    #[serde(default = "default_week_starts_on")]
+    pub week_starts_on: i8,
+    #[serde(default = "default_date_format")]
+    pub date_format: String,
+    #[serde(default = "default_time_format")]
+    pub time_format: String,
+    #[serde(default = "default_email_notifications")]
+    pub email_notifications: bool,
+    #[serde(default)]
+    pub default_product_slug: Option<String>,
+}
+
+impl Default for UserSettings {
+    fn default() -> Self {
+        Self {
+            locale: default_locale(),
+            theme: default_theme(),
+            timezone: default_timezone(),
+            week_starts_on: default_week_starts_on(),
+            date_format: default_date_format(),
+            time_format: default_time_format(),
+            email_notifications: default_email_notifications(),
+            default_product_slug: None,
+        }
+    }
+}
+
+fn default_locale() -> String {
+    "en".into()
+}
+fn default_theme() -> String {
+    "system".into()
+}
+fn default_timezone() -> String {
+    "UTC".into()
+}
+fn default_week_starts_on() -> i8 {
+    1
+}
+fn default_date_format() -> String {
+    "YYYY-MM-DD".into()
+}
+fn default_time_format() -> String {
+    "24h".into()
+}
+fn default_email_notifications() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct UpdateUserSettingsRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub locale: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub theme: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timezone: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub week_starts_on: Option<i8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date_format: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub time_format: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email_notifications: Option<bool>,
+    /// Empty string clears default product landing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_product_slug: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserResponse {
     pub id: String,
@@ -32,6 +111,8 @@ pub struct UserResponse {
     pub username: Option<String>,
     #[serde(default)]
     pub avatar_url: Option<String>,
+    #[serde(default)]
+    pub settings: UserSettings,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -40,6 +121,20 @@ pub struct UpdateProfileRequest {
     pub username: Option<String>,
     #[serde(default)]
     pub remove_avatar: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DeleteAccountRequest {
+    pub password: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AccountExportResponse {
+    pub profile: UserResponse,
+    #[serde(default)]
+    pub products: serde_json::Value,
+    pub session_count: i64,
+    pub exported_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -139,9 +234,6 @@ pub fn captcha_config_disabled() -> CaptchaConfigResponse {
     }
 }
 
-#[derive(Serialize)]
-struct EmptyBody {}
-
 // ─── Client ──────────────────────────────────────────────────────────────────
 
 impl ApiClient {
@@ -174,7 +266,10 @@ impl ApiClient {
             .map(|_| ())
     }
 
-    pub async fn auth_mfa_verify(&self, body: &MfaVerifyRequest) -> Result<LoginResponse, ApiError> {
+    pub async fn auth_mfa_verify(
+        &self,
+        body: &MfaVerifyRequest,
+    ) -> Result<LoginResponse, ApiError> {
         self.post_no_retry("/auth/mfa/verify", body).await
     }
 
@@ -195,7 +290,10 @@ impl ApiClient {
         self.post("/auth/forgot-password", body).await
     }
 
-    pub async fn auth_validate_reset_token(&self, token: &str) -> Result<MessageResponse, ApiError> {
+    pub async fn auth_validate_reset_token(
+        &self,
+        token: &str,
+    ) -> Result<MessageResponse, ApiError> {
         self.get_no_retry_query("/auth/reset-password", &[("token", token)])
             .await
     }
@@ -234,6 +332,31 @@ impl ApiClient {
         form.append_with_blob("file", &file)
             .map_err(|e| ApiError::Network(format!("FormData append failed: {e:?}")))?;
         self.post_multipart("/me/avatar", form).await
+    }
+
+    pub async fn get_settings(&self) -> Result<UserSettings, ApiError> {
+        self.get("/me/settings").await
+    }
+
+    pub async fn update_settings(
+        &self,
+        body: &UpdateUserSettingsRequest,
+    ) -> Result<UserSettings, ApiError> {
+        self.patch("/me/settings", body).await
+    }
+
+    pub async fn export_account(&self) -> Result<AccountExportResponse, ApiError> {
+        self.get("/me/export").await
+    }
+
+    pub async fn delete_account(&self, password: &str) -> Result<MessageResponse, ApiError> {
+        self.delete_with_body(
+            "/me",
+            &DeleteAccountRequest {
+                password: password.to_string(),
+            },
+        )
+        .await
     }
 
     // ── Sessions ─────────────────────────────────────────────────────────────

@@ -23,8 +23,10 @@ Thumbs.db
 .env.*
 !.env.example
 
-# Logs
+# Logs / scratch
 *.log
+*.tmp
+locales/*.tmp
 
 # Node (if Tailwind CLI used locally)
 node_modules/

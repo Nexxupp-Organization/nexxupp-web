@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-use super::client::{encode_path_segment, ApiClient};
+use super::client::{ApiClient, encode_path_segment};
+use super::common::EmptyBody;
 use super::error::ApiError;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -102,11 +103,11 @@ pub struct PublicProductsListResponse {
     pub live_count: i64,
 }
 
-#[derive(Serialize)]
-struct EmptyBody {}
-
 impl ApiClient {
-    pub async fn catalog_products(&self, locale: &str) -> Result<PublicProductsListResponse, ApiError> {
+    pub async fn catalog_products(
+        &self,
+        locale: &str,
+    ) -> Result<PublicProductsListResponse, ApiError> {
         self.get(&format!("/products?locale={locale}")).await
     }
 

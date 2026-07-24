@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::client::{encode_path_segment, ApiClient};
+use super::client::{ApiClient, encode_path_segment};
 use super::common::default_api_locale;
 use super::error::ApiError;
 
@@ -82,6 +82,44 @@ pub struct PaginatedPostsResponse {
     pub total_pages: i64,
 }
 
+/// One home grid cell (slot 1 = feature; 2–6 = stack).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HomeShelfSlot {
+    pub slot: u8,
+    pub post: Option<PostSummaryResponse>,
+    #[serde(default)]
+    pub pinned: bool,
+}
+
+/// Public home shelf (`GET /news/home`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HomePostsResponse {
+    pub slots: Vec<HomeShelfSlot>,
+    pub total_with_cover: i64,
+}
+
+/// Admin home shelf (`GET/PUT /news/admin/home`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HomeShelfAdminResponse {
+    pub slots: Vec<HomeShelfSlot>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SetHomeSlotRequest {
+    pub post_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HomeSlotAssignment {
+    pub slot: u8,
+    pub post_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SetHomeShelfRequest {
+    pub slots: Vec<HomeSlotAssignment>,
+}
+
 impl ApiClient {
     pub async fn news_posts(
         &self,
@@ -93,6 +131,34 @@ impl ApiClient {
             "/news/posts?page={page}&per_page={per_page}&locale={locale}"
         ))
         .await
+    }
+
+    /// Home shelf: admin pins in slots 1–6 + auto-fill empty (covers only for public).
+    pub async fn news_home(&self, locale: &str) -> Result<HomePostsResponse, ApiError> {
+        self.get(&format!("/news/home?locale={locale}")).await
+    }
+
+    pub async fn news_admin_home_shelf(
+        &self,
+        locale: &str,
+    ) -> Result<HomeShelfAdminResponse, ApiError> {
+        self.get(&format!("/news/admin/home?locale={locale}"))
+            .await
+    }
+
+    pub async fn news_admin_set_home_slot(
+        &self,
+        slot: u8,
+        body: &SetHomeSlotRequest,
+    ) -> Result<HomeShelfAdminResponse, ApiError> {
+        self.patch(&format!("/news/admin/home/{slot}"), body).await
+    }
+
+    pub async fn news_admin_set_home_shelf(
+        &self,
+        body: &SetHomeShelfRequest,
+    ) -> Result<HomeShelfAdminResponse, ApiError> {
+        self.put("/news/admin/home", body).await
     }
 
     pub async fn news_post(&self, slug: &str, locale: &str) -> Result<PostResponse, ApiError> {

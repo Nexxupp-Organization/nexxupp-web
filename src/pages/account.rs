@@ -1,1159 +1,30 @@
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+use leptos_router::NavigateOptions;
 use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
-use leptos_router::NavigateOptions;
 
 use crate::api::{
     ApiClient, ApiError, ChangePasswordRequest, MfaEnableRequest, MfaSetupResponse,
-    SessionResponse, UpdateProfileRequest, UserResponse, UserSearchResult,
+    ProductCatalogItem, ProductUserStatus, SessionResponse, UpdateProfileRequest,
+    UpdateUserSettingsRequest, UserResponse, UserSearchResult,
 };
-use wasm_bindgen::JsCast;
 use crate::auth_session::AuthSession;
 use crate::i18n::{I18n, translate};
 use crate::pages::auth_helpers::{api_error_message, mfa_qr_png_data_url, mfa_qr_svg};
 use crate::soft_load::{await_min_skeleton, loading_started};
+use wasm_bindgen::JsCast;
 
 const ACCOUNT_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
 const ACCOUNT_HEADER_Y: &str = "pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-6 sm:pb-8 md:pb-10";
-const ACCOUNT_STAGE_Y: &str = "pb-8 sm:pb-10 md:pb-12 lg:pb-14";
 const ACCOUNT_CONTENT_Y: &str = "pb-6 sm:pb-10 md:pb-12 lg:pb-14";
 const ACCOUNT_HEADLINE: &str = "w-full max-w-none sm:max-w-[36rem] md:max-w-[38rem] lg:max-w-[36rem] xl:max-w-[38rem] text-[2.375rem] sm:text-[2.625rem] md:text-[2.875rem] lg:text-[3.125rem] xl:text-[3.375rem] font-semibold leading-[1.14] sm:leading-[1.12] lg:leading-[1.15] tracking-[-0.02em] lg:tracking-[-0.025em] text-left text-hero";
-const ACCOUNT_HERO_IMAGE: &str = "/hero/hero.png";
-const ACCOUNT_PANEL: &str = "account-hero-panel block w-full rounded-2xl border border-line bg-canvas-muted overflow-hidden";
+const ACCOUNT_PANEL: &str = "sm:py-[2.25rem] sm:px-8 sm:rounded-2xl sm:min-h-[280px] lg:py-11 lg:px-10 lg:rounded-2xl p-4 rounded-2xl block w-full border border-line bg-canvas-muted overflow-hidden";
 
-const ACCOUNT_STYLES: &str = r#"
-.account-editorial {
-  --account-mono: "IBM Plex Mono", ui-monospace, monospace;
-}
-
-.account-hairline {
-  height: 1px;
-  background: var(--color-line);
-  border: none;
-  margin: 0;
-}
-
-.account-mobile-enable {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 2.75rem;
-  margin-top: 1.25rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 0.85rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-sage-dark);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.account-mobile-enable svg {
-  flex-shrink: 0;
-  opacity: 0.55;
-}
-
-.account-desktop-enable {
-  display: none;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 2rem;
-  align-self: flex-start;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-sage-dark);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.account-desktop-enable svg {
-  flex-shrink: 0;
-  opacity: 0.55;
-}
-
-@media (min-width: 1024px) {
-  .account-mobile-enable {
-    display: none;
-  }
-
-  .account-desktop-enable {
-    display: inline-flex;
-  }
-}
-
-.account-hero-panel {
-  padding: 1rem;
-  border-radius: 1rem;
-  animation: account-panel-shell-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-}
-
-@media (min-width: 640px) {
-  .account-hero-panel {
-    padding: 2.25rem 2rem;
-    border-radius: 1rem;
-    min-height: 280px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .account-hero-panel {
-    padding: 2.75rem 2.5rem;
-    border-radius: 1rem;
-  }
-}
-
-@keyframes account-panel-shell-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.account-shell {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.75rem;
-}
-
-.account-shell--enter {
-  animation: account-shell-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes account-shell-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (min-width: 1024px) {
-  .account-shell {
-    grid-template-columns: 19rem minmax(0, 1fr);
-    gap: 3rem;
-    align-items: start;
-  }
-}
-
-/* ── Sidebar: profile card + tabs ─────────────────────────────── */
-
-.account-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  min-width: 0;
-}
-
-@media (min-width: 1024px) {
-  .account-sidebar {
-    position: sticky;
-    top: 4.5rem;
-  }
-}
-
-.account-profile-card {
-  border-radius: 1rem;
-  background: var(--color-canvas);
-  border: 1px solid var(--color-line);
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  animation: account-shell-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.account-profile-identity {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
-  min-width: 0;
-  animation: account-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.account-avatar {
-  flex-shrink: 0;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 0.9rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1875rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--color-hero);
-  background: var(--color-canvas-muted);
-  border: 1px solid var(--color-line);
-  overflow: hidden;
-}
-
-.account-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.account-profile-id {
-  min-width: 0;
-  flex: 1;
-}
-
-.account-profile-member {
-  font-family: var(--account-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-sage-faint);
-  margin-bottom: 0.35rem;
-}
-
-.account-profile-email {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
-  word-break: break-word;
-  color: var(--color-hero);
-}
-
-.account-profile-status {
-  margin-top: 0.35rem;
-  font-family: var(--account-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: var(--color-sage-light);
-}
-
-.account-profile-lead {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--color-sage);
-  animation: account-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
-}
-
-.account-stage-in {
-  animation: account-panel-shell-in 480ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
-}
-
-.account-profile-metrics {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--color-line);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.account-metric {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid var(--color-line);
-  animation: account-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.account-metric:last-child {
-  border-bottom: none;
-}
-
-.account-metric-label {
-  font-family: var(--account-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-sage-faint);
-}
-
-.account-metric-value {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--color-sage-dark);
-  text-align: right;
-}
-
-.account-profile-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.account-profile-link {
-  display: none;
-}
-
-.account-profile-logout {
-  flex: 1;
-  min-height: 2.5rem;
-  padding: 0.55rem 0.85rem;
-  border-radius: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-sage-dark);
-  background: transparent;
-  border: 1px solid var(--color-line);
-  cursor: pointer;
-  transition:
-    background 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 280ms ease,
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  -webkit-tap-highlight-color: transparent;
-  animation: account-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
-}
-
-.account-profile-logout:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.account-profile-logout:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* ── Tabs: row on mobile, stacked column on desktop ───────────── */
-
-.account-tabs {
-  display: flex;
-  gap: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 0;
-  border-bottom: 1px solid var(--color-line);
-  background: transparent;
-  border-radius: 0;
-  animation: account-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
-}
-
-.account-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .account-tabs {
-    flex-direction: column;
-    border-bottom: none;
-    border-right: 1px solid var(--color-line);
-    padding-right: 0.5rem;
-  }
-}
-
-.account-tab {
-  flex: 1 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0.5rem 0.85rem;
-  margin-bottom: -1px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-sage-light);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.account-tab:active:not(.account-tab--active) {
-  transform: scale(0.97);
-}
-
-.account-tab svg {
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-  opacity: 0.55;
-}
-
-@media (min-width: 1024px) {
-  .account-tab {
-    justify-content: flex-start;
-    margin-bottom: 0;
-    margin-right: -1px;
-    border-bottom: none;
-    border-right: 2px solid transparent;
-    padding: 0.55rem 0.75rem;
-  }
-}
-
-.account-tab--active {
-  color: var(--color-hero);
-  border-bottom-color: var(--color-hero);
-}
-
-@media (min-width: 1024px) {
-  .account-tab--active {
-    border-bottom-color: transparent;
-    border-right-color: var(--color-hero);
-  }
-}
-
-.account-tab--active svg {
-  opacity: 0.8;
-}
-
-/* ── Content column ────────────────────────────────────────────── */
-
-.account-content {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  animation: account-row-in 400ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
-}
-
-.account-banner {
-  border-radius: 1rem;
-  padding: 0.95rem 1.1rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  animation: account-banner-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes account-banner-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.account-banner--error {
-  color: var(--color-brand);
-  background: color-mix(in srgb, var(--color-brand) 5%, var(--color-canvas-muted));
-  border: 1px solid color-mix(in srgb, var(--color-brand) 14%, var(--color-line));
-}
-
-.account-banner--success {
-  color: var(--color-sage-dark);
-  background: color-mix(in srgb, var(--color-brand) 6%, var(--color-canvas-muted));
-  border: 1px solid color-mix(in srgb, var(--color-brand) 18%, var(--color-line));
-}
-
-.account-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.85rem 0;
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  color: var(--color-sage);
-  border-top: 1px solid var(--color-line);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.account-notice-icon {
-  display: none;
-}
-
-.account-notice-body {
-  min-width: 0;
-  flex: 1;
-}
-
-.account-notice-title {
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--color-hero);
-  margin-bottom: 0.2rem;
-}
-
-.account-panel-card {
-  padding: 0;
-  border: none;
-  background: transparent;
-  animation: account-panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-}
-
-.account-panel-card--busy {
-  opacity: 0.55;
-  pointer-events: none;
-  transition: opacity 280ms ease;
-}
-
-@keyframes account-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.account-chapter-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.85rem;
-  margin-bottom: 0.6rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.account-chapter-title {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--color-hero);
-  line-height: 1.3;
-}
-
-@media (min-width: 640px) {
-  .account-chapter-title {
-    font-size: 1.125rem;
-  }
-}
-
-.account-chapter-lead {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--color-sage);
-  max-width: 40rem;
-  margin-bottom: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .account-chapter-lead {
-    font-size: 0.875rem;
-    margin-bottom: 1.5rem;
-  }
-}
-
-.account-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.account-field-label {
-  font-family: var(--account-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-sage-light);
-}
-
-.account-input {
-  min-height: 2.9rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 0.85rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  color: var(--color-hero);
-  font-size: 1rem;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.account-input:focus {
-  outline: none;
-  border-color: color-mix(in srgb, var(--color-brand) 35%, var(--color-line));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 10%, transparent);
-}
-
-.account-form-grid {
-  display: grid;
-  gap: 1rem;
-}
-
-@media (min-width: 640px) {
-  .account-form-grid--pair {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.account-hint {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  line-height: 1.55;
-  color: var(--color-sage-faint);
-}
-
-.account-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.25rem;
-}
-
-@media (max-width: 639px) {
-  .account-actions {
-    flex-direction: column;
-  }
-}
-
-.account-btn {
-  position: relative;
-  min-height: 2.75rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: 0.8rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 280ms ease,
-    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.account-btn:active:not(:disabled):not(.account-btn--loading) {
-  transform: scale(0.97);
-}
-
-@media (max-width: 639px) {
-  .account-btn {
-    width: 100%;
-  }
-}
-
-.account-btn:disabled:not(.account-btn--loading) {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.account-btn--loading {
-  cursor: wait;
-}
-
-.account-btn-content {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 5.75rem;
-  min-height: 1.3rem;
-}
-
-.account-btn-face {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  white-space: nowrap;
-  transition:
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.account-btn-face--idle {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.account-btn-face--busy {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform: translateY(5px) scale(0.96);
-  pointer-events: none;
-}
-
-.account-btn--loading .account-btn-face--idle {
-  opacity: 0;
-  transform: translateY(-5px) scale(0.96);
-}
-
-.account-btn--loading .account-btn-face--busy {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.account-spinner {
-  width: 0.95rem;
-  height: 0.95rem;
-  flex-shrink: 0;
-  animation: account-spin 0.85s linear infinite;
-}
-
-@keyframes account-spin {
-  to { transform: rotate(360deg); }
-}
-
-.account-btn-primary {
-  color: var(--color-canvas);
-  background: var(--color-brand);
-  border: 1px solid var(--color-brand);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-brand) 18%, transparent);
-}
-
-.account-btn-primary:hover:not(:disabled) {
-  background: var(--color-hero);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-hero) 22%, transparent);
-}
-
-.account-btn-ghost {
-  color: var(--color-sage-dark);
-  background: transparent;
-  border: 1px solid var(--color-line);
-}
-
-.account-btn-ghost:hover:not(:disabled) {
-  color: var(--color-brand);
-  border-color: color-mix(in srgb, var(--color-brand) 35%, var(--color-line));
-}
-
-.account-btn-danger {
-  color: var(--color-brand);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--color-brand) 22%, var(--color-line));
-}
-
-.account-btn-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-brand) 5%, var(--color-canvas-muted));
-}
-
-/* ── MFA badge + stage ─────────────────────────────────────────── */
-
-.account-mfa-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 999px;
-  font-family: var(--account-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-sage-faint);
-  background: var(--color-canvas);
-  border: 1px solid var(--color-line);
-}
-
-.account-mfa-badge--on {
-  color: var(--color-sage-dark);
-}
-
-.account-mfa-badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.account-mfa-stage {
-  margin-top: 1.25rem;
-  border-radius: 1.25rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  overflow: hidden;
-}
-
-.account-mfa-stage-inner {
-  padding: 1.5rem 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .account-mfa-stage-inner {
-    padding: 1.85rem 1.75rem;
-  }
-}
-
-.account-mfa-steps {
-  display: grid;
-  gap: 1.75rem;
-}
-
-@media (min-width: 768px) {
-  .account-mfa-steps {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 2.25rem;
-  }
-}
-
-.account-mfa-step-label {
-  font-family: var(--account-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-sage-light);
-  margin-bottom: 0.85rem;
-}
-
-.account-mfa-qr-wrap {
-  display: flex;
-  justify-content: center;
-}
-
-.account-mfa-qr {
-  width: 11rem;
-  height: 11rem;
-  border-radius: 1.1rem;
-  background: #fff;
-  padding: 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-hero) 6%, transparent);
-}
-
-.account-mfa-qr img,
-.account-mfa-qr > svg {
-  width: 100%;
-  height: 100%;
-}
-
-.account-mfa-manual {
-  border-top: 1px solid var(--color-line);
-}
-
-.account-mfa-manual summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 1rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-sage-dark);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: color 180ms ease;
-}
-
-.account-mfa-manual summary::-webkit-details-marker {
-  display: none;
-}
-
-.account-mfa-manual summary:hover {
-  color: var(--color-brand);
-}
-
-.account-mfa-manual-body {
-  padding: 0 1.25rem 1.15rem;
-}
-
-.account-mfa-secret {
-  font-family: var(--account-mono);
-  font-size: 0.75rem;
-  line-height: 1.6;
-  word-break: break-all;
-  color: var(--color-hero);
-  padding: 0.75rem 0.9rem;
-  border-radius: 0.75rem;
-  background: var(--color-canvas-muted);
-  border: 1px solid var(--color-line);
-  user-select: all;
-}
-
-.account-backup-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-@media (min-width: 480px) {
-  .account-backup-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.account-backup-code {
-  font-family: var(--account-mono);
-  font-size: 0.75rem;
-  text-align: center;
-  padding: 0.55rem 0.4rem;
-  border-radius: 0.55rem;
-  color: var(--color-sage-dark);
-  background: var(--color-canvas);
-  border: 1px dashed color-mix(in srgb, var(--color-brand) 22%, var(--color-line));
-}
-
-.account-backup-panel {
-  margin-top: 1rem;
-  padding: 1.15rem 1.25rem;
-  border-radius: 1rem;
-  border: 1px solid color-mix(in srgb, var(--color-brand) 18%, var(--color-line));
-  background: color-mix(in srgb, var(--color-brand) 4%, var(--color-canvas));
-}
-
-.account-backup-title {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--color-hero);
-  margin-bottom: 0.35rem;
-}
-
-.account-mfa-manage {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-line);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-/* ── Sessions ─────────────────────────────────────────────────── */
-
-.account-session-index {
-  display: flex;
-  flex-direction: column;
-}
-
-.account-session-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--color-line);
-  background: transparent;
-  animation: account-row-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.account-session-row:first-child {
-  border-top: 1px solid var(--color-line);
-}
-
-@keyframes account-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.account-session-row:last-child {
-  border-bottom: none;
-}
-
-.account-session-row--current {
-  background: transparent;
-}
-
-.account-session-body {
-  min-width: 0;
-}
-
-.account-session-name {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-hero);
-  line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.account-session-detail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.5rem;
-  margin-top: 0.15rem;
-  font-size: 0.6875rem;
-  color: var(--color-sage-faint);
-  line-height: 1.35;
-}
-
-.account-session-detail-sep {
-  color: var(--color-line);
-  user-select: none;
-}
-
-.account-session-current {
-  flex-shrink: 0;
-  font-family: var(--account-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--color-sage-light);
-}
-
-.account-session-revoke {
-  flex-shrink: 0;
-  padding: 0.2rem 0;
-  border: none;
-  background: none;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-sage-faint);
-  cursor: pointer;
-  transition:
-    color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 280ms ease,
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.account-session-revoke:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.account-session-revoke:hover:not(:disabled) {
-  color: var(--color-brand);
-}
-
-.account-session-revoke:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.account-session-empty {
-  text-align: center;
-  padding: 2.5rem 1.5rem;
-  font-size: 0.9375rem;
-  font-weight: 300;
-  color: var(--color-sage);
-  border-radius: 1rem;
-  border: 1px dashed color-mix(in srgb, var(--color-line) 90%, transparent);
-  background: color-mix(in srgb, var(--color-canvas) 50%, transparent);
-}
-
-.account-session-auth {
-  margin-bottom: 1.5rem;
-  max-width: 22rem;
-}
-
-@media (max-width: 639px) {
-  .account-session-auth {
-    max-width: none;
-  }
-}
-
-/* ── Loading / gate ──────────────────────────────────────────────── */
-
-.account-skel {
-  background: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--color-line) 45%, transparent) 20%,
-    color-mix(in srgb, var(--color-line) 85%, transparent) 40%,
-    color-mix(in srgb, var(--color-line) 45%, transparent) 60%
-  );
-  background-size: 200% 100%;
-  animation: account-skeleton 1.6s ease-in-out infinite;
-  border-radius: 0.75rem;
-}
-
-@keyframes account-skeleton {
-  0% { background-position: 150% 0; }
-  100% { background-position: -50% 0; }
-}
-
-.account-loading-shell {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.75rem;
-}
-
-@media (min-width: 1024px) {
-  .account-loading-shell {
-    grid-template-columns: 19rem minmax(0, 1fr);
-    gap: 3rem;
-  }
-}
-
-.account-gate {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 280px;
-  padding: 2rem 1rem;
-}
-
-.account-gate-card {
-  text-align: center;
-  width: 100%;
-  max-width: 26rem;
-  animation: account-gate-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes account-gate-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.account-gate-icon {
-  width: 3.25rem;
-  height: 3.25rem;
-  margin: 0 auto 1.25rem;
-  border-radius: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-sage);
-  background: var(--color-canvas);
-  border: 1px solid var(--color-line);
-}
-
-.account-gate-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-hero);
-  margin-bottom: 0.75rem;
-}
-
-.account-gate-body {
-  font-size: 0.9375rem;
-  font-weight: 300;
-  line-height: 1.65;
-  color: var(--color-sage);
-  margin-bottom: 1.5rem;
-}
-
-@media (max-width: 1023px) {
-  .account-shell {
-    gap: 1.25rem;
-  }
-}
-"#;
 
 fn email_initial(email: &str) -> String {
-    email
-        .chars()
-        .next()
-        .unwrap_or('?')
-        .to_uppercase()
-        .collect()
+    email.chars().next().unwrap_or('?').to_uppercase().collect()
 }
 
 fn looks_like_device_id(value: &str) -> bool {
@@ -1257,7 +128,8 @@ fn format_session_time(raw: &str) -> String {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum AccountTab {
-    Password,
+    Profile,
+    Preferences,
     Security,
     Sessions,
 }
@@ -1271,15 +143,42 @@ fn protection_level(verified: bool, mfa: bool) -> (&'static str, u8) {
     }
 }
 
-#[component]
-fn AccountStyles() -> impl IntoView {
-    view! { <style>{ACCOUNT_STYLES}</style> }
+fn event_target_checked(ev: &ev::Event) -> bool {
+    ev.target()
+        .and_then(|t| t.dyn_into::<web_sys::HtmlInputElement>().ok())
+        .map(|el| el.checked())
+        .unwrap_or(false)
 }
+
+/// Common IANA zones for the preferences picker (backend validates any IANA id).
+const COMMON_TIMEZONES: &[&str] = &[
+    "UTC",
+    "America/New_York",
+    "America/Chicago",
+    "America/Denver",
+    "America/Los_Angeles",
+    "America/Sao_Paulo",
+    "Europe/London",
+    "Europe/Paris",
+    "Europe/Berlin",
+    "Europe/Moscow",
+    "Africa/Cairo",
+    "Asia/Dubai",
+    "Asia/Kolkata",
+    "Asia/Singapore",
+    "Asia/Shanghai",
+    "Asia/Tokyo",
+    "Asia/Seoul",
+    "Australia/Sydney",
+    "Pacific/Auckland",
+];
+
+
 
 #[component]
 fn AccountSpinner() -> impl IntoView {
     view! {
-        <svg class="account-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg class="w-[0.95rem] h-[0.95rem] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" opacity="0.22"/>
             <path
                 d="M21 12a9 9 0 0 0-9-9"
@@ -1305,8 +204,8 @@ fn AnimatedButton(
         <button
             type=if submit { "submit" } else { "button" }
             class=move || format!(
-                "account-btn {btn_class} {}",
-                if loading.get() { "account-btn--loading" } else { "" }
+                "relative inline-flex items-center justify-center min-h-11 px-[1.1rem] py-[0.55rem] rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all select-none {btn_class} {}",
+                ""
             )
             disabled=move || disabled.get() || loading.get()
             on:click=move |ev| {
@@ -1319,11 +218,11 @@ fn AnimatedButton(
                 let _ = ev;
             }
         >
-            <span class="account-btn-content">
-                <span class="account-btn-face account-btn-face--idle">
+            <span class="relative inline-flex items-center justify-center min-w-[5.75rem] min-h-[1.3rem]">
+                <span class="inline-flex items-center justify-center gap-[0.45rem] whitespace-nowrap transition-all opacity-100">
                     {move || idle_text.get()}
                 </span>
-                <span class="account-btn-face account-btn-face--busy">
+                <span class="inline-flex items-center justify-center gap-[0.45rem] whitespace-nowrap transition-all absolute inset-0 opacity-0 pointer-events-none">
                     <AccountSpinner />
                     {move || busy_text.get()}
                 </span>
@@ -1333,16 +232,20 @@ fn AnimatedButton(
 }
 
 #[component]
-fn AccountTabsNav(active: ReadSignal<AccountTab>, on_select: Callback<AccountTab>) -> impl IntoView {
+fn AccountTabsNav(
+    active: ReadSignal<AccountTab>,
+    on_select: Callback<AccountTab>,
+) -> impl IntoView {
     let i18n = I18n::use_ctx();
     let tabs = [
-        (AccountTab::Password, "account.nav.general", "password"),
+        (AccountTab::Profile, "account.nav.general", "profile"),
+        (AccountTab::Preferences, "account.nav.preferences", "prefs"),
         (AccountTab::Security, "account.nav.security", "security"),
         (AccountTab::Sessions, "account.nav.sessions", "devices"),
     ];
 
     view! {
-        <nav class="account-tabs" aria-label="Account sections">
+        <nav class="flex flex-row lg:flex-col gap-1 p-1 rounded-2xl border border-line bg-canvas-muted/50 overflow-x-auto" aria-label="Account sections">
             {tabs
                 .into_iter()
                 .map(|(tab, label_key, icon)| {
@@ -1351,17 +254,23 @@ fn AccountTabsNav(active: ReadSignal<AccountTab>, on_select: Callback<AccountTab
                         <button
                             type="button"
                             class=move || format!(
-                                "account-tab {}",
-                                if is_active() { "account-tab--active" } else { "" }
+                                "flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-sage-dark hover:bg-canvas whitespace-nowrap transition-colors {}",
+                                if is_active() { "bg-canvas text-brand shadow-sm" } else { "" }
                             )
                             aria-current=move || if is_active() { "true" } else { "false" }
                             on:click=move |_| on_select.run(tab)
                         >
                             {match icon {
-                                "password" => view! {
+                                "profile" => view! {
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                        <rect x="5" y="11" width="14" height="10" rx="2"/>
-                                        <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+                                        <circle cx="12" cy="8" r="4"/>
+                                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                                    </svg>
+                                }.into_any(),
+                                "prefs" => view! {
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                                        <circle cx="12" cy="12" r="3"/>
+                                        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
                                     </svg>
                                 }.into_any(),
                                 "security" => view! {
@@ -1384,7 +293,6 @@ fn AccountTabsNav(active: ReadSignal<AccountTab>, on_select: Callback<AccountTab
         </nav>
     }
 }
-
 
 #[component]
 fn SessionRow(
@@ -1410,33 +318,30 @@ fn SessionRow(
     let title_label = device_label();
     let time_label = format_session_time(&created_at);
     let ip_value = ip.filter(|value| !value.is_empty());
-    let row_delay = format!("{}ms", 120 + index.saturating_mul(70));
+    let _row_delay = format!("{}ms", 120 + index.saturating_mul(70));
 
     view! {
         <div
-            class=format!(
-                "account-session-row{}",
-                if is_current { " account-session-row--current" } else { "" }
+            class=format!(" {}", if is_current { "bg-transparent" } else { "" }
             )
-            style=format!("animation-delay: {row_delay};")
         >
-            <div class="account-session-body">
-                <p class="account-session-name" title=title_label.clone()>
+            <div class="min-w-0">
+                <p class="text-[13px] font-medium text-hero leading-snug overflow-hidden whitespace-nowrap" title=title_label.clone()>
                     {device_label}
                 </p>
-                <div class="account-session-detail">
+                <div class="flex items-center gap-[0.35rem 0.5rem] mt-[0.15rem] text-[0.6875rem] text-sage-faint leading-snug">
                     {ip_value.as_ref().map(|value| view! {
                         <span>{value.clone()}</span>
                     })}
                     {ip_value.is_some().then(|| view! {
-                        <span class="account-session-detail-sep" aria-hidden="true">"·"</span>
+                        <span class="text-line select-none" aria-hidden="true">"·"</span>
                     })}
                     <span>{time_label.clone()}</span>
                 </div>
             </div>
             {if is_current {
                 view! {
-                    <span class="account-session-current">
+                    <span class="shrink-0 font-mono text-[0.625rem] font-medium tracking-[0.04em] text-sage-light">
                         {move || translate(i18n.locale.get(), "account.sessions.current_short")}
                     </span>
                 }.into_any()
@@ -1445,7 +350,7 @@ fn SessionRow(
                 view! {
                     <button
                         type="button"
-                        class="account-session-revoke"
+                        class="shrink-0 py-[0.2rem] px-0 border-0 bg-[none] text-xs font-medium text-sage-faint cursor-pointer transition-all"
                         disabled=move || busy.get()
                         on:click=move |_| on_revoke.run(id.clone())
                     >
@@ -1460,26 +365,26 @@ fn SessionRow(
 #[component]
 fn AccountLoadingSkeleton() -> impl IntoView {
     view! {
-        <div class="account-loading-shell" aria-busy="true" aria-live="polite">
+        <div class="lg:grid-cols-[19rem_minmax(0,_1fr)] lg:gap-12 grid grid-cols-1 gap-7" aria-busy="true" aria-live="polite">
             <div class="space-y-4">
-                <div class="account-skel h-28 w-full rounded-2xl"></div>
+                <div class="rounded-xl h-28 w-full rounded-2xl"></div>
                 <div class="space-y-2">
-                    <div class="account-skel h-3 w-24"></div>
-                    <div class="account-skel h-3 w-32"></div>
-                    <div class="account-skel h-3 w-28"></div>
+                    <div class="rounded-xl h-3 w-24"></div>
+                    <div class="rounded-xl h-3 w-32"></div>
+                    <div class="rounded-xl h-3 w-28"></div>
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <div class="account-skel h-9 w-full rounded-xl"></div>
-                    <div class="account-skel h-9 w-full rounded-xl"></div>
-                    <div class="account-skel h-9 w-full rounded-xl"></div>
+                    <div class="rounded-xl h-9 w-full"></div>
+                    <div class="rounded-xl h-9 w-full"></div>
+                    <div class="rounded-xl h-9 w-full"></div>
                 </div>
             </div>
             <div class="space-y-5">
-                <div class="account-skel h-8 w-40"></div>
-                <div class="account-skel h-4 w-full"></div>
-                <div class="account-skel h-4 w-11/12"></div>
-                <div class="account-skel h-32 w-full rounded-2xl"></div>
-                <div class="account-skel h-10 w-36 rounded-xl"></div>
+                <div class="rounded-xl h-8 w-40"></div>
+                <div class="rounded-xl h-4 w-full"></div>
+                <div class="rounded-xl h-4 w-11/12"></div>
+                <div class="rounded-xl h-32 w-full rounded-2xl"></div>
+                <div class="rounded-xl h-10 w-36"></div>
             </div>
         </div>
     }
@@ -1490,7 +395,7 @@ fn AccountBanner(message: Signal<Option<String>>, kind: &'static str) -> impl In
     view! {
         {move || message.get().map(|msg| view! {
             <div
-                class=format!("account-banner account-banner--{kind}")
+                class=format!("rounded-xl px-4 py-3 text-sm mb-4")
                 role=if kind == "error" { "alert" } else { "status" }
             >
                 {msg}
@@ -1526,10 +431,23 @@ pub fn AccountPage() -> impl IntoView {
     let (search_query, set_search_query) = signal(String::new());
     let (search_results, set_search_results) = signal::<Vec<UserSearchResult>>(Vec::new());
 
+    // Preferences (backend /me/settings)
+    let (pref_locale, set_pref_locale) = signal("en".to_string());
+    let (pref_theme, set_pref_theme) = signal("system".to_string());
+    let (pref_timezone, set_pref_timezone) = signal("UTC".to_string());
+    let (pref_week_starts, set_pref_week_starts) = signal(1i8);
+    let (pref_date_format, set_pref_date_format) = signal("YYYY-MM-DD".to_string());
+    let (pref_time_format, set_pref_time_format) = signal("24h".to_string());
+    let (pref_email_notifications, set_pref_email_notifications) = signal(true);
+    let (pref_default_product, set_pref_default_product) = signal(String::new());
+    let (enabled_products, set_enabled_products) = signal::<Vec<ProductCatalogItem>>(Vec::new());
+    let (delete_password, set_delete_password) = signal(String::new());
+    let (confirm_delete, set_confirm_delete) = signal(false);
+
     let (busy, set_busy) = signal(false);
     let (error, set_error) = signal::<Option<String>>(None);
     let (success, set_success) = signal::<Option<String>>(None);
-    let (active_tab, set_active_tab) = signal(AccountTab::Security);
+    let (active_tab, set_active_tab) = signal(AccountTab::Profile);
 
     let on_tab_select = Callback::new(move |tab: AccountTab| {
         set_active_tab.set(tab);
@@ -1539,7 +457,7 @@ pub fn AccountPage() -> impl IntoView {
         let navigate = navigate.clone();
         move |_: ()| {
             let target = i18n.localize("/auth");
-            let _ = navigate(
+            navigate(
                 &target,
                 NavigateOptions {
                     replace: true,
@@ -1565,17 +483,27 @@ pub fn AccountPage() -> impl IntoView {
             wasm_bindgen_futures::spawn_local(async move {
                 let mut result = api.me().await;
 
-                if let Err(ApiError::Api { status: 401, .. }) = &result {
-                    if session.logged_in.get_untracked() {
-                        gloo_timers::future::TimeoutFuture::new(200).await;
-                        result = api.me().await;
-                    }
+                if let Err(ApiError::Api { status: 401, .. }) = &result
+                    && session.logged_in.get_untracked()
+                {
+                    gloo_timers::future::TimeoutFuture::new(200).await;
+                    result = api.me().await;
                 }
 
                 match result {
                     Ok(profile) => {
                         session.mark_logged_in();
                         set_username_edit.set(profile.username.clone().unwrap_or_default());
+                        let s = profile.settings.clone();
+                        set_pref_locale.set(s.locale.clone());
+                        set_pref_theme.set(s.theme.clone());
+                        set_pref_timezone.set(s.timezone.clone());
+                        set_pref_week_starts.set(s.week_starts_on);
+                        set_pref_date_format.set(s.date_format.clone());
+                        set_pref_time_format.set(s.time_format.clone());
+                        set_pref_email_notifications.set(s.email_notifications);
+                        set_pref_default_product
+                            .set(s.default_product_slug.clone().unwrap_or_default());
                         set_user.set(Some(profile));
                         set_load_error.set(false);
                         set_auth_required.set(false);
@@ -1585,6 +513,15 @@ pub fn AccountPage() -> impl IntoView {
                         }
                         if let Ok(list) = api.auth_sessions().await {
                             set_sessions.set(list);
+                        }
+                        if let Ok(products) = api.my_products().await {
+                            set_enabled_products.set(
+                                products
+                                    .products
+                                    .into_iter()
+                                    .filter(|p| p.status == ProductUserStatus::Enabled)
+                                    .collect(),
+                            );
                         }
                     }
                     Err(err) => {
@@ -1620,14 +557,10 @@ pub fn AccountPage() -> impl IntoView {
         move |_: ()| fetch_profile(false)
     });
 
-    Effect::new({
-        let reload = reload.clone();
-        move |_| reload.run(())
-    });
+    Effect::new(move |_| reload.run(()));
 
     let on_save_username = Callback::new({
         let api = api.clone();
-        let refresh = refresh.clone();
         move |_| {
             if busy.get_untracked() {
                 return;
@@ -1637,14 +570,9 @@ pub fn AccountPage() -> impl IntoView {
             set_error.set(None);
             set_success.set(None);
             let api = api.clone();
-            let refresh = refresh.clone();
             spawn_local(async move {
                 let body = UpdateProfileRequest {
-                    username: if value.is_empty() {
-                        None
-                    } else {
-                        Some(value)
-                    },
+                    username: if value.is_empty() { None } else { Some(value) },
                     remove_avatar: false,
                 };
                 match api.update_profile(&body).await {
@@ -1663,7 +591,6 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_remove_avatar = Callback::new({
         let api = api.clone();
-        let refresh = refresh.clone();
         move |_| {
             if busy.get_untracked() {
                 return;
@@ -1671,7 +598,6 @@ pub fn AccountPage() -> impl IntoView {
             set_busy.set(true);
             set_error.set(None);
             let api = api.clone();
-            let refresh = refresh.clone();
             spawn_local(async move {
                 let body = UpdateProfileRequest {
                     username: None,
@@ -1692,19 +618,19 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_avatar_file = Callback::new({
         let api = api.clone();
-        let refresh = refresh.clone();
         move |ev: ev::Event| {
             if busy.get_untracked() {
                 return;
             }
             let Some(target) = ev.target() else { return };
-            let Ok(input) = target.dyn_into::<web_sys::HtmlInputElement>() else { return };
+            let Ok(input) = target.dyn_into::<web_sys::HtmlInputElement>() else {
+                return;
+            };
             let Some(files) = input.files() else { return };
             let Some(file) = files.get(0) else { return };
             set_busy.set(true);
             set_error.set(None);
             let api = api.clone();
-            let refresh = refresh.clone();
             spawn_local(async move {
                 match api.upload_avatar(file).await {
                     Ok(profile) => {
@@ -1739,7 +665,6 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_change_password = Callback::new({
         let api = api.clone();
-        let go_login = go_login.clone();
         move |ev: ev::SubmitEvent| {
             ev.prevent_default();
             if busy.get_untracked() {
@@ -1758,7 +683,6 @@ pub fn AccountPage() -> impl IntoView {
             set_error.set(None);
             set_success.set(None);
             let api = api.clone();
-            let go_login = go_login.clone();
             spawn_local(async move {
                 match api
                     .auth_change_password(&ChangePasswordRequest {
@@ -1804,7 +728,6 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_mfa_enable = Callback::new({
         let api = api.clone();
-        let refresh = refresh.clone();
         move |ev: ev::SubmitEvent| {
             ev.prevent_default();
             if busy.get_untracked() {
@@ -1822,7 +745,6 @@ pub fn AccountPage() -> impl IntoView {
             set_error.set(None);
             set_success.set(None);
             let api = api.clone();
-            let refresh = refresh.clone();
             spawn_local(async move {
                 match api.auth_mfa_enable(&MfaEnableRequest { code }).await {
                     Ok(response) => {
@@ -1841,7 +763,6 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_mfa_disable = Callback::new({
         let api = api.clone();
-        let go_login = go_login.clone();
         move |_| {
             if busy.get_untracked() {
                 return;
@@ -1858,7 +779,6 @@ pub fn AccountPage() -> impl IntoView {
             set_error.set(None);
             set_success.set(None);
             let api = api.clone();
-            let go_login = go_login.clone();
             spawn_local(async move {
                 match api.auth_mfa_disable(&value).await {
                     Ok(response) => {
@@ -1878,7 +798,6 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_regenerate_backup = Callback::new({
         let api = api.clone();
-        let refresh = refresh.clone();
         move |_| {
             if busy.get_untracked() {
                 return;
@@ -1895,7 +814,6 @@ pub fn AccountPage() -> impl IntoView {
             set_error.set(None);
             set_success.set(None);
             let api = api.clone();
-            let refresh = refresh.clone();
             spawn_local(async move {
                 match api.auth_mfa_regenerate_backup_codes(&value).await {
                     Ok(response) => {
@@ -1925,7 +843,7 @@ pub fn AccountPage() -> impl IntoView {
                 let _ = api.auth_logout().await;
                 session.mark_logged_out();
                 let target = i18n.localize("/");
-                let _ = navigate(
+                navigate(
                     &target,
                     NavigateOptions {
                         replace: true,
@@ -1939,7 +857,6 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_logout_all = Callback::new({
         let api = api.clone();
-        let go_login = go_login.clone();
         move |_| {
             if busy.get_untracked() {
                 return;
@@ -1955,7 +872,6 @@ pub fn AccountPage() -> impl IntoView {
             set_busy.set(true);
             set_error.set(None);
             let api = api.clone();
-            let go_login = go_login.clone();
             spawn_local(async move {
                 match api.auth_logout_all(&password).await {
                     Ok(_) => {
@@ -1971,7 +887,6 @@ pub fn AccountPage() -> impl IntoView {
 
     let on_revoke_session = Callback::new({
         let api = api.clone();
-        let refresh = refresh.clone();
         move |session_id: String| {
             if busy.get_untracked() {
                 return;
@@ -1987,7 +902,6 @@ pub fn AccountPage() -> impl IntoView {
             set_busy.set(true);
             set_error.set(None);
             let api = api.clone();
-            let refresh = refresh.clone();
             spawn_local(async move {
                 match api.auth_logout_session(&session_id, &password).await {
                     Ok(response) => {
@@ -2001,11 +915,136 @@ pub fn AccountPage() -> impl IntoView {
         }
     });
 
-    view! {
-        <section class="account-editorial w-full overflow-x-hidden">
-            <AccountStyles />
+    let on_save_settings = Callback::new({
+        let api = api.clone();
+        move |ev: ev::SubmitEvent| {
+            ev.prevent_default();
+            if busy.get_untracked() {
+                return;
+            }
+            set_busy.set(true);
+            set_error.set(None);
+            set_success.set(None);
+            let body = UpdateUserSettingsRequest {
+                locale: Some(pref_locale.get_untracked()),
+                theme: Some(pref_theme.get_untracked()),
+                timezone: Some(pref_timezone.get_untracked()),
+                week_starts_on: Some(pref_week_starts.get_untracked()),
+                date_format: Some(pref_date_format.get_untracked()),
+                time_format: Some(pref_time_format.get_untracked()),
+                email_notifications: Some(pref_email_notifications.get_untracked()),
+                default_product_slug: Some(pref_default_product.get_untracked()),
+            };
+            let api = api.clone();
+            spawn_local(async move {
+                match api.update_settings(&body).await {
+                    Ok(updated) => {
+                        set_pref_locale.set(updated.locale.clone());
+                        set_pref_theme.set(updated.theme.clone());
+                        set_pref_timezone.set(updated.timezone.clone());
+                        set_pref_week_starts.set(updated.week_starts_on);
+                        set_pref_date_format.set(updated.date_format.clone());
+                        set_pref_time_format.set(updated.time_format.clone());
+                        set_pref_email_notifications.set(updated.email_notifications);
+                        set_pref_default_product
+                            .set(updated.default_product_slug.clone().unwrap_or_default());
+                        if let Some(mut profile) = user.get_untracked() {
+                            profile.settings = updated;
+                            set_user.set(Some(profile));
+                        }
+                        set_success.set(Some(translate(
+                            i18n.locale.get_untracked(),
+                            "account.settings.saved",
+                        )));
+                    }
+                    Err(err) => set_error.set(Some(api_error_message(&err))),
+                }
+                set_busy.set(false);
+            });
+        }
+    });
 
-            <div class=format!("{ACCOUNT_SHELL} {ACCOUNT_HEADER_Y} animate-fade-up")>
+    let on_export = Callback::new({
+        let api = api.clone();
+        move |_| {
+            if busy.get_untracked() {
+                return;
+            }
+            set_busy.set(true);
+            set_error.set(None);
+            let api = api.clone();
+            spawn_local(async move {
+                match api.export_account().await {
+                    Ok(export) => {
+                        if let Ok(json) = serde_json::to_string_pretty(&export) {
+                            let encoded = js_sys::encode_uri_component(&json);
+                            let href = format!(
+                                "data:application/json;charset=utf-8,{}",
+                                String::from(encoded)
+                            );
+                            if let Some(window) = web_sys::window()
+                                && let Some(doc) = window.document()
+                                && let Ok(a) = doc.create_element("a")
+                            {
+                                let _ = a.set_attribute("href", &href);
+                                let _ = a.set_attribute("download", "nexxupp-.json");
+                                if let Ok(html_a) = a.dyn_into::<web_sys::HtmlElement>() {
+                                    html_a.click();
+                                }
+                            }
+                        }
+                        set_success.set(Some(translate(
+                            i18n.locale.get_untracked(),
+                            "account.export.success",
+                        )));
+                    }
+                    Err(err) => set_error.set(Some(api_error_message(&err))),
+                }
+                set_busy.set(false);
+            });
+        }
+    });
+
+    let on_delete_account = Callback::new({
+        let api = api.clone();
+        move |_| {
+            if busy.get_untracked() {
+                return;
+            }
+            let password = delete_password.get_untracked();
+            if password.is_empty() {
+                set_error.set(Some(translate(
+                    i18n.locale.get_untracked(),
+                    "account.error.password_required",
+                )));
+                return;
+            }
+            if !confirm_delete.get_untracked() {
+                set_error.set(Some(translate(
+                    i18n.locale.get_untracked(),
+                    "account.delete.confirm_required",
+                )));
+                return;
+            }
+            set_busy.set(true);
+            set_error.set(None);
+            let api = api.clone();
+            spawn_local(async move {
+                match api.delete_account(&password).await {
+                    Ok(_) => {
+                        session.mark_logged_out();
+                        go_login.run(());
+                    }
+                    Err(err) => set_error.set(Some(api_error_message(&err))),
+                }
+                set_busy.set(false);
+            });
+        }
+    });
+
+    view! {
+        <section class="w-full overflow-x-hidden">
+<div class=format!("{ACCOUNT_SHELL} {ACCOUNT_HEADER_Y} animate-fade-up")>
                 <div class="w-full min-w-0 flex flex-col items-start">
                     <h1 class=ACCOUNT_HEADLINE>
                         {move || translate(i18n.locale.get(), "account.title")}
@@ -2019,7 +1058,7 @@ pub fn AccountPage() -> impl IntoView {
                         {move || translate(i18n.locale.get(), "account.subtitle_detail")}
                     </p>
 
-                    <A href=move || i18n.localize("/enable") attr:class="account-desktop-enable">
+                    <A href=move || i18n.localize("/enable") attr:class="lg:inline-flex max-md:hidden items-center gap-2 mt-8 self-start text-sm font-medium text-sage-dark no-underline">
                         <span>{move || translate(i18n.locale.get(), "account.profile.manage_products")}</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="m9 18 6-6-6-6"/>
@@ -2027,20 +1066,12 @@ pub fn AccountPage() -> impl IntoView {
                     </A>
                 </div>
 
-                <A href=move || i18n.localize("/enable") attr:class="account-mobile-enable">
+                <A href=move || i18n.localize("/enable") attr:class="lg:hidden flex items-center justify-between gap-3 w-full min-h-11 mt-5 py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-sm font-medium text-sage-dark no-underline">
                     <span>{move || translate(i18n.locale.get(), "account.profile.manage_products")}</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="m9 18 6-6-6-6"/>
                     </svg>
                 </A>
-            </div>
-
-            <div class=format!("{ACCOUNT_SHELL} {ACCOUNT_STAGE_Y} animate-fade-up")>
-                <img
-                    src=ACCOUNT_HERO_IMAGE
-                    alt="Nexxupp research environment"
-                    class="account-stage-in block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-2xl object-cover object-center"
-                />
             </div>
 
             <div class=format!("{ACCOUNT_SHELL} {ACCOUNT_CONTENT_Y} animate-fade-up")>
@@ -2053,22 +1084,22 @@ pub fn AccountPage() -> impl IntoView {
             } else if load_error.get() && user.get().is_none() {
                 view! {
                     <div class=ACCOUNT_PANEL>
-                        <div class="account-gate">
-                            <div class="account-gate-card state-reveal">
-                                <div class="state-card-icon mx-auto mb-4" aria-hidden="true">
+                        <div class="flex justify-center items-center min-h-[280px] py-8 px-4">
+                            <div class="text-center w-full max-w-[26rem] animate-fade-up">
+                                <div class="w-13 h-13 rounded-2xl flex items-center justify-center text-sage bg-canvas border border-line mb-1.5 mx-auto mb-4" aria-hidden="true">
                                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
                                         <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
                                     </svg>
                                 </div>
-                                <h2 class="account-gate-title">
+                                <h2 class="text-2xl font-semibold tracking-tight text-hero mb-3">
                                     {translate(i18n.locale.get(), "account.title")}
                                 </h2>
-                                <p class="account-gate-body">
+                                <p class="text-[15px] font-light leading-relaxed text-sage mb-6">
                                     {translate(i18n.locale.get(), "account.error.load")}
                                 </p>
                                 <button
                                     type="button"
-                                    class="account-btn account-btn-primary inline-flex items-center justify-center w-full"
+                                    class="relative inline-flex items-center justify-center min-h-11 px-[1.1rem] py-[0.55rem] rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all select-none bg-brand text-canvas border border-brand hover:bg-hero w-full"
                                     on:click=move |_| reload.run(())
                                 >
                                     {translate(i18n.locale.get(), "account.action.retry")}
@@ -2080,23 +1111,23 @@ pub fn AccountPage() -> impl IntoView {
             } else if auth_required.get() {
                 view! {
                     <div class=ACCOUNT_PANEL>
-                        <div class="account-gate">
-                            <div class="account-gate-card">
-                                <div class="account-gate-icon" aria-hidden="true">
+                        <div class="flex justify-center items-center min-h-[280px] py-8 px-4">
+                            <div class="text-center w-full max-w-[26rem]">
+                                <div class="w-[3.25rem] h-[3.25rem] rounded-2xl flex items-center justify-center text-sage bg-canvas border border-line" aria-hidden="true">
                                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
                                         <rect x="5" y="11" width="14" height="10" rx="2"/>
                                         <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
                                     </svg>
                                 </div>
-                                <h2 class="account-gate-title">
+                                <h2 class="text-2xl font-semibold tracking-tight text-hero mb-3">
                                     {translate(i18n.locale.get(), "account.title")}
                                 </h2>
-                                <p class="account-gate-body">
+                                <p class="text-[15px] font-light leading-relaxed text-sage mb-6">
                                     {translate(i18n.locale.get(), "account.error_auth")}
                                 </p>
                                 <A
                                     href=move || i18n.localize("/auth")
-                                    attr:class="account-btn account-btn-primary inline-flex items-center justify-center w-full"
+                                    attr:class="relative inline-flex items-center justify-center min-h-11 px-[1.1rem] py-[0.55rem] rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all select-none bg-brand text-canvas border border-brand hover:bg-hero w-full"
                                 >
                                     {translate(i18n.locale.get(), "nav.login")}
                                 </A>
@@ -2112,31 +1143,31 @@ pub fn AccountPage() -> impl IntoView {
 
                 view! {
                     <div class=ACCOUNT_PANEL>
-                    <div class="account-shell account-shell--enter">
+                    <div class="grid grid-cols-1 gap-7 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-12 lg:items-start">
                         // ── Sidebar: identity + tabs ───────────────────
-                        <aside class="account-sidebar">
-                            <div class="account-profile-card">
-                                <div class="account-profile-identity">
+                        <aside class="flex flex-col gap-5 min-w-0 lg:sticky lg:top-[4.5rem]">
+                            <div class="rounded-2xl bg-canvas border border-line p-5 flex flex-col gap-4">
+                                <div class="flex items-start gap-3.5 min-w-0">
                                     {if let Some(url) = avatar_url.clone() {
                                         view! {
-                                            <div class="account-avatar">
+                                            <div class="shrink-0 w-[3.25rem] h-[3.25rem] rounded-[0.9rem] flex items-center justify-center text-[1.1875rem] font-semibold tracking-tight text-hero bg-canvas-muted border border-line overflow-hidden">
                                                 <img src=url alt="Profile avatar" />
                                             </div>
                                         }.into_any()
                                     } else {
                                         view! {
-                                            <div class="account-avatar">{initial.clone()}</div>
+                                            <div class="shrink-0 w-[3.25rem] h-[3.25rem] rounded-[0.9rem] flex items-center justify-center text-[1.1875rem] font-semibold tracking-tight text-hero bg-canvas-muted border border-line overflow-hidden">{initial.clone()}</div>
                                         }.into_any()
                                     }}
-                                    <div class="account-profile-id">
-                                        <p class="account-profile-member">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="font-mono text-[0.625rem] font-medium tracking-wider uppercase text-sage-faint mb-[0.35rem]">
                                             {move || translate(i18n.locale.get(), "account.rail.member")}
                                         </p>
                                         {display_username.clone().map(|name| view! {
-                                            <p class="account-profile-email">{"@"}{name}</p>
+                                            <p class="text-[15px] font-semibold tracking-tight leading-snug text-hero">{"@"}{name}</p>
                                         })}
-                                        <p class="account-profile-email">{profile.email.clone()}</p>
-                                        <p class="account-profile-status">
+                                        <p class="text-[15px] font-semibold tracking-tight leading-snug text-hero">{profile.email.clone()}</p>
+                                        <p class="mt-[0.35rem] font-mono text-[0.6875rem] font-medium tracking-[0.03em] text-sage-light">
                                             {move || if verified {
                                                 translate(i18n.locale.get(), "account.profile.verified")
                                             } else {
@@ -2146,24 +1177,24 @@ pub fn AccountPage() -> impl IntoView {
                                     </div>
                                 </div>
 
-                                <p class="account-profile-lead">
+                                <p class="text-[13px] font-light leading-relaxed text-sage">
                                     {move || translate(i18n.locale.get(), "account.profile.card_lead")}
                                 </p>
 
-                                <dl class="account-profile-metrics">
-                                    <div class="account-metric" style="animation-delay: 120ms;">
-                                        <dt class="account-metric-label">
+                                <dl class="flex flex-col m-0 p-0 border-t border-b border-line">
+                                    <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:120ms]">
+                                        <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
                                             {move || translate(i18n.locale.get(), "account.mobile.stat_devices")}
                                         </dt>
-                                        <dd class="account-metric-value">
+                                        <dd class="text-[13px] font-medium tracking-tight text-sage-dark text-right">
                                             {move || sessions.get().len().to_string()}
                                         </dd>
                                     </div>
-                                    <div class="account-metric" style="animation-delay: 190ms;">
-                                        <dt class="account-metric-label">
+                                    <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:190ms]">
+                                        <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
                                             {move || translate(i18n.locale.get(), "account.profile.mfa_label")}
                                         </dt>
-                                        <dd class="account-metric-value">
+                                        <dd class="text-[13px] font-medium tracking-tight text-sage-dark text-right">
                                             {move || if mfa_enabled.get() {
                                                 translate(i18n.locale.get(), "account.mfa.status_on")
                                             } else {
@@ -2171,11 +1202,11 @@ pub fn AccountPage() -> impl IntoView {
                                             }}
                                         </dd>
                                     </div>
-                                    <div class="account-metric" style="animation-delay: 260ms;">
-                                        <dt class="account-metric-label">
+                                    <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:260ms]">
+                                        <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
                                             {move || translate(i18n.locale.get(), "account.shield.label")}
                                         </dt>
-                                        <dd class="account-metric-value">
+                                        <dd class="text-[13px] font-medium tracking-tight text-sage-dark text-right">
                                             {move || {
                                                 let (key, _) = protection_level(verified, mfa_enabled.get());
                                                 translate(i18n.locale.get(), key)
@@ -2184,10 +1215,10 @@ pub fn AccountPage() -> impl IntoView {
                                     </div>
                                 </dl>
 
-                                <div class="account-profile-actions">
+                                <div class="flex gap-2">
                                     <button
                                         type="button"
-                                        class="account-profile-logout"
+                                        class="flex-1 min-h-10 py-2 px-3.5 rounded-xl text-[13px] font-medium text-sage-dark bg-transparent border border-line cursor-pointer transition-all"
                                         disabled=move || busy.get()
                                         on:click=move |_| on_logout.run(())
                                     >
@@ -2200,20 +1231,20 @@ pub fn AccountPage() -> impl IntoView {
                         </aside>
 
                         // ── Content ─────────────────────────────────────
-                        <div class="account-content">
+                        <div class="min-w-0 flex flex-col gap-5">
                             <AccountBanner message=Signal::derive(move || error.get()) kind="error" />
                             <AccountBanner message=Signal::derive(move || success.get()) kind="success" />
 
                             {(!verified).then(|| view! {
-                                <div class="account-notice" role="status">
-                                    <div class="account-notice-icon" aria-hidden="true">
+                                <div class="flex items-start gap-3 py-3.5 px-0 text-[13px] leading-relaxed text-sage border-t border-b border-line" role="status">
+                                    <div class="hidden" aria-hidden="true">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <circle cx="12" cy="12" r="10"/>
                                             <path d="M12 8v4m0 4h.01"/>
                                         </svg>
                                     </div>
-                                    <div class="account-notice-body">
-                                        <p class="account-notice-title">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="font-semibold tracking-tight text-hero mb-[0.2rem]">
                                             {translate(i18n.locale.get(), "account.profile.unverified")}
                                         </p>
                                     </div>
@@ -2221,51 +1252,51 @@ pub fn AccountPage() -> impl IntoView {
                             })}
 
                             {move || match active_tab.get() {
-                                AccountTab::Password => view! {
+                                AccountTab::Profile => view! {
                                     <div class=move || format!(
-                                        "account-panel-card {}",
-                                        if busy.get() { "account-panel-card--busy" } else { "" }
+                                        "rounded-2xl border border-line bg-canvas p-5 sm:p-6 md:p-8 {}",
+                                        if busy.get() { "opacity-55 pointer-events-none transition-all" } else { "" }
                                     )>
-                                        <div class="account-chapter-head">
-                                            <h2 class="account-chapter-title">
+                                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                                            <h2 class="text-xl font-semibold tracking-tight text-hero">
                                                 {translate(i18n.locale.get(), "account.profile.title")}
                                             </h2>
                                         </div>
-                                        <p class="account-chapter-lead">
+                                        <p class="text-sm text-sage leading-relaxed mt-2 mb-6">
                                             {translate(i18n.locale.get(), "account.profile.subtitle")}
                                         </p>
 
-                                        <div class="account-form-grid account-form-grid--pair mb-8">
-                                            <div class="account-field">
-                                                <label for="profile-username" class="account-field-label">
+                                        <div class="grid gap-4 sm:grid-cols-2 mb-8">
+                                            <div class="flex flex-col gap-1.5 min-w-0">
+                                                <label for="profile-username" class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                     {translate(i18n.locale.get(), "account.profile.username_label")}
                                                 </label>
                                                 <input
                                                     id="profile-username"
                                                     type="text"
                                                     autocomplete="username"
-                                                    class="account-input"
+                                                    class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all"
                                                     prop:value=move || username_edit.get()
                                                     on:input=move |ev| set_username_edit.set(event_target_value(&ev))
                                                 />
-                                                <p class="account-hint mt-2">
+                                                <p class="text-xs text-sage leading-relaxed mt-2">
                                                     {translate(i18n.locale.get(), "account.profile.username_hint")}
                                                 </p>
                                             </div>
-                                            <div class="account-field">
-                                                <label class="account-field-label">
+                                            <div class="flex flex-col gap-1.5 min-w-0">
+                                                <label class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                     {translate(i18n.locale.get(), "account.profile.avatar_label")}
                                                 </label>
                                                 <input
                                                     type="file"
                                                     accept="image/*"
-                                                    class="account-input"
+                                                    class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all"
                                                     on:change=move |ev| on_avatar_file.run(ev)
                                                 />
                                                 {profile.avatar_url.is_some().then(|| view! {
                                                     <button
                                                         type="button"
-                                                        class="account-btn account-btn-ghost mt-2"
+                                                        class="relative inline-flex items-center justify-center min-h-11 px-[1.1rem] py-[0.55rem] rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all select-none bg-transparent text-sage-dark border border-line hover:bg-canvas-muted mt-2"
                                                         disabled=move || busy.get()
                                                         on:click=move |_| on_remove_avatar.run(())
                                                     >
@@ -2274,33 +1305,33 @@ pub fn AccountPage() -> impl IntoView {
                                                 })}
                                             </div>
                                         </div>
-                                        <div class="account-actions mb-8">
+                                        <div class="flex flex-wrap items-center gap-3 mt-5 mb-8">
                                             <AnimatedButton
                                                 loading=Signal::derive(move || busy.get())
                                                 disabled=Signal::derive(|| false)
-                                                btn_class="account-btn-primary"
+                                                btn_class="bg-brand text-canvas border border-brand hover:bg-hero"
                                                 idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.profile.username_save"))
                                                 busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.updating"))
                                                 on_click=Callback::new(move |_: ()| on_save_username.run(()))
                                             />
                                         </div>
 
-                                        <div class="account-field max-w-md mb-8">
-                                            <label for="user-search" class="account-field-label">
+                                        <div class="flex flex-col gap-1.5 min-w-0 max-w-md mb-8">
+                                            <label for="user-search" class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                 {translate(i18n.locale.get(), "account.profile.search_users")}
                                             </label>
                                             <div class="flex gap-2">
                                                 <input
                                                     id="user-search"
                                                     type="search"
-                                                    class="account-input flex-1"
+                                                    class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all flex-1"
                                                     prop:value=move || search_query.get()
                                                     on:input=move |ev| set_search_query.set(event_target_value(&ev))
                                                     placeholder=translate(i18n.locale.get(), "account.profile.search_placeholder")
                                                 />
                                                 <button
                                                     type="button"
-                                                    class="account-btn account-btn-ghost"
+                                                    class="relative inline-flex items-center justify-center min-h-11 px-[1.1rem] py-[0.55rem] rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all select-none bg-transparent text-sage-dark border border-line hover:bg-canvas-muted"
                                                     on:click=move |_| on_search_users.run(())
                                                 >
                                                     {translate(i18n.locale.get(), "account.profile.search_users")}
@@ -2326,20 +1357,20 @@ pub fn AccountPage() -> impl IntoView {
                                             }}
                                         </div>
 
-                                        <hr class="account-hairline mb-8" />
+                                        <hr class="h-px w-full bg-line border-0 m-0 mb-8" />
 
-                                        <div class="account-chapter-head">
-                                            <h2 class="account-chapter-title">
+                                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                                            <h2 class="text-xl font-semibold tracking-tight text-hero">
                                                 {translate(i18n.locale.get(), "account.password.title")}
                                             </h2>
                                         </div>
-                                        <p class="account-chapter-lead">
+                                        <p class="text-sm text-sage leading-relaxed mt-2 mb-6">
                                             {translate(i18n.locale.get(), "account.password.lead")}
                                         </p>
                                         <form on:submit=move |ev| on_change_password.run(ev)>
-                                            <div class="account-form-grid account-form-grid--pair">
-                                                <div class="account-field">
-                                                    <label for="current-password" class="account-field-label">
+                                            <div class="grid gap-4 sm:grid-cols-2">
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="current-password" class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                         {translate(i18n.locale.get(), "account.password.current")}
                                                     </label>
                                                     <input
@@ -2347,13 +1378,13 @@ pub fn AccountPage() -> impl IntoView {
                                                         type="password"
                                                         autocomplete="current-password"
                                                         required
-                                                        class="account-input"
+                                                        class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all"
                                                         prop:value=move || current_password.get()
                                                         on:input=move |ev| set_current_password.set(event_target_value(&ev))
                                                     />
                                                 </div>
-                                                <div class="account-field">
-                                                    <label for="new-password" class="account-field-label">
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="new-password" class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                         {translate(i18n.locale.get(), "account.password.new")}
                                                     </label>
                                                     <input
@@ -2361,22 +1392,271 @@ pub fn AccountPage() -> impl IntoView {
                                                         type="password"
                                                         autocomplete="new-password"
                                                         required
-                                                        class="account-input"
+                                                        class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all"
                                                         prop:value=move || new_password.get()
                                                         on:input=move |ev| set_new_password.set(event_target_value(&ev))
                                                     />
                                                 </div>
                                             </div>
-                                            <p class="account-hint mt-3">
+                                            <p class="text-xs text-sage leading-relaxed mt-3">
                                                 {translate(i18n.locale.get(), "auth.register.password_hint")}
                                             </p>
-                                            <div class="account-actions">
+                                            <div class="flex flex-wrap items-center gap-3 mt-5">
                                                 <AnimatedButton
                                                     submit=true
                                                     loading=Signal::derive(move || busy.get())
                                                     disabled=Signal::derive(|| false)
-                                                    btn_class="account-btn-primary"
+                                                    btn_class="bg-brand text-canvas border border-brand hover:bg-hero"
                                                     idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.password.submit"))
+                                                    busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.updating"))
+                                                />
+                                            </div>
+                                        </form>
+
+                                        <div class="mt-8 p-5 rounded-2xl border border-line/70 bg-[color-mix(in_srgb,#b4534a5%,var(--color-canvas))]">
+                                            <p class="text-[15px] font-semibold text-red-800">
+                                                {translate(i18n.locale.get(), "account.danger.title")}
+                                            </p>
+                                            <p class="text-sm text-sage-dark leading-normal">
+                                                {translate(i18n.locale.get(), "account.danger.lead")}
+                                            </p>
+                                            <div class="flex flex-wrap items-center gap-3 mt-5 !mt-0">
+                                                <AnimatedButton
+                                                    loading=Signal::derive(move || busy.get())
+                                                    disabled=Signal::derive(|| false)
+                                                    btn_class="bg-transparent text-sage-dark border border-line hover:bg-canvas-muted"
+                                                    idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.export.button"))
+                                                    busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.updating"))
+                                                    on_click=Callback::new(move |_: ()| on_export.run(()))
+                                                />
+                                            </div>
+                                            <div class="flex flex-col gap-1.5 min-w-0 max-w-sm mt-4">
+                                                <label for="delete-password" class="text-xs font-semibold tracking-wide text-sage uppercase">
+                                                    {translate(i18n.locale.get(), "account.delete.password")}
+                                                </label>
+                                                <input
+                                                    id="delete-password"
+                                                    type="password"
+                                                    autocomplete="current-password"
+                                                    class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all"
+                                                    prop:value=move || delete_password.get()
+                                                    on:input=move |ev| set_delete_password.set(event_target_value(&ev))
+                                                />
+                                            </div>
+                                            <label class="flex items-center justify-between gap-4 py-[0.95rem] px-4 rounded-[0.9rem] border border-line bg-canvas mt-3 bg-transparent">
+                                                <div class="min-w-0">
+                                                    <p class="text-[15px] font-medium text-hero">
+                                                        {translate(i18n.locale.get(), "account.delete.confirm_label")}
+                                                    </p>
+                                                    <p class="text-[13px] text-sage m-0 leading-normal">
+                                                        {translate(i18n.locale.get(), "account.delete.confirm_hint")}
+                                                    </p>
+                                                </div>
+                                                <div class="relative w-11 h-[1.55rem] shrink-0">
+                                                    <input
+                                                        type="checkbox"
+                                                        prop:checked=move || confirm_delete.get()
+                                                        on:change=move |ev| {
+                                                            let t = event_target_checked(&ev);
+                                                            set_confirm_delete.set(t);
+                                                        }
+                                                    />
+                                                    <span class="absolute inset-0 rounded-full bg-canvas-overlay border border-line transition-all cursor-pointer"></span>
+                                                </div>
+                                            </label>
+                                            <div class="flex flex-wrap items-center gap-3 mt-5">
+                                                <AnimatedButton
+                                                    loading=Signal::derive(move || busy.get())
+                                                    disabled=Signal::derive(move || !confirm_delete.get())
+                                                    btn_class="bg-transparent text-red-800 border border-red-700/40 hover:bg-red-700/5"
+                                                    idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.delete.button"))
+                                                    busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.signing_out"))
+                                                    on_click=Callback::new(move |_: ()| on_delete_account.run(()))
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }.into_any(),
+
+                                AccountTab::Preferences => view! {
+                                    <div class=move || format!(
+                                        "rounded-2xl border border-line bg-canvas p-5 sm:p-6 md:p-8 {}",
+                                        if busy.get() { "opacity-55 pointer-events-none transition-all" } else { "" }
+                                    )>
+                                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                                            <h2 class="text-xl font-semibold tracking-tight text-hero">
+                                                {translate(i18n.locale.get(), "account.settings.title")}
+                                            </h2>
+                                        </div>
+                                        <p class="text-sm text-sage leading-relaxed mt-2 mb-6">
+                                            {translate(i18n.locale.get(), "account.settings.subtitle")}
+                                        </p>
+
+                                        <form on:submit=move |ev| on_save_settings.run(ev)>
+                                            <div class="grid-cols-2 grid grid-cols-1 gap-4 mb-4">
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="pref-locale" class="text-xs font-semibold tracking-wide text-sage uppercase">
+                                                        {translate(i18n.locale.get(), "account.settings.locale")}
+                                                    </label>
+                                                    <select
+                                                        id="pref-locale"
+                                                        class="w-full min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas text-hero text-sm appearance-none outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        prop:value=move || pref_locale.get()
+                                                        on:change=move |ev| set_pref_locale.set(event_target_value(&ev))
+                                                    >
+                                                        <option value="en">"English"</option>
+                                                        <option value="es">"Español"</option>
+                                                        <option value="fr">"Français"</option>
+                                                        <option value="de">"Deutsch"</option>
+                                                        <option value="pt-BR">"Português (BR)"</option>
+                                                        <option value="hi">"हिन्दी"</option>
+                                                        <option value="ja">"日本語"</option>
+                                                        <option value="ar">"العربية"</option>
+                                                        <option value="zh-CN">"简体中文"</option>
+                                                        <option value="ko">"한국어"</option>
+                                                    </select>
+                                                </div>
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="pref-theme" class="text-xs font-semibold tracking-wide text-sage uppercase">
+                                                        {translate(i18n.locale.get(), "account.settings.theme")}
+                                                    </label>
+                                                    <select
+                                                        id="pref-theme"
+                                                        class="w-full min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas text-hero text-sm appearance-none outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        prop:value=move || pref_theme.get()
+                                                        on:change=move |ev| set_pref_theme.set(event_target_value(&ev))
+                                                    >
+                                                        <option value="system">{translate(i18n.locale.get(), "account.settings.theme_system")}</option>
+                                                        <option value="light">{translate(i18n.locale.get(), "account.settings.theme_light")}</option>
+                                                        <option value="dark">{translate(i18n.locale.get(), "account.settings.theme_dark")}</option>
+                                                    </select>
+                                                </div>
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="pref-timezone" class="text-xs font-semibold tracking-wide text-sage uppercase">
+                                                        {translate(i18n.locale.get(), "account.settings.timezone")}
+                                                    </label>
+                                                    <select
+                                                        id="pref-timezone"
+                                                        class="w-full min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas text-hero text-sm appearance-none outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        prop:value=move || pref_timezone.get()
+                                                        on:change=move |ev| set_pref_timezone.set(event_target_value(&ev))
+                                                    >
+                                                        {COMMON_TIMEZONES.iter().map(|tz| {
+                                                            let label = (*tz).to_string();
+                                                            let value = label.clone();
+                                                            let selected = pref_timezone.get() == value;
+                                                            view! {
+                                                                <option value=value selected=selected>
+                                                                    {label}
+                                                                </option>
+                                                            }
+                                                        }).collect_view()}
+                                                    </select>
+                                                </div>
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="pref-week" class="text-xs font-semibold tracking-wide text-sage uppercase">
+                                                        {translate(i18n.locale.get(), "account.settings.week_starts")}
+                                                    </label>
+                                                    <select
+                                                        id="pref-week"
+                                                        class="w-full min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas text-hero text-sm appearance-none outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        prop:value=move || pref_week_starts.get().to_string()
+                                                        on:change=move |ev| {
+                                                            let v = event_target_value(&ev);
+                                                            set_pref_week_starts.set(v.parse().unwrap_or(1));
+                                                        }
+                                                    >
+                                                        <option value="1">{translate(i18n.locale.get(), "account.settings.week_monday")}</option>
+                                                        <option value="0">{translate(i18n.locale.get(), "account.settings.week_sunday")}</option>
+                                                    </select>
+                                                </div>
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="pref-date" class="text-xs font-semibold tracking-wide text-sage uppercase">
+                                                        {translate(i18n.locale.get(), "account.settings.date_format")}
+                                                    </label>
+                                                    <select
+                                                        id="pref-date"
+                                                        class="w-full min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas text-hero text-sm appearance-none outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        prop:value=move || pref_date_format.get()
+                                                        on:change=move |ev| set_pref_date_format.set(event_target_value(&ev))
+                                                    >
+                                                        <option value="YYYY-MM-DD">"YYYY-MM-DD"</option>
+                                                        <option value="DD/MM/YYYY">"DD/MM/YYYY"</option>
+                                                        <option value="MM/DD/YYYY">"MM/DD/YYYY"</option>
+                                                    </select>
+                                                </div>
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="pref-time" class="text-xs font-semibold tracking-wide text-sage uppercase">
+                                                        {translate(i18n.locale.get(), "account.settings.time_format")}
+                                                    </label>
+                                                    <select
+                                                        id="pref-time"
+                                                        class="w-full min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas text-hero text-sm appearance-none outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        prop:value=move || pref_time_format.get()
+                                                        on:change=move |ev| set_pref_time_format.set(event_target_value(&ev))
+                                                    >
+                                                        <option value="24h">"24h"</option>
+                                                        <option value="12h">"12h"</option>
+                                                    </select>
+                                                </div>
+                                                <div class="flex flex-col gap-1.5 min-w-0">
+                                                    <label for="pref-product" class="text-xs font-semibold tracking-wide text-sage uppercase">
+                                                        {translate(i18n.locale.get(), "account.settings.default_product")}
+                                                    </label>
+                                                    <select
+                                                        id="pref-product"
+                                                        class="w-full min-h-11 py-2.5 px-3.5 rounded-xl border border-line bg-canvas text-hero text-sm appearance-none outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        prop:value=move || pref_default_product.get()
+                                                        on:change=move |ev| set_pref_default_product.set(event_target_value(&ev))
+                                                    >
+                                                        <option value="">
+                                                            {translate(i18n.locale.get(), "account.settings.default_product_none")}
+                                                        </option>
+                                                        {enabled_products.get().into_iter().map(|p| {
+                                                            let slug = p.slug.clone();
+                                                            let name = p.name.clone();
+                                                            let selected = pref_default_product.get() == slug;
+                                                            view! {
+                                                                <option value=slug.clone() selected=selected>
+                                                                    {name}
+                                                                </option>
+                                                            }
+                                                        }).collect_view()}
+                                                    </select>
+                                                    <p class="text-xs text-sage leading-relaxed mt-2">
+                                                        {translate(i18n.locale.get(), "account.settings.default_product_hint")}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <label class="flex items-center justify-between gap-4 py-[0.95rem] px-4 rounded-[0.9rem] border border-line bg-canvas mb-6">
+                                                <div class="min-w-0">
+                                                    <p class="text-[15px] font-medium text-hero">
+                                                        {translate(i18n.locale.get(), "account.settings.email_notifications")}
+                                                    </p>
+                                                    <p class="text-[13px] text-sage m-0 leading-normal">
+                                                        {translate(i18n.locale.get(), "account.settings.email_notifications_hint")}
+                                                    </p>
+                                                </div>
+                                                <div class="relative w-11 h-[1.55rem] shrink-0">
+                                                    <input
+                                                        type="checkbox"
+                                                        prop:checked=move || pref_email_notifications.get()
+                                                        on:change=move |ev| {
+                                                            set_pref_email_notifications.set(event_target_checked(&ev));
+                                                        }
+                                                    />
+                                                    <span class="absolute inset-0 rounded-full bg-canvas-overlay border border-line transition-all cursor-pointer"></span>
+                                                </div>
+                                            </label>
+
+                                            <div class="flex flex-wrap items-center gap-3 mt-5">
+                                                <AnimatedButton
+                                                    submit=true
+                                                    loading=Signal::derive(move || busy.get())
+                                                    disabled=Signal::derive(|| false)
+                                                    btn_class="bg-brand text-canvas border border-brand hover:bg-hero"
+                                                    idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.settings.save"))
                                                     busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.updating"))
                                                 />
                                             </div>
@@ -2386,18 +1666,18 @@ pub fn AccountPage() -> impl IntoView {
 
                                 AccountTab::Security => view! {
                                     <div class=move || format!(
-                                        "account-panel-card {}",
-                                        if busy.get() { "account-panel-card--busy" } else { "" }
+                                        "rounded-2xl border border-line bg-canvas p-5 sm:p-6 md:p-8 {}",
+                                        if busy.get() { "opacity-55 pointer-events-none transition-all" } else { "" }
                                     )>
-                                        <div class="account-chapter-head">
-                                            <h2 class="account-chapter-title">
+                                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                                            <h2 class="text-xl font-semibold tracking-tight text-hero">
                                                 {translate(i18n.locale.get(), "account.mfa.title")}
                                             </h2>
                                             <span class=move || format!(
-                                                "account-mfa-badge {}",
-                                                if mfa_enabled.get() { "account-mfa-badge--on" } else { "" }
+                                                "inline-flex items-center gap-[0.4rem] py-[0.35rem] px-2.5 rounded-full font-mono text-[0.6875rem] font-semibold tracking-[0.06em] uppercase text-sage-faint bg-canvas border border-line {}",
+                                                if mfa_enabled.get() { "text-sage-dark" } else { "" }
                                             )>
-                                                <span class="account-mfa-badge-dot"></span>
+                                                <span class="w-[6px] h-[6px] rounded-full bg-current"></span>
                                                 {move || if mfa_enabled.get() {
                                                     translate(i18n.locale.get(), "account.mfa.status_on")
                                                 } else {
@@ -2405,7 +1685,7 @@ pub fn AccountPage() -> impl IntoView {
                                                 }}
                                             </span>
                                         </div>
-                                        <p class="account-chapter-lead">
+                                        <p class="text-sm text-sage leading-relaxed mt-2 mb-6">
                                             {move || if mfa_enabled.get() {
                                                 translate(i18n.locale.get(), "account.mfa.enabled")
                                             } else {
@@ -2414,7 +1694,7 @@ pub fn AccountPage() -> impl IntoView {
                                         </p>
 
                                         {mfa_enabled.get().then(|| view! {
-                                            <p class="account-hint mb-4">
+                                            <p class="text-xs text-sage leading-relaxed mb-4">
                                                 {translate(i18n.locale.get(), "account.mfa.backup_remaining")
                                                     .replace("{count}", &backup_remaining.get().to_string())}
                                             </p>
@@ -2422,16 +1702,16 @@ pub fn AccountPage() -> impl IntoView {
 
                                         {move || if let Some(codes) = backup_codes.get() {
                                             view! {
-                                                <div class="account-backup-panel">
-                                                    <p class="account-backup-title">
+                                                <div class="mt-4 py-[1.15rem] px-5 rounded-2xl border border-line/70 bg-[color-mix(in_srgb,var(--color-brand)4%,var(--color-canvas))]">
+                                                    <p class="text-[15px] font-semibold tracking-tight text-hero mb-[0.35rem]">
                                                         {translate(i18n.locale.get(), "account.mfa.backup_codes_title")}
                                                     </p>
-                                                    <p class="account-hint">
+                                                    <p class="text-xs text-sage leading-relaxed">
                                                         {translate(i18n.locale.get(), "account.mfa.backup_codes_hint")}
                                                     </p>
-                                                    <div class="account-backup-grid">
+                                                    <div class="grid-cols-[repeat(3,_minmax(0,_1fr))] grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2 mt-3">
                                                         {codes.into_iter().map(|code| view! {
-                                                            <span class="account-backup-code">{code}</span>
+                                                            <span class="font-mono text-xs text-center py-2 px-[0.4rem] rounded-[0.55rem] text-sage-dark bg-canvas">{code}</span>
                                                         }).collect_view()}
                                                     </div>
                                                 </div>
@@ -2440,18 +1720,18 @@ pub fn AccountPage() -> impl IntoView {
                                             let qr_png = mfa_qr_png_data_url(setup.qr_code.as_deref());
                                             let qr_svg = mfa_qr_svg(&setup.otpauth_url);
                                             view! {
-                                                <div class="account-mfa-stage">
-                                                    <div class="account-mfa-stage-inner">
-                                                        <div class="account-mfa-steps">
+                                                <div class="mt-5 rounded-[1.25rem] border border-line bg-canvas overflow-hidden">
+                                                    <div class="sm:py-[1.85rem] sm:px-7 py-6 px-5">
+                                                        <div class="md:grid-cols-[auto_minmax(0,_1fr)] md:gap-[2.25rem] grid gap-7">
                                                             <div>
-                                                                <p class="account-mfa-step-label">
+                                                                <p class="font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-sage-light mb-3.5">
                                                                     {translate(i18n.locale.get(), "account.mfa.step_scan")}
                                                                 </p>
-                                                                <p class="account-hint mb-3">
+                                                                <p class="text-xs text-sage leading-relaxed mb-3">
                                                                     {translate(i18n.locale.get(), "account.mfa.scan_apps")}
                                                                 </p>
-                                                                <div class="account-mfa-qr-wrap">
-                                                                    <div class="account-mfa-qr">
+                                                                <div class="flex justify-center">
+                                                                    <div class="w-[11rem] h-[11rem] rounded-[1.1rem] bg-white p-3.5 border border-line/70 shadow-sm">
                                                                         {if let Some(src) = qr_png {
                                                                             view! {
                                                                                 <img src=src alt="MFA QR code" />
@@ -2462,7 +1742,7 @@ pub fn AccountPage() -> impl IntoView {
                                                                             }.into_any()
                                                                         } else {
                                                                             view! {
-                                                                                <p class="account-hint text-center py-8">
+                                                                                <p class="text-xs text-sage leading-relaxed text-center py-8">
                                                                                     {translate(i18n.locale.get(), "account.mfa.qr_error")}
                                                                                 </p>
                                                                             }.into_any()
@@ -2472,36 +1752,36 @@ pub fn AccountPage() -> impl IntoView {
                                                             </div>
 
                                                             <div>
-                                                                <p class="account-mfa-step-label">
+                                                                <p class="font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-sage-light mb-3.5">
                                                                     {translate(i18n.locale.get(), "account.mfa.step_verify")}
                                                                 </p>
-                                                                <p class="account-hint mb-4">
+                                                                <p class="text-xs text-sage leading-relaxed mb-4">
                                                                     {translate(i18n.locale.get(), "account.mfa.setup_hint")}
                                                                 </p>
                                                                 <form on:submit=move |ev| on_mfa_enable.run(ev)>
-                                                                    <div class="account-field max-w-xs">
-                                                                        <label for="mfa-enable-code" class="account-field-label">
+                                                                    <div class="flex flex-col gap-1.5 min-w-0 max-w-xs">
+                                                                        <label for="mfa-font-mono text-sm bg-canvas-muted border border-line rounded-lg px-2 py-1" class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                                             {translate(i18n.locale.get(), "auth.mfa.code")}
                                                                         </label>
                                                                         <input
-                                                                            id="mfa-enable-code"
+                                                                            id="mfa-font-mono text-sm bg-canvas-muted border border-line rounded-lg px-2 py-1"
                                                                             type="text"
                                                                             inputmode="numeric"
                                                                             autocomplete="off"
                                                                             maxlength="8"
                                                                             required
-                                                                            class="account-input"
+                                                                            class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all"
                                                                             prop:value=move || mfa_code.get()
                                                                             on:input=move |ev| set_mfa_code.set(event_target_value(&ev))
                                                                             placeholder=translate(i18n.locale.get(), "account.mfa.code_placeholder")
                                                                         />
                                                                     </div>
-                                                                    <div class="account-actions">
+                                                                    <div class="flex flex-wrap items-center gap-3 mt-5">
                                                                         <AnimatedButton
                                                                             submit=true
                                                                             loading=Signal::derive(move || busy.get())
                                                                             disabled=Signal::derive(|| false)
-                                                                            btn_class="account-btn-primary"
+                                                                            btn_class="bg-brand text-canvas border border-brand hover:bg-hero"
                                                                             idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.mfa.confirm_enable"))
                                                                             busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.enabling"))
                                                                         />
@@ -2510,18 +1790,18 @@ pub fn AccountPage() -> impl IntoView {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <details class="account-mfa-manual">
+                                                    <details class="border-t">
                                                         <summary>
                                                             <span>{translate(i18n.locale.get(), "account.mfa.manual_entry")}</span>
                                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                                 <path d="m9 18 6-6-6-6"/>
                                                             </svg>
                                                         </summary>
-                                                        <div class="account-mfa-manual-body space-y-2">
-                                                            <p class="account-field-label">
+                                                        <div class="space-y-2">
+                                                            <p class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                                 {translate(i18n.locale.get(), "account.mfa.setup_key_label")}
                                                             </p>
-                                                            <p class="account-mfa-secret">{setup.secret.clone()}</p>
+                                                            <p class="font-mono text-xs leading-relaxed text-hero py-3 px-3.5 rounded-xl bg-canvas-muted border border-line">{setup.secret.clone()}</p>
                                                             <a
                                                                 href=setup.otpauth_url.clone()
                                                                 class="text-sm font-medium text-brand hover:underline break-all"
@@ -2534,11 +1814,11 @@ pub fn AccountPage() -> impl IntoView {
                                             }.into_any()
                                         } else if !mfa_enabled.get() {
                                             view! {
-                                                <div class="account-actions">
+                                                <div class="flex flex-wrap items-center gap-3 mt-5">
                                                     <AnimatedButton
                                                         loading=Signal::derive(move || busy.get())
                                                         disabled=Signal::derive(|| false)
-                                                        btn_class="account-btn-primary"
+                                                        btn_class="bg-brand text-canvas border border-brand hover:bg-hero"
                                                         idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.mfa.start_setup"))
                                                         busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.setting_up"))
                                                         on_click=Callback::new(move |_: ()| on_mfa_setup.run(()))
@@ -2550,25 +1830,25 @@ pub fn AccountPage() -> impl IntoView {
                                         }}
 
                                         {mfa_enabled.get().then(|| view! {
-                                            <div class="account-mfa-manage">
-                                                <div class="account-field max-w-sm">
-                                                    <label for="mfa-action-code" class="account-field-label">
+                                            <div class="mt-6 pt-6 border-t flex flex-col gap-4">
+                                                <div class="flex flex-col gap-1.5 min-w-0 max-w-sm">
+                                                    <label for="mfa-action-code" class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                         {translate(i18n.locale.get(), "account.mfa.password_or_code")}
                                                     </label>
                                                     <input
                                                         id="mfa-action-code"
                                                         type="password"
                                                         autocomplete="current-password"
-                                                        class="account-input"
+                                                        class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all"
                                                         prop:value=move || password_or_code.get()
                                                         on:input=move |ev| set_password_or_code.set(event_target_value(&ev))
                                                     />
                                                 </div>
-                                                <div class="account-actions" style="margin-top: 0;">
+                                                <div class="flex flex-wrap items-center gap-3 mt-5 !mt-0">
                                                     <AnimatedButton
                                                         loading=Signal::derive(move || busy.get())
                                                         disabled=Signal::derive(|| false)
-                                                        btn_class="account-btn-ghost"
+                                                        btn_class="bg-transparent text-sage-dark border border-line hover:bg-canvas-muted"
                                                         idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.mfa.regenerate_backup"))
                                                         busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.regenerating"))
                                                         on_click=Callback::new(move |_: ()| on_regenerate_backup.run(()))
@@ -2576,7 +1856,7 @@ pub fn AccountPage() -> impl IntoView {
                                                     <AnimatedButton
                                                         loading=Signal::derive(move || busy.get())
                                                         disabled=Signal::derive(|| false)
-                                                        btn_class="account-btn-danger"
+                                                        btn_class="bg-transparent text-red-800 border border-red-700/40 hover:bg-red-700/5"
                                                         idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.mfa.disable"))
                                                         busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.disabling"))
                                                         on_click=Callback::new(move |_: ()| on_mfa_disable.run(()))
@@ -2589,27 +1869,27 @@ pub fn AccountPage() -> impl IntoView {
 
                                 AccountTab::Sessions => view! {
                                     <div class=move || format!(
-                                        "account-panel-card {}",
-                                        if busy.get() { "account-panel-card--busy" } else { "" }
+                                        "rounded-2xl border border-line bg-canvas p-5 sm:p-6 md:p-8 {}",
+                                        if busy.get() { "opacity-55 pointer-events-none transition-all" } else { "" }
                                     )>
-                                        <div class="account-chapter-head">
-                                            <h2 class="account-chapter-title">
+                                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                                            <h2 class="text-xl font-semibold tracking-tight text-hero">
                                                 {translate(i18n.locale.get(), "account.sessions.title")}
                                             </h2>
                                         </div>
-                                        <p class="account-chapter-lead">
+                                        <p class="text-sm text-sage leading-relaxed mt-2 mb-6">
                                             {translate(i18n.locale.get(), "account.sessions.hint")}
                                         </p>
 
-                                        <div class="account-session-auth account-field">
-                                            <label for="session-password" class="account-field-label">
+                                        <div class="max-sm:max-w-[none] mb-6 max-w-[22rem] flex flex-col gap-1.5 min-w-0">
+                                            <label for="session-password" class="text-xs font-semibold tracking-wide text-sage uppercase">
                                                 {translate(i18n.locale.get(), "account.sessions.password_label")}
                                             </label>
                                             <input
                                                 id="session-password"
                                                 type="password"
                                                 autocomplete="current-password"
-                                                class="account-input"
+                                                class="w-full min-h-[2.9rem] py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all"
                                                 prop:value=move || session_password.get()
                                                 on:input=move |ev| set_session_password.set(event_target_value(&ev))
                                             />
@@ -2617,13 +1897,13 @@ pub fn AccountPage() -> impl IntoView {
 
                                         {if sessions.get().is_empty() {
                                             view! {
-                                                <p class="account-session-empty">
+                                                <p class="text-center py-10 px-6 text-[15px] font-light text-sage rounded-2xl bg-[color-mix(in_srgb,var(--color-canvas)50%,transparent)]">
                                                     {translate(i18n.locale.get(), "account.sessions.empty")}
                                                 </p>
                                             }.into_any()
                                         } else {
                                             view! {
-                                                <div class="account-session-index">
+                                                <div class="flex flex-col">
                                                     {sessions.get().into_iter().enumerate().map(|(index, sess)| {
                                                         view! {
                                                             <SessionRow
@@ -2642,11 +1922,11 @@ pub fn AccountPage() -> impl IntoView {
                                             }.into_any()
                                         }}
 
-                                        <div class="account-actions mt-6">
+                                        <div class="flex flex-wrap items-center gap-3 mt-5 mt-6">
                                             <AnimatedButton
                                                 loading=Signal::derive(move || busy.get())
                                                 disabled=Signal::derive(|| false)
-                                                btn_class="account-btn-danger"
+                                                btn_class="bg-transparent text-red-800 border border-red-700/40 hover:bg-red-700/5"
                                                 idle_text=Signal::derive(move || translate(i18n.locale.get(), "account.sessions.logout_all"))
                                                 busy_text=Signal::derive(move || translate(i18n.locale.get(), "account.action.signing_out"))
                                                 on_click=Callback::new(move |_: ()| on_logout_all.run(()))

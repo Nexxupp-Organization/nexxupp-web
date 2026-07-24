@@ -1,0 +1,12 @@
+target/
+dist/
+.git/
+.github/
+*.md
+.env
+.env.*
+*.tmp
+locales/*.tmp
+.trunk/
+node_modules/
+**/*.rs.bk

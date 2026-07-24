@@ -1,9 +1,9 @@
 use gloo_timers::future::TimeoutFuture;
 use leptos::html::Div;
 use leptos::prelude::*;
-use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
+use wasm_bindgen::closure::Closure;
 use wasm_bindgen_futures::spawn_local as spawn_global;
 
 #[component]
@@ -28,8 +28,8 @@ pub fn TurnstileCaptcha(
             return;
         }
 
-        let on_token = on_token.clone();
-        let on_expired = on_expired.clone();
+        let on_token = on_token;
+        let on_expired = on_expired;
         let container_ref = container_ref;
 
         spawn_global(async move {
@@ -86,22 +86,26 @@ fn render_widget(
 ) -> Option<String> {
     let window = web_sys::window()?;
 
-    let token_cb = on_token.clone();
+    let token_cb = on_token;
     let callback = Closure::wrap(Box::new(move |token: JsValue| {
-        if let Some(value) = token.as_string() {
-            if !value.is_empty() {
-                token_cb.run(value);
-            }
+        if let Some(value) = token.as_string()
+            && !value.is_empty()
+        {
+            token_cb.run(value);
         }
     }) as Box<dyn Fn(JsValue)>);
 
-    let expired_cb = on_expired.clone();
+    let expired_cb = on_expired;
     let expired = Closure::wrap(Box::new(move |_: JsValue| {
         expired_cb.run(());
     }) as Box<dyn Fn(JsValue)>);
 
     let options = js_sys::Object::new();
-    let _ = js_sys::Reflect::set(&options, &JsValue::from_str("sitekey"), &JsValue::from_str(site_key));
+    let _ = js_sys::Reflect::set(
+        &options,
+        &JsValue::from_str("sitekey"),
+        &JsValue::from_str(site_key),
+    );
     let _ = js_sys::Reflect::set(
         &options,
         &JsValue::from_str("callback"),
@@ -168,12 +172,11 @@ fn reset_widget(widget_id: &str) {
 
 async fn wait_for_turnstile() -> bool {
     for _ in 0..60 {
-        if let Some(window) = web_sys::window() {
-            if let Ok(turnstile) = js_sys::Reflect::get(&window, &JsValue::from_str("turnstile")) {
-                if !turnstile.is_undefined() {
-                    return true;
-                }
-            }
+        if let Some(window) = web_sys::window()
+            && let Ok(turnstile) = js_sys::Reflect::get(&window, &JsValue::from_str("turnstile"))
+            && !turnstile.is_undefined()
+        {
+            return true;
         }
         TimeoutFuture::new(100).await;
     }

@@ -4,16 +4,17 @@
 //! api/
 //!   client.rs, config.rs, error.rs, common.rs   # shared infrastructure
 //!   auth/     — /auth/*, /me, sessions, MFA
-//!   calendar/ — /calendar/*
+//!   oauth/    — /oauth/consent (authorize UI)
 //!   news/     — /news/*
 //!   legal/    — /legal/*
 //!   products/ — /products/*, /me/products/*
 //!   users/    — /users/*
 //!   health/   — /health, /ready
 //! ```
+//!
+//! Calendar product APIs live in the separate `calendar-web` app.
 
 mod auth;
-mod calendar;
 mod client;
 mod common;
 mod config;
@@ -21,37 +22,29 @@ mod error;
 mod health;
 mod legal;
 mod news;
+mod oauth;
 mod products;
 mod users;
 
 pub use auth::{
-    captcha_config_disabled, LoginRequest, RegisterRequest,
+    AccountExportResponse, CaptchaConfigResponse, ChangePasswordRequest, DeleteAccountRequest,
+    ForgotPasswordRequest, LoginResponse, MfaBackupCodesResponse, MfaEnableRequest,
+    MfaSetupResponse, MfaStatusResponse, MfaVerifyRequest, ResetPasswordRequest, SessionResponse,
+    UpdateProfileRequest, UpdateUserSettingsRequest, UserResponse, UserSettings,
 };
-pub use auth::{
-    CaptchaConfigResponse, ChangePasswordRequest, ForgotPasswordRequest, LoginResponse,
-    MfaBackupCodesResponse, MfaEnableRequest, MfaSetupResponse, MfaStatusResponse,
-    MfaVerifyRequest, ResetPasswordRequest, SessionResponse, UpdateProfileRequest, UserResponse,
-};
-pub use calendar::{
-    calendar_ws_url, ActivityResponse, AttendeeResponse, CalendarAiActionResult,
-    CalendarAiAssistRequest, CalendarAiAssistResponse, CalendarAiUserCandidate,
-    CalendarResponse, CreateCalendarRequest, CreateEventExceptionRequest, CreateEventRequest,
-    CreateReminderRequest, CreateShareLinkRequest, EventExceptionResponse, EventResponse,
-    IcsImportResponse, InviteAttendeeRequest, InviteMemberRequest, MemberResponse, MemberRole,
-    OnlineMembersResponse, RecurrenceFrequency, RecurrenceRequest, RecurrenceResponse,
-    ReminderResponse, ShareLinkResponse, ShareTokenViewResponse, SuggestAlternativeTimeRequest,
-    SuggestAlternativeTimeResponse, TransferOwnershipRequest, UpdateCalendarRequest,
-    UpdateEventRequest, UpdateMemberRoleRequest, WsNotification, WsOutboundMessage,
-};
-pub use client::{encode_path_segment, ApiClient};
+pub use auth::{LoginRequest, RegisterRequest, captcha_config_disabled};
+pub use client::{ApiClient, encode_path_segment};
 pub use common::MessageResponse;
-pub use config::{api_base_url, DEFAULT_API_BASE_URL};
+pub use config::{DEFAULT_API_BASE_URL, api_base_url};
 pub use error::{ApiError, ErrorResponse};
 pub use health::{HealthResponse, ReadyResponse};
 pub use legal::LegalDocumentResponse;
 pub use news::{
-    AuthorResponse, PaginatedPostsResponse, PostResponse, PostSummaryResponse, TagResponse,
+    AuthorResponse, HomePostsResponse, HomeShelfAdminResponse, HomeShelfSlot, HomeSlotAssignment,
+    PaginatedPostsResponse, PostResponse, PostSummaryResponse, SetHomeShelfRequest,
+    SetHomeSlotRequest, TagResponse,
 };
+pub use oauth::{OAuthConsentRequest, OAuthConsentResponse};
 pub use products::{
     DeleteProductRequest, ProductCatalogItem, ProductMediaItem, ProductMediaKind,
     ProductUserStatus, PublicProductDetail, PublicProductSummary, PublicProductsListResponse,

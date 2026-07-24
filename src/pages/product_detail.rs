@@ -5,6 +5,7 @@ use leptos_router::hooks::use_params;
 use leptos_router::params::Params;
 
 use crate::api::{ApiClient, ProductMediaKind, PublicProductDetail};
+use crate::app_urls::calendar_app_url;
 use crate::components::RevealButton;
 use crate::i18n::{I18n, translate};
 use crate::soft_load::{await_min_skeleton, loading_started};
@@ -15,6 +16,16 @@ const DETAIL_HEADLINE: &str = "text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-
 #[derive(Params, PartialEq, Clone)]
 struct ProductParams {
     slug: Option<String>,
+}
+
+fn resolve_product_app_url(product: &PublicProductDetail) -> Option<String> {
+    if let Some(url) = product.app_url.as_ref().filter(|u| !u.is_empty()) {
+        return Some(url.clone());
+    }
+    if product.slug == "calendar" {
+        return Some(calendar_app_url());
+    }
+    None
 }
 
 fn embed_video_url(url: &str, provider: &str) -> Option<String> {
@@ -193,7 +204,7 @@ fn ProductDetailBody(product: PublicProductDetail) -> impl IntoView {
                 >
                     <span>{move || translate(i18n.locale.get(), "products.card.sign_in")}</span>
                 </A>
-                {product.app_url.clone().map(|url| view! {
+                {resolve_product_app_url(&product).map(|url| view! {
                     <a href=url target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-10 px-4 rounded-[0.65rem] text-sm font-medium bg-brand text-canvas border border-brand">
                         <span>{move || translate(i18n.locale.get(), "products.detail.open_app")}</span>
                     </a>

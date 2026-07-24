@@ -13,7 +13,10 @@ impl AuthSession {
     pub fn provide(api: &ApiClient) -> Self {
         let logged_in = RwSignal::new(false);
         let checking = RwSignal::new(true);
-        let session = Self { logged_in, checking };
+        let session = Self {
+            logged_in,
+            checking,
+        };
         provide_context(session);
 
         let api = api.clone();

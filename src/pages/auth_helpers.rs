@@ -10,12 +10,23 @@ where
 
 const DEVICE_ID_KEY: &str = "nexxupp_device_id";
 
-/// Full-page navigation — emergency fallback when in-app routing cannot swap the view.
-#[allow(dead_code)]
+/// Full-page navigation — required for OAuth `return_to` URLs that include query strings.
 pub fn hard_redirect(path: &str) {
-    if let Some(window) = web_sys::window() {
-        let _ = window.location().set_href(path);
-    }
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let target = if path.starts_with("http://") || path.starts_with("https://") {
+        path.to_string()
+    } else {
+        let origin = window.location().origin().unwrap_or_default();
+        let rel = if path.starts_with('/') {
+            path.to_string()
+        } else {
+            format!("/{path}")
+        };
+        format!("{origin}{rel}")
+    };
+    let _ = window.location().set_href(&target);
 }
 
 /// Run a router navigation on the Leptos runtime (safe from async callbacks).

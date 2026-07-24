@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::client::{encode_path_segment, ApiClient};
+use super::client::{ApiClient, encode_path_segment};
 use super::error::ApiError;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
