@@ -252,7 +252,13 @@ fn NewsSearch(
                 <SearchIcon />
             </button>
 
-            <form on:submit=move |e| on_submit.run(e) class="flex items-center w-0 opacity-0 overflow-hidden border-b border-transparent pb-[0.3rem] pointer-events-none transition-all">
+            <form on:submit=move |e| on_submit.run(e) class=move || {
+                if open.get() {
+                    "flex items-center w-[180px] opacity-100 overflow-visible border-b border-transparent pb-[0.3rem] transition-all"
+                } else {
+                    "flex items-center w-0 opacity-0 overflow-hidden border-b border-transparent pb-[0.3rem] pointer-events-none transition-all"
+                }
+            }>
                 <input
                     id=""
                     type="search"

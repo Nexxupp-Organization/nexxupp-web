@@ -25,7 +25,7 @@ pub fn main_links_with_news_tags(tags: &[TagResponse]) -> Vec<NavLink> {
         for tag in tags {
             children.push(SubLink {
                 name: tag.name.clone(),
-                href: format!("/news/{}", tag.slug),
+                href: format!("/news?tag={}", tag.slug),
             });
         }
         news_link.children = children;

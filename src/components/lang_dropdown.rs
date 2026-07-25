@@ -2,24 +2,6 @@
 use leptos::prelude::*;
 use crate::i18n::{I18n, Locale, translate};
 
-#[component]
-fn CheckIcon() -> impl IntoView {
-    view! {
-        <svg
-            class="h-3.5 w-3.5 shrink-0 text-white"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-        >
-            <path d="M20 6 9 17l-5-5"/>
-        </svg>
-    }
-}
-
 /// Floating language menu — pure list UI; parent controls open/close + selection.
 #[component]
 pub fn LangDropdown(
@@ -36,13 +18,13 @@ pub fn LangDropdown(
                 inset-inline-end: 0;
                 inset-inline-start: auto;
                 z-index: 60;
-                padding-top: 0.5rem;
-                animation: lang-menu-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+                padding-top: 0.35rem;
+                animation: lang-menu-in 180ms cubic-bezier(0.32, 0.72, 0, 1) both;
             }
             @keyframes lang-menu-in {
                 from {
                     opacity: 0;
-                    transform: translate3d(0, -6px, 0);
+                    transform: translate3d(0, -4px, 0);
                 }
                 to {
                     opacity: 1;
@@ -50,57 +32,57 @@ pub fn LangDropdown(
                 }
             }
             .lang-menu__panel {
-                width: min(220px, calc(100vw - 2.5rem));
+                width: 170px;
                 overflow: hidden;
-                border-radius: 0.875rem;
-                border: 1px solid rgb(255 255 255 / 0.1);
-                background: rgb(18 18 18 / 0.92);
-                backdrop-filter: blur(24px) saturate(1.4);
-                -webkit-backdrop-filter: blur(24px) saturate(1.4);
+                border-radius: 0.625rem;
+                border: 1px solid rgb(255 255 255 / 0.08);
+                background: rgb(16 16 16 / 0.95);
+                backdrop-filter: blur(20px) saturate(1.3);
+                -webkit-backdrop-filter: blur(20px) saturate(1.3);
                 box-shadow:
-                    0 0 0 1px rgb(0 0 0 / 0.4),
-                    0 16px 40px -12px rgb(0 0 0 / 0.65);
+                    0 0 0 1px rgb(0 0 0 / 0.5),
+                    0 12px 30px -8px rgb(0 0 0 / 0.6);
             }
             .lang-menu__item {
                 display: flex;
                 width: 100%;
                 align-items: center;
-                gap: 0.5rem;
-                border-radius: 0.55rem;
-                padding: 0.55rem 0.65rem;
+                gap: 0.4rem;
+                border-radius: 0.35rem;
+                padding: 0.35rem 0.5rem;
                 text-align: start;
-                font-size: 13px;
+                font-size: 12px;
                 font-weight: 500;
-                letter-spacing: -0.01em;
-                color: #a3a3a3;
+                color: #737373;
                 background: transparent;
                 border: 0;
                 cursor: pointer;
                 transition:
-                    color 150ms ease,
-                    background-color 150ms ease;
+                    color 120ms ease,
+                    background-color 120ms ease;
             }
             .lang-menu__item:hover,
             .lang-menu__item:focus-visible {
-                color: #ffffff;
-                background: rgb(255 255 255 / 0.08);
+                color: #e5e5e5;
+                background: rgb(255 255 255 / 0.06);
                 outline: none;
             }
             .lang-menu__item[data-active='true'] {
                 color: #ffffff;
-                background: rgb(255 255 255 / 0.1);
+                background: rgb(255 255 255 / 0.08);
             }
             .lang-menu__code {
                 font-family: 'IBM Plex Mono', ui-monospace, monospace;
-                font-size: 10px;
+                font-size: 9px;
                 font-weight: 600;
-                letter-spacing: 0.08em;
+                letter-spacing: 0.06em;
                 text-transform: uppercase;
-                color: #737373;
+                color: #525252;
+                margin-left: auto;
             }
             .lang-menu__item:hover .lang-menu__code,
             .lang-menu__item[data-active='true'] .lang-menu__code {
-                color: #a3a3a3;
+                color: #808080;
             }
             @media (prefers-reduced-motion: reduce) {
                 .lang-menu { animation: none !important; }
@@ -110,15 +92,15 @@ pub fn LangDropdown(
 
         <div class="lang-menu">
             <div class="lang-menu__panel">
-                <div class="px-3.5 pb-1.5 pt-3">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#737373]">
+                <div class="px-2.5 pt-2 pb-0.5">
+                    <span class="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#525252]">
                         {move || translate(i18n.locale.get(), "nav.lang")}
                     </span>
                 </div>
                 <div
                     role="listbox"
                     aria-label=move || translate(i18n.locale.get(), "nav.lang")
-                    class="max-h-[min(260px,50dvh)] space-y-0.5 overflow-y-auto px-1.5 pb-1.5"
+                    class="max-h-[220px] space-y-px overflow-y-auto px-1.5 pb-1.5"
                 >
                     {Locale::ALL
                         .into_iter()
@@ -133,9 +115,11 @@ pub fn LangDropdown(
                                     data-active=move || if is_active() { "true" } else { "false" }
                                     on:click=move |_| on_select.run(locale)
                                 >
-                                    <span class="flex w-3.5 shrink-0 items-center justify-center">
-                                        <Show when=is_active fallback=|| view! { <span class="h-3.5 w-3.5"></span> }>
-                                            <CheckIcon/>
+                                    <span class="flex w-3 shrink-0 items-center justify-center">
+                                        <Show when=is_active fallback=|| view! { <span class="h-3 w-3"></span> }>
+                                            <svg class="h-2.5 w-2.5 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M20 6 9 17l-5-5"/>
+                                            </svg>
                                         </Show>
                                     </span>
                                     <span class="min-w-0 flex-1 truncate">

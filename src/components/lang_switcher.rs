@@ -97,71 +97,34 @@ pub fn LangSwitcher() -> impl IntoView {
             "
             .lang-trigger {
                 display: inline-flex;
-                height: 2.25rem;
+                height: 1.75rem;
                 align-items: center;
-                gap: 0.4rem;
-                border-radius: 9999px;
-                border: 1px solid rgb(255 255 255 / 0.12);
-                background: rgb(255 255 255 / 0.04);
-                padding: 0 0.75rem 0 0.65rem;
-                color: #a3a3a3;
-                font-size: 13px;
-                font-weight: 500;
-                letter-spacing: -0.01em;
-                line-height: 1;
-                transition:
-                    color 180ms cubic-bezier(0.32, 0.72, 0, 1),
-                    background-color 180ms cubic-bezier(0.32, 0.72, 0, 1),
-                    border-color 180ms cubic-bezier(0.32, 0.72, 0, 1),
-                    box-shadow 180ms cubic-bezier(0.32, 0.72, 0, 1),
-                    transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
-            }
-            .lang-trigger:hover {
-                color: #ffffff;
-                background: rgb(255 255 255 / 0.08);
-                border-color: rgb(255 255 255 / 0.18);
-            }
-            .lang-trigger[data-open='true'] {
-                color: #ffffff;
-                background: rgb(255 255 255 / 0.1);
-                border-color: rgb(255 255 255 / 0.22);
-                box-shadow: 0 0 0 3px rgb(255 255 255 / 0.06);
-            }
-            .lang-trigger:focus-visible {
-                outline: none;
-                box-shadow: 0 0 0 2px #000, 0 0 0 4px rgb(255 255 255 / 0.35);
-            }
-            .lang-trigger:active {
-                transform: scale(0.98);
-            }
-            .lang-trigger__code {
-                font-family: 'IBM Plex Mono', ui-monospace, monospace;
+                gap: 0.25rem;
+                border-radius: 0.375rem;
+                background: transparent;
+                padding: 0 0.4rem;
+                color: #737373;
                 font-size: 11px;
                 font-weight: 600;
                 letter-spacing: 0.06em;
+                line-height: 1;
                 text-transform: uppercase;
-                color: inherit;
-                opacity: 0.9;
+                transition:
+                    color 150ms ease,
+                    background-color 150ms ease;
+                font-family: 'IBM Plex Mono', ui-monospace, monospace;
             }
-            .lang-trigger__name {
-                max-width: 5.5rem;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
+            .lang-trigger:hover {
+                color: #a3a3a3;
+                background: rgb(255 255 255 / 0.05);
             }
-            .lang-trigger__chevron {
-                width: 0.625rem;
-                height: 0.625rem;
-                flex-shrink: 0;
-                opacity: 0.7;
-                transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease;
+            .lang-trigger[data-open='true'] {
+                color: #ffffff;
+                background: rgb(255 255 255 / 0.08);
             }
-            .lang-trigger[data-open='true'] .lang-trigger__chevron {
-                transform: rotate(180deg);
-                opacity: 1;
-            }
-            @media (max-width: 639px) {
-                .lang-trigger__name { display: none; }
+            .lang-trigger:focus-visible {
+                outline: none;
+                box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.25);
             }
             "
         </style>
@@ -179,25 +142,8 @@ pub fn LangSwitcher() -> impl IntoView {
                     set_open.update(|v| *v = !*v);
                 }
             >
-                <GlobeIcon class="shrink-0 opacity-90".to_string()/>
-                <span class="lang-trigger__code">
-                    {move || i18n.locale.get().short_code()}
-                </span>
-                <span class="lang-trigger__name">
-                    {move || translate(i18n.locale.get(), i18n.locale.get().lang_key())}
-                </span>
-                <svg
-                    class="lang-trigger__chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="m6 9 6 6 6-6"/>
-                </svg>
+                <GlobeIcon class="shrink-0 opacity-80".to_string()/>
+                <span>{move || i18n.locale.get().short_code()}</span>
             </button>
 
             <Show when=move || open.get()>
