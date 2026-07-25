@@ -1,9 +1,10 @@
+use crate::api::TagResponse;
 use crate::i18n::strip_locale_prefix;
 
 #[derive(Clone)]
 pub struct SubLink {
-    pub name_key: &'static str,
-    pub href: &'static str,
+    pub name: String,
+    pub href: String,
 }
 
 #[derive(Clone)]
@@ -14,7 +15,25 @@ pub struct NavLink {
 }
 
 /// Primary nav with varied dummy sublink counts so the Apple sheet height morph is easy to visualize.
-pub fn main_links() -> Vec<NavLink> {
+pub fn main_links_with_news_tags(tags: &[TagResponse]) -> Vec<NavLink> {
+    let mut links = main_links();
+    if let Some(news_link) = links.iter_mut().find(|l| l.name_key == "nav.news") {
+        let mut children: Vec<SubLink> = vec![SubLink {
+            name: "nav.sub.latest".to_string(),
+            href: "/news".to_string(),
+        }];
+        for tag in tags {
+            children.push(SubLink {
+                name: tag.name.clone(),
+                href: format!("/news/{}", tag.slug),
+            });
+        }
+        news_link.children = children;
+    }
+    links
+}
+
+pub(crate) fn main_links() -> Vec<NavLink> {
     vec![
         // Short sheet (2)
         NavLink {
@@ -22,12 +41,12 @@ pub fn main_links() -> Vec<NavLink> {
             href: "/",
             children: vec![
                 SubLink {
-                    name_key: "nav.sub.overview",
-                    href: "/",
+                    name: "nav.sub.overview".to_string(),
+                    href: "/".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.whats_new",
-                    href: "/news",
+                    name: "nav.sub.whats_new".to_string(),
+                    href: "/news".to_string(),
                 },
             ],
         },
@@ -37,24 +56,24 @@ pub fn main_links() -> Vec<NavLink> {
             href: "/about",
             children: vec![
                 SubLink {
-                    name_key: "nav.sub.our_story",
-                    href: "/about/story",
+                    name: "nav.sub.our_story".to_string(),
+                    href: "/about/story".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.team",
-                    href: "/about/team",
+                    name: "nav.sub.team".to_string(),
+                    href: "/about/team".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.careers",
-                    href: "/about/careers",
+                    name: "nav.sub.careers".to_string(),
+                    href: "/about/careers".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.culture",
-                    href: "/about/culture",
+                    name: "nav.sub.culture".to_string(),
+                    href: "/about/culture".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.press",
-                    href: "/about/press",
+                    name: "nav.sub.press".to_string(),
+                    href: "/about/press".to_string(),
                 },
             ],
         },
@@ -64,20 +83,20 @@ pub fn main_links() -> Vec<NavLink> {
             href: "/news",
             children: vec![
                 SubLink {
-                    name_key: "nav.sub.latest",
-                    href: "/news",
+                    name: "nav.sub.latest".to_string(),
+                    href: "/news".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.product_updates",
-                    href: "/news/product",
+                    name: "nav.sub.product_updates".to_string(),
+                    href: "/news/product".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.research",
-                    href: "/news/research",
+                    name: "nav.sub.research".to_string(),
+                    href: "/news/research".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.events",
-                    href: "/news/events",
+                    name: "nav.sub.events".to_string(),
+                    href: "/news/events".to_string(),
                 },
             ],
         },
@@ -87,36 +106,36 @@ pub fn main_links() -> Vec<NavLink> {
             href: "/products",
             children: vec![
                 SubLink {
-                    name_key: "nav.sub.all_products",
-                    href: "/products",
+                    name: "nav.sub.all_products".to_string(),
+                    href: "/products".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.calendar",
-                    href: "/products/calendar",
+                    name: "nav.sub.calendar".to_string(),
+                    href: "/products/calendar".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.workspace",
-                    href: "/products/workspace",
+                    name: "nav.sub.workspace".to_string(),
+                    href: "/products/workspace".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.analytics",
-                    href: "/products/analytics",
+                    name: "nav.sub.analytics".to_string(),
+                    href: "/products/analytics".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.automations",
-                    href: "/products/automations",
+                    name: "nav.sub.automations".to_string(),
+                    href: "/products/automations".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.integrations",
-                    href: "/products/integrations",
+                    name: "nav.sub.integrations".to_string(),
+                    href: "/products/integrations".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.security",
-                    href: "/products/security",
+                    name: "nav.sub.security".to_string(),
+                    href: "/products/security".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.api",
-                    href: "/products/api",
+                    name: "nav.sub.api".to_string(),
+                    href: "/products/api".to_string(),
                 },
             ],
         },
@@ -126,16 +145,16 @@ pub fn main_links() -> Vec<NavLink> {
             href: "/contact",
             children: vec![
                 SubLink {
-                    name_key: "nav.sub.support",
-                    href: "/contact/support",
+                    name: "nav.sub.support".to_string(),
+                    href: "/contact/support".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.sales",
-                    href: "/contact/sales",
+                    name: "nav.sub.sales".to_string(),
+                    href: "/contact/sales".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.partners",
-                    href: "/contact/partners",
+                    name: "nav.sub.partners".to_string(),
+                    href: "/contact/partners".to_string(),
                 },
             ],
         },
@@ -145,28 +164,28 @@ pub fn main_links() -> Vec<NavLink> {
             href: "/pricing",
             children: vec![
                 SubLink {
-                    name_key: "nav.sub.plans",
-                    href: "/pricing/plans",
+                    name: "nav.sub.plans".to_string(),
+                    href: "/pricing/plans".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.enterprise",
-                    href: "/pricing/enterprise",
+                    name: "nav.sub.enterprise".to_string(),
+                    href: "/pricing/enterprise".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.startup",
-                    href: "/pricing/startup",
+                    name: "nav.sub.startup".to_string(),
+                    href: "/pricing/startup".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.compare",
-                    href: "/pricing/compare",
+                    name: "nav.sub.compare".to_string(),
+                    href: "/pricing/compare".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.billing",
-                    href: "/pricing/billing",
+                    name: "nav.sub.billing".to_string(),
+                    href: "/pricing/billing".to_string(),
                 },
                 SubLink {
-                    name_key: "nav.sub.faq",
-                    href: "/pricing/faq",
+                    name: "nav.sub.faq".to_string(),
+                    href: "/pricing/faq".to_string(),
                 },
             ],
         },
@@ -210,5 +229,5 @@ pub fn link_or_child_active(current: &str, link: &NavLink) -> bool {
         || link
             .children
             .iter()
-            .any(|child| is_active_path(current, child.href))
+            .any(|child| is_active_path(current, &child.href))
 }

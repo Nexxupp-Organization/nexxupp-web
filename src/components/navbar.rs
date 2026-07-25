@@ -1,13 +1,15 @@
 use leptos::ev;
 use leptos::leptos_dom::helpers::window_event_listener_untyped;
 use leptos::prelude::*;
+use leptos::task::spawn_local;
 use leptos_router::components::A;
 use leptos_router::hooks::use_location;
 
+use crate::api::{ApiClient, TagResponse};
 use crate::auth_session::AuthSession;
 use crate::components::desktop_navbar::{DesktopNavbar, NavPillButton};
 use crate::components::mobile_nav_drawer::{ChevronLeft, MenuToggle, MobileNavDrawer};
-use crate::components::nav_links::{is_active_path, main_links};
+use crate::components::nav_links::{is_active_path, main_links, main_links_with_news_tags};
 use crate::components::{LangSwitcher, Logo};
 use crate::i18n::{I18n, translate};
 
@@ -22,8 +24,27 @@ pub fn Navbar() -> impl IntoView {
     let (nav_tabs_hovered, set_nav_tabs_hovered) = signal(false);
 
     let main_links = main_links();
-    let desktop_links = main_links.clone();
-    let mobile_links = main_links;
+    let (news_tags, set_news_tags) = signal::<Option<Vec<TagResponse>>>(None);
+
+    spawn_local({
+        let api = expect_context::<ApiClient>();
+        async move {
+            if let Ok(tags) = api.news_tags().await {
+                set_news_tags.set(Some(tags));
+            }
+        }
+    });
+
+    let (nav_links, set_nav_links) = signal(main_links.clone());
+
+    Effect::new(move |_| {
+        if let Some(tags) = news_tags.get() {
+            set_nav_links.set(main_links_with_news_tags(&tags));
+        }
+    });
+
+    let desktop_links = nav_links;
+    let mobile_links = nav_links;
 
     let auth_pill_is_active =
         Signal::derive(move || is_active_path(&location.pathname.get(), "/auth"));
@@ -202,7 +223,7 @@ pub fn Navbar() -> impl IntoView {
                 // Center — primary product/site links (desktop)
                 <div class="relative z-50 hidden min-w-0 flex-1 items-center md:flex">
                     <DesktopNavbar
-                        links=desktop_links
+                        links=desktop_links.into()
                         on_hover_change=Callback::new(move |hovered| {
                             set_nav_tabs_hovered.set(hovered);
                         })
@@ -244,7 +265,7 @@ pub fn Navbar() -> impl IntoView {
                 </div>
 
                 <MobileNavDrawer
-                    links=mobile_links
+                    links=mobile_links.into()
                     is_open=is_open
                     active_screen=active_screen
                     set_active_screen=set_active_screen

@@ -133,7 +133,7 @@ fn MobileNavExpandable(
 
 #[component]
 pub fn MobileNavDrawer(
-    links: Vec<NavLink>,
+    links: Signal<Vec<NavLink>>,
     is_open: ReadSignal<bool>,
     active_screen: ReadSignal<Option<usize>>,
     set_active_screen: WriteSignal<Option<usize>>,
@@ -142,7 +142,6 @@ pub fn MobileNavDrawer(
     let location = use_location();
     let i18n = I18n::use_ctx();
     let session = AuthSession::use_ctx();
-    let link_count = links.len();
     let links_for_root = links.clone();
     let links_for_screens = links;
 
@@ -191,7 +190,8 @@ pub fn MobileNavDrawer(
                 >
                     <div class="w-1/2 shrink-0 flex flex-col pb-8">
                         <div class="px-2 pt-3 sm:px-3">
-                            {links_for_root
+                            {move || links_for_root
+                                .get()
                                 .into_iter()
                                 .enumerate()
                                 .map(|(i, link)| {
@@ -246,9 +246,10 @@ pub fn MobileNavDrawer(
 
                     <div class="w-1/2 shrink-0 flex flex-col pb-8">
                         <div class="px-2 pt-3 sm:px-3 flex flex-col">
-                            {(0..link_count)
-                                .map(|i| {
-                                    let parent = links_for_screens[i].clone();
+                            {move || {
+                                let links = links_for_screens.get();
+                                (0..links.len()).map(|i| {
+                                    let parent = links[i].clone();
                                     view! {
                                         <div class=move || format!(
                                             "flex-col {}",
@@ -259,15 +260,16 @@ pub fn MobileNavDrawer(
                                                 .clone()
                                                 .into_iter()
                                                 .map(|sub| {
-                                                    let sub_href = sub.href;
-                                                    let sub_key = sub.name_key;
+                                                    let sub_name = sub.name;
+                                                    let sub_href_a = sub.href.clone();
+                                                    let sub_href_b = sub.href;
                                                     view! {
                                                         <A
-                                                            href=move || i18n.localize(sub_href)
+                                                            href=move || i18n.localize(&sub_href_a)
                                                             on:click=move |e| on_close.run(e)
                                                             attr:class=move || format!(
                                                                 "group flex items-center w-full px-3 py-3 rounded-md transition-colors duration-150 active:bg-white/10 {}",
-                                                                if is_active_path(&location.pathname.get(), sub_href) {
+                                                                if is_active_path(&location.pathname.get(), &sub_href_b) {
                                                                     "text-white"
                                                                 } else {
                                                                     "text-[#a3a3a3] group-active:text-white"
@@ -275,7 +277,7 @@ pub fn MobileNavDrawer(
                                                             )
                                                         >
                                                             <span class="text-[19px] font-semibold tracking-tight">
-                                                                {move || translate(i18n.locale.get(), sub_key)}
+                                                                {move || translate(i18n.locale.get(), &sub_name)}
                                                             </span>
                                                         </A>
                                                     }
@@ -284,7 +286,8 @@ pub fn MobileNavDrawer(
                                         </div>
                                     }
                                 })
-                                .collect_view()}
+                                .collect_view()
+                            }}
                         </div>
                     </div>
                 </div>

@@ -76,7 +76,7 @@ fn DesktopNavLink(
 /// Apple-style full-width falling nav sheet with animated height morph between tabs.
 #[component]
 pub fn DesktopNavbar(
-    links: Vec<NavLink>,
+    links: Signal<Vec<NavLink>>,
     /// Notifies parent when the falling sheet is open (for full-app backdrop blur).
     #[prop(optional)]
     on_hover_change: Option<Callback<bool>>,
@@ -111,7 +111,7 @@ pub fn DesktopNavbar(
     let links_for_enter = links.clone();
     let on_tab_enter = Callback::new(move |idx: usize| {
         cancel_close();
-        if links_for_enter[idx].children.is_empty() {
+        if links_for_enter.get()[idx].children.is_empty() {
             set_active_dropdown.set(None);
             notify_open(false);
             return;
@@ -298,6 +298,7 @@ pub fn DesktopNavbar(
                 class="group flex list-none items-center justify-start gap-0.5"
             >
                 {links
+                    .get()
                     .into_iter()
                     .enumerate()
                     .map(|(i, link)| {
@@ -329,9 +330,11 @@ pub fn DesktopNavbar(
                     >
                         // Reactive remount on tab switch → replays staggered link animations
                         {move || {
+                            let current_links = links_for_view.get();
                             let children = active_dropdown
                                 .get()
-                                .map(|idx| links_for_view[idx].children.clone())
+                                .and_then(|idx| current_links.get(idx))
+                                .map(|link| link.children.clone())
                                 .unwrap_or_default();
                             view! {
                                 <div
@@ -341,16 +344,16 @@ pub fn DesktopNavbar(
                                         {children
                                             .into_iter()
                                             .map(|sub| {
-                                                let sub_href = sub.href;
-                                                let sub_key = sub.name_key;
+                                                let sub_href = sub.href.clone();
+                                                let sub_name = sub.name;
                                                 view! {
                                                     <li>
                                                         <A
-                                                            href=move || i18n.localize(sub_href)
+                                                            href=move || i18n.localize(&sub_href)
                                                             attr:class="apple-nav-sheet__link"
                                                             attr:data-slot="navigation-menu-link"
                                                         >
-                                                            {move || translate(i18n.locale.get(), sub_key)}
+                                                            {move || translate(i18n.locale.get(), &sub_name)}
                                                         </A>
                                                     </li>
                                                 }
