@@ -1,3 +1,4 @@
+pub mod cta_banner;
 pub mod desktop_navbar;
 pub mod hero;
 pub mod home_news;
@@ -11,6 +12,7 @@ pub mod product_showcase;
 pub mod reveal_button;
 pub mod turnstile;
 
+pub use cta_banner::CtaBanner;
 pub use hero::Hero;
 pub use home_news::HomeNewsSpotlight;
 pub use lang_dropdown::LangDropdown;

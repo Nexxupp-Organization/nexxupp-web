@@ -73,14 +73,6 @@ fn DesktopNavLink(
     }
 }
 
-fn measure_panel_height(content_ref: NodeRef<html::Div>) -> f64 {
-    content_ref
-        .get()
-        .map(|el| el.scroll_height() as f64)
-        .unwrap_or(0.0)
-        .max(0.0)
-}
-
 /// Apple-style full-width falling nav sheet with animated height morph between tabs.
 #[component]
 pub fn DesktopNavbar(
@@ -91,10 +83,7 @@ pub fn DesktopNavbar(
 ) -> impl IntoView {
     let i18n = I18n::use_ctx();
     let (active_dropdown, set_active_dropdown) = signal::<Option<usize>>(None);
-    let (panel_height, set_panel_height) = signal(0.0_f64);
-    let (content_gen, set_content_gen) = signal(0u32);
     let (close_token, set_close_token) = signal(0u32);
-    let content_ref: NodeRef<html::Div> = NodeRef::new();
     let nav_menu_ref: NodeRef<html::Div> = NodeRef::new();
 
     let notify_open = move |open: bool| {
@@ -114,28 +103,8 @@ pub fn DesktopNavbar(
             TimeoutFuture::new(CLOSE_DELAY_MS).await;
             if close_token.get_untracked() == token {
                 set_active_dropdown.set(None);
-                set_panel_height.set(0.0);
                 notify_open(false);
             }
-        });
-    };
-
-    let measure_and_set_height = move || {
-        let h = measure_panel_height(content_ref);
-        if h > 1.0 {
-            set_panel_height.set(h);
-        }
-    };
-
-    let remesure_after_paint = move || {
-        spawn_local(async move {
-            // Double rAF-ish: layout after content swap, then again after fonts/styles.
-            TimeoutFuture::new(0).await;
-            measure_and_set_height();
-            TimeoutFuture::new(32).await;
-            measure_and_set_height();
-            TimeoutFuture::new(80).await;
-            measure_and_set_height();
         });
     };
 
@@ -144,34 +113,16 @@ pub fn DesktopNavbar(
         cancel_close();
         if links_for_enter[idx].children.is_empty() {
             set_active_dropdown.set(None);
-            set_panel_height.set(0.0);
             notify_open(false);
             return;
         }
-
-        let prev = active_dropdown.get_untracked();
-        let switching = prev.is_some() && prev != Some(idx);
-
         set_active_dropdown.set(Some(idx));
-        set_content_gen.update(|g| *g = g.wrapping_add(1));
         notify_open(true);
-
-        if switching {
-            // Keep previous height until new content measures — then morph.
-            remesure_after_paint();
-        } else if prev.is_none() {
-            // First open: start from 0, then animate to measured height.
-            set_panel_height.set(0.0);
-            remesure_after_paint();
-        } else {
-            remesure_after_paint();
-        }
     });
 
     let close_sheet_now = move || {
         cancel_close();
         set_active_dropdown.set(None);
-        set_panel_height.set(0.0);
         notify_open(false);
     };
 
@@ -200,14 +151,6 @@ pub fn DesktopNavbar(
         close_sheet_now();
     });
 
-    // Remeasure if locale changes while open (translated labels can change height).
-    Effect::new(move |_| {
-        let _ = i18n.locale.get();
-        if active_dropdown.get_untracked().is_some() {
-            remesure_after_paint();
-        }
-    });
-
     let sheet_open = Signal::derive(move || active_dropdown.get().is_some());
 
     view! {
@@ -231,16 +174,17 @@ pub fn DesktopNavbar(
                 background: #000000;
                 border-bottom: 1px solid rgb(255 255 255 / 0.08);
                 overflow: hidden;
-                height: 0;
+                max-height: 0;
                 opacity: 0;
                 transform: translate3d(0, -10px, 0);
                 transition:
-                    height 440ms {ease},
+                    max-height 440ms {ease},
                     opacity 280ms {ease},
                     transform 440ms {ease};
-                will-change: height, opacity, transform;
+                will-change: max-height, opacity, transform;
             }}
             .apple-nav-sheet[data-open='true'] .apple-nav-sheet__panel {{
+                max-height: 2000px;
                 opacity: 1;
                 transform: translate3d(0, 0, 0);
             }}
@@ -378,23 +322,13 @@ pub fn DesktopNavbar(
             >
                 <div
                     class="apple-nav-sheet__panel"
-                    style=move || {
-                        let h = panel_height.get();
-                        if sheet_open.get() && h > 0.0 {
-                            format!("height: {h}px;")
-                        } else {
-                            "height: 0px;".to_string()
-                        }
-                    }
                 >
-                    // Content is always laid out for measurement; height clip does the fall/morph.
+                    // Content is always laid out for measurement; max-height clip does the fall/morph.
                     <div
-                        node_ref=content_ref
                         class="apple-nav-sheet__content"
                     >
-                        // Reactive remount on gen change → replays content + staggered link animations
+                        // Reactive remount on tab switch → replays staggered link animations
                         {move || {
-                            let swap_id = content_gen.get();
                             let children = active_dropdown
                                 .get()
                                 .map(|idx| links_for_view[idx].children.clone())
@@ -402,7 +336,6 @@ pub fn DesktopNavbar(
                             view! {
                                 <div
                                     class="apple-nav-sheet__swap"
-                                    data-swap=swap_id.to_string()
                                 >
                                     <ul class="apple-nav-sheet__list" role="list">
                                         {children

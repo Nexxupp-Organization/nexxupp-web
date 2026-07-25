@@ -12,10 +12,11 @@ use crate::components::RevealButton;
 use crate::i18n::{I18n, set_document_title, translate};
 use crate::soft_load::{await_min_skeleton, loading_started};
 
-const NEWS_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
+
+const NEWS_SHELL: &str = "w-full max-w-none mx-auto px-5 sm:px-6 md:px-8";
 const NEWS_HEADER_Y: &str = "pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-6 sm:pb-8 md:pb-10";
 const NEWS_CONTENT_Y: &str = "pb-6 sm:pb-10 md:pb-12 lg:pb-14";
-const NEWS_HEADLINE: &str = "w-full max-w-none sm:max-w-[36rem] md:max-w-[38rem] lg:max-w-[36rem] xl:max-w-[38rem] text-[2.375rem] sm:text-[2.625rem] md:text-[2.875rem] lg:text-[3.125rem] xl:text-[3.375rem] font-semibold leading-[1.14] sm:leading-[1.12] lg:leading-[1.15] tracking-[-0.02em] lg:tracking-[-0.025em] text-left text-hero";
+const NEWS_HEADLINE: &str = "w-full max-w-none sm:max-w-[36rem] md:max-w-[38rem] lg:max-w-[36rem] xl:max-w-[38rem] text-[2rem] sm:text-[2.5rem] md:text-[2.875rem] lg:text-[3.25rem] xl:text-[3.5rem] font-semibold leading-[1.1] sm:leading-[1.08] tracking-[-0.025em] text-left text-hero";
 const NEWS_PANEL: &str =
     "sm:p-8 sm:min-h-0 lg:p-10 p-4 rounded-2xl block w-full border border-line bg-canvas-muted overflow-hidden";
 const NEWS_POST_BODY: &str = "max-w-5xl mx-auto w-full";
@@ -30,35 +31,7 @@ const PER_PAGE: i64 = 12;
 
 
 #[component]
-fn NewsStatsRow(
-    total_posts: Signal<Option<i64>>,
-    tag_count: Signal<Option<usize>>,
-) -> impl IntoView {
-    let i18n = I18n::use_ctx();
-
-    view! {
-        <div class="sm:mt-8 flex items-center gap-2 mt-6">
-            {move || total_posts.get().map(|count| view! {
-                <span class="inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
-                    <span>{translate(i18n.locale.get(), "news.stats.published")}</span>
-                    <strong>{count.to_string()}</strong>
-                </span>
-            })}
-            {move || tag_count.get().map(|count| view! {
-                <span class="inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
-                    <span>{translate(i18n.locale.get(), "news.stats.topics")}</span>
-                    <strong>{count.to_string()}</strong>
-                </span>
-            })}
-        </div>
-    }
-}
-
-#[component]
-fn NewsMainHeader(
-    total_posts: Signal<Option<i64>>,
-    tag_count: Signal<Option<usize>>,
-) -> impl IntoView {
+fn NewsMainHeader() -> impl IntoView {
     let i18n = I18n::use_ctx();
 
     view! {
@@ -67,21 +40,25 @@ fn NewsMainHeader(
                 <h1 class=NEWS_HEADLINE>
                     {move || translate(i18n.locale.get(), "news.title")}
                 </h1>
-                <p class="text-sage-light text-sm sm:text-base leading-relaxed max-w-2xl">
-                    {move || translate(i18n.locale.get(), "news.subtitle_detail")}
-                </p>
-                <NewsStatsRow total_posts=total_posts tag_count=tag_count />
             </div>
         </header>
     }
 }
 
-fn format_date(value: &Option<String>) -> String {
-    value
-        .as_ref()
-        .and_then(|s| s.split('T').next())
-        .unwrap_or("—")
-        .to_string()
+fn format_date_pretty(value: &Option<String>) -> String {
+    value.as_ref().and_then(|s| {
+        let parts: Vec<&str> = s.split('T').next()?.split('-').collect();
+        if parts.len() != 3 { return None; }
+        let month = match parts[1] {
+            "01" => "January", "02" => "February", "03" => "March",
+            "04" => "April", "05" => "May", "06" => "June",
+            "07" => "July", "08" => "August", "09" => "September",
+            "10" => "October", "11" => "November", "12" => "December",
+            _ => return None,
+        };
+        let day = parts[2].trim_start_matches('0');
+        Some(format!("{month} {day}, {year}", year=parts[0]))
+    }).unwrap_or_default()
 }
 
 fn pick_image(cover: &Option<String>, og: &Option<String>) -> Option<String> {
@@ -91,22 +68,7 @@ fn pick_image(cover: &Option<String>, og: &Option<String>) -> Option<String> {
         .or_else(|| og.clone().filter(|s| !s.is_empty()))
 }
 
-fn author_label(email: &str) -> String {
-    email.split('@').next().unwrap_or(email).to_string()
-}
-
-fn author_initials(email: &str) -> String {
-    let name = author_label(email);
-    let mut chars = name.chars();
-    match (chars.next(), name.len()) {
-        (Some(first), len) if len > 1 => {
-            let second = name.chars().nth(1).unwrap_or(first);
-            format!("{}{}", first, second).to_uppercase()
-        }
-        (Some(first), _) => first.to_uppercase().to_string(),
-        _ => "·".to_string(),
-    }
-}
+// ── pagination helpers ──
 
 /// Builds a small sliding window of page numbers around the current page,
 /// e.g. current=6 total=20 -> [4, 5, 6, 7, 8]. Mirrors Notion's numbered
@@ -135,47 +97,12 @@ fn SearchIcon() -> impl IntoView {
 }
 
 #[component]
-fn Avatar(email: String) -> impl IntoView {
-    let initials = author_initials(&email);
-    view! { <span class="inline-flex items-center justify-center w-[1.6rem] h-[1.6rem] rounded-full font-mono text-[0.625rem] font-semibold text-brand bg-[color-mix(in_srgb,var(--color-brand)14%,var(--color-canvas-elevated))] shrink-0" aria-hidden="true">{initials}</span> }
-}
-
-#[component]
-fn Credit(author_email: String, read_time: i32, views: i64) -> impl IntoView {
-    let i18n = I18n::use_ctx();
-    let name = author_label(&author_email);
-
-    view! {
-        <div class="flex items-center gap-2 text-xs text-sage-light">
-            <Avatar email=author_email />
-            <span>{name}</span>
-            <span class="opacity-50">"·"</span>
-            <span class="tabular-nums">
-                {read_time}
-                " "
-                {move || translate(i18n.locale.get(), "news.min_read")}
-            </span>
-            <span class="opacity-50">"·"</span>
-            <span class="tabular-nums">
-                {views}
-                " "
-                {move || translate(i18n.locale.get(), "news.views")}
-            </span>
-        </div>
-    }
-}
-
-#[component]
-fn PostRow(post: PostSummaryResponse, show_media: Signal<bool>) -> impl IntoView {
+fn PostRow(post: PostSummaryResponse) -> impl IntoView {
     let i18n = I18n::use_ctx();
     let href = post.slug.clone();
-    let author_email = post.author.email.clone();
     let cover = pick_image(&post.cover_image, &post.og_image);
-    let excerpt = post.excerpt.clone().unwrap_or_default();
     let title = post.title.clone();
     let eyebrow = post.tags.first().map(|t| t.name.clone());
-    let read_time = post.read_time_minutes;
-    let views = post.views;
     let image_url = cover.filter(|s| !s.is_empty());
     let image_alt = title.clone();
 
@@ -184,31 +111,26 @@ fn PostRow(post: PostSummaryResponse, show_media: Signal<bool>) -> impl IntoView
             href=move || i18n.localize(&format!("/news/{href}"))
             attr:class="flex flex-col h-full min-w-0 no-underline group"
         >
-            {move || show_media.get().then(|| view! {
-                <div class="overflow-hidden rounded-2xl bg-canvas-elevated mb-4">
-                    {image_url.as_ref().map(|url| view! {
-                        <img
-                            src=url.clone()
-                            alt=image_alt.clone()
-                            loading="lazy"
-                            decoding="async"
-                            referrerpolicy="no-referrer"
-                        />
-                    })}
-                    {image_url.is_none().then(|| view! {
-                        <div class="flex h-full w-full items-end p-5">
-                            <span class="font-mono text-xs font-medium tracking-wider uppercase text-sage-light">"Nexxupp"</span>
-                        </div>
-                    })}
-                </div>
-            })}
-            <div class="flex flex-col flex-1 min-w-0">
-                {eyebrow.clone().map(|name| view! { <span class="block font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-brand mb-2">{name}</span> })}
-                <h3 class="sm:text-lg text-[1.0625rem] font-semibold tracking-tight leading-snug text-hero mb-2 transition-all">{title.clone()}</h3>
-                {(!excerpt.is_empty()).then(|| view! {
-                    <p class="text-sm font-light leading-relaxed text-sage mb-3 overflow-hidden">{excerpt.clone()}</p>
+            <div class="overflow-hidden rounded-2xl bg-canvas-elevated mb-4 aspect-[2/1]">
+                {image_url.as_ref().map(|url| view! {
+                    <img
+                        src=url.clone()
+                        alt=image_alt.clone()
+                        loading="lazy"
+                        decoding="async"
+                        referrerpolicy="no-referrer"
+                        class="h-full w-full object-cover"
+                    />
                 })}
-                <Credit author_email=author_email read_time=read_time views=views />
+                {image_url.is_none().then(|| view! {
+                    <div class="flex h-full w-full items-end p-5">
+                        <span class="font-mono text-xs font-medium tracking-wider uppercase text-sage-light">"Nexxupp"</span>
+                    </div>
+                })}
+            </div>
+            <div class="flex flex-col flex-1 min-w-0">
+                {eyebrow.clone().map(|name| view! { <span class="block font-mono text-[0.75rem] font-semibold tracking-wider uppercase text-brand mb-2">{name}</span> })}
+                <h3 class="sm:text-lg text-[1.0625rem] font-semibold tracking-tight leading-snug text-hero transition-all">{title.clone()}</h3>
             </div>
         </A>
     }
@@ -218,9 +140,7 @@ fn PostRow(post: PostSummaryResponse, show_media: Signal<bool>) -> impl IntoView
 fn FeaturedStory(post: PostSummaryResponse) -> impl IntoView {
     let i18n = I18n::use_ctx();
     let href = format!("/news/{}", post.slug);
-    let author_email = post.author.email.clone();
     let cover = pick_image(&post.cover_image, &post.og_image);
-    let excerpt = post.excerpt.clone().unwrap_or_default();
     let title = post.title.clone();
     let eyebrow = post
         .tags
@@ -228,12 +148,10 @@ fn FeaturedStory(post: PostSummaryResponse) -> impl IntoView {
         .map(|t| t.name.clone())
         .unwrap_or_else(|| "Nexxupp".to_string());
     let image_url = cover.filter(|s| !s.is_empty());
-    let read_time = post.read_time_minutes;
-    let views = post.views;
 
     view! {
-        <article class="block no-underline pb-10 mb-2 border-b border-line">
-            <div class="overflow-hidden rounded-2xl bg-canvas-elevated mb-7">
+        <article class="block no-underline pb-10 mb-2">
+            <div class="overflow-hidden rounded-2xl bg-canvas-elevated mb-7 aspect-[2/1]">
                 {image_url.as_ref().map(|url| view! {
                     <img
                         src=url.clone()
@@ -241,7 +159,7 @@ fn FeaturedStory(post: PostSummaryResponse) -> impl IntoView {
                         loading="lazy"
                         decoding="async"
                         referrerpolicy="no-referrer"
-                        class="block w-full h-full object-cover object-center"
+                        class="block h-full w-full object-cover object-center"
                     />
                 })}
                 {image_url.is_none().then(|| view! {
@@ -252,17 +170,15 @@ fn FeaturedStory(post: PostSummaryResponse) -> impl IntoView {
                     </div>
                 })}
             </div>
-            <span class="block font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-brand mb-2">{eyebrow}</span>
-            <h2 class="sm:text-[2.35rem] text-[1.85rem] font-semibold tracking-tight leading-tight text-hero mb-3.5">{title.clone()}</h2>
-            {(!excerpt.is_empty()).then(|| view! {
-                <p class="text-[1.0625rem] font-light leading-relaxed text-sage max-w-[62ch] mb-4 overflow-hidden">{excerpt}</p>
-            })}
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
-                <Credit author_email=author_email read_time=read_time views=views />
+            <div class="flex items-start justify-between gap-6">
+                <div class="min-w-0">
+                    <span class="block font-mono text-[0.75rem] font-semibold tracking-wider uppercase text-brand mb-2">{eyebrow}</span>
+                    <h2 class="sm:text-[2.35rem] text-[1.85rem] font-semibold tracking-tight leading-tight text-hero">{title.clone()}</h2>
+                </div>
                 <RevealButton
                     href=href
                     label_key="news.read_article"
-                    class="shrink-0"
+                    class="shrink-0 mt-1"
                 />
             </div>
         </article>
@@ -279,7 +195,7 @@ fn TabsNav(tags: Vec<TagResponse>, active_tag: Option<String>) -> impl IntoView 
         <nav class="flex items-center gap-6" aria-label=move || translate(i18n.locale.get(), "news.categories")>
             <A
                 href=move || i18n.localize("/news")
-                attr:class=move || if active_all.is_empty() { "shrink-0 pb-[0.15rem] text-sm font-medium text-sage-light no-underline border-b border-transparent whitespace-nowrap transition-all text-brand" } else { "shrink-0 pb-[0.15rem] text-sm font-medium text-sage-light no-underline border-b border-transparent whitespace-nowrap transition-all" }
+                attr:class=move || if active_all.is_empty() { "shrink-0 pb-[0.15rem] text-base font-medium text-sage-light no-underline border-b border-transparent whitespace-nowrap transition-all text-brand" } else { "shrink-0 pb-[0.15rem] text-base font-medium text-sage-light no-underline border-b border-transparent whitespace-nowrap transition-all" }
             >
                 {move || translate(i18n.locale.get(), "news.all")}
             </A>
@@ -290,7 +206,7 @@ fn TabsNav(tags: Vec<TagResponse>, active_tag: Option<String>) -> impl IntoView 
                 view! {
                     <A
                         href=move || i18n.localize(&format!("/news?tag={slug}"))
-                        attr:class=move || if is_active { "shrink-0 pb-[0.15rem] text-sm font-medium text-sage-light no-underline border-b border-transparent whitespace-nowrap transition-all text-brand" } else { "shrink-0 pb-[0.15rem] text-sm font-medium text-sage-light no-underline border-b border-transparent whitespace-nowrap transition-all" }
+                        attr:class=move || if is_active { "shrink-0 pb-[0.15rem] text-base font-medium text-sage-light no-underline border-b border-transparent whitespace-nowrap transition-all text-brand" } else { "shrink-0 pb-[0.15rem] text-base font-medium text-sage-light no-underline border-b border-transparent whitespace-nowrap transition-all" }
                     >
                         {name}
                     </A>
@@ -348,27 +264,6 @@ fn NewsSearch(
                 />
             </form>
         </div>
-    }
-}
-
-#[component]
-fn MediaToggle(show_media: RwSignal<bool>) -> impl IntoView {
-    let i18n = I18n::use_ctx();
-
-    view! {
-        <button
-            type="button"
-            on:click=move |_| show_media.update(|v| *v = !*v)
-            class=move || "inline-flex items-center gap-[0.4rem] font-mono text-[0.6875rem] tracking-[0.06em] uppercase text-sage-light bg-transparent border border-line rounded-lg py-[0.4rem] px-2.5 transition-all"
-            aria-pressed=move || show_media.get()
-        >
-            <span class="w-[0.4rem] h-[0.4rem] rounded-full bg-sage-faint"></span>
-            {move || if show_media.get() {
-                translate(i18n.locale.get(), "news.media_on")
-            } else {
-                translate(i18n.locale.get(), "news.media_off")
-            }}
-        </button>
     }
 }
 
@@ -443,22 +338,25 @@ fn NewsStatePanel(
     let i18n = I18n::use_ctx();
 
     view! {
-        <div class="py-[5rem] px-0 text-center animate-fade-up">
-            <div class="flex flex-col items-center text-center py-[3.5rem] px-6 gap-2.5">
-                <div class="w-13 h-13 rounded-2xl flex items-center justify-center text-sage bg-canvas border border-line mb-1.5" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <div class="flex items-center justify-center py-[5rem] px-0 animate-fade-up">
+            <div class="max-w-[360px] text-center px-7 py-9">
+                <div class="w-14 h-14 mx-auto mb-5 rounded-full bg-[#171717] flex items-center justify-center border border-[#262626]" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/>
-                        <path d="M12 8v4m0 4h.01"/>
+                        <line x1="12" y1="8" x2="12" y2="13"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
                 </div>
-                <p class="text-lg font-semibold tracking-tight text-hero">{move || translate(i18n.locale.get(), title_key)}</p>
-                <p class="text-[15px] font-light leading-relaxed text-sage max-w-sm">{move || translate(i18n.locale.get(), body_key)}</p>
+                <h2 class="text-[17px] font-semibold text-[#f2f2f2] m-0 mb-2">{move || translate(i18n.locale.get(), title_key)}</h2>
+                <p class="text-[14px] leading-relaxed text-[#8a8a8a] m-0 mb-6">{move || translate(i18n.locale.get(), body_key)}</p>
                 {on_retry.map(|retry| view! {
-                    <div class="mt-3.5">
-                        <button type="button" class="inline-flex items-center justify-center min-h-10 py-2 px-5 rounded-xl text-sm font-semibold text-canvas bg-brand border border-brand cursor-pointer transition-all" on:click=move |_| retry.run(())>
-                            {move || translate(i18n.locale.get(), "news.action.retry")}
-                        </button>
-                    </div>
+                    <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-[#f2f2f2] text-black px-5 py-[10px] text-[14px] font-medium cursor-pointer transition-[background,transform] duration-150 hover:bg-[#d4d4d4] active:scale-[0.97]" on:click=move |_| retry.run(())>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="1 4 1 10 7 10"/>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                        </svg>
+                        {move || translate(i18n.locale.get(), "news.action.retry")}
+                    </button>
                 })}
             </div>
         </div>
@@ -474,7 +372,6 @@ pub fn NewsPage() -> impl IntoView {
     let (page, set_page) = signal(1i64);
     let (search_input, set_search_input) = signal(String::new());
     let (search_query, set_search_query) = signal(String::new());
-    let show_media = RwSignal::new(true);
 
     let selected_tag = move || query.get().get("tag").unwrap_or_default();
 
@@ -570,9 +467,6 @@ pub fn NewsPage() -> impl IntoView {
         page.get() == 1 && search_query.get().trim().is_empty() && selected_tag().is_empty()
     };
 
-    let total_posts = Signal::derive(move || posts.get().map(|p| p.total));
-    let tag_count = Signal::derive(move || tags.get().map(|t| t.len()));
-
     Effect::new(move |_| {
         let page_title = translate(i18n.locale.get(), "news.title");
         set_document_title(&format!("{page_title} | Nexxupp"));
@@ -581,7 +475,7 @@ pub fn NewsPage() -> impl IntoView {
     view! {
         <section class="w-full overflow-x-hidden">
 <div class=format!("{NEWS_SHELL} {NEWS_HEADER_Y} animate-fade-up")>
-                <NewsMainHeader total_posts=total_posts tag_count=tag_count />
+                <NewsMainHeader />
             </div>
 
             <div class=format!("{NEWS_SHELL} {NEWS_CONTENT_Y} space-y-6 sm:space-y-8")>
@@ -608,10 +502,8 @@ pub fn NewsPage() -> impl IntoView {
                                 on_input=on_search_input
                                 on_submit=on_search_submit
                             />
-                            <MediaToggle show_media=show_media />
                         </div>
                     </div>
-
                     {move || {
                         let tag_name = active_tag_name();
                         let q = search_query.get();
@@ -667,14 +559,12 @@ pub fn NewsPage() -> impl IntoView {
                             } else {
                                 posts
                             };
-                            let show_media_signal = Signal::derive(move || show_media.get());
-
                             view! {
                                 <div class="animate-fade-up">
                                     {featured.map(|post| view! { <FeaturedStory post=post /> })}
                                     <div class="sm:grid-cols-[repeat(2,_minmax(0,_1fr))] sm:gap-[1.75rem 1.5rem] lg:grid-cols-[repeat(3,_minmax(0,_1fr))] lg:gap-[2rem 1.75rem] grid grid-cols-[minmax(0,_1fr)] gap-7 pt-1">
                                         {list_posts.into_iter().map(|post| view! {
-                                            <PostRow post=post show_media=show_media_signal />
+                                            <PostRow post=post />
                                         }).collect_view()}
                                     </div>
                                     <NewsPagination
@@ -720,6 +610,30 @@ pub fn NewsPostPage() -> impl IntoView {
     let (post_reload, set_post_reload) = signal(0u32);
 
     let retry_post = Callback::new(move |_: ()| set_post_reload.update(|n| *n += 1));
+
+    let (suggestions, set_suggestions) = signal::<Option<Vec<PostSummaryResponse>>>(None);
+
+    Effect::new({
+        let api = api.clone();
+        move |_| {
+            let _ = slug();
+            let locale = i18n.locale.get().api_locale().to_string();
+            let api = api.clone();
+            spawn_local(async move {
+                if let Ok(data) = api.news_posts(1, 20, &locale).await {
+                    let mut posts = data.posts;
+                    let mut i = posts.len();
+                    while i > 1 {
+                        i -= 1;
+                        let j = (js_sys::Math::random() * (i as f64 + 1.0)).floor() as usize;
+                        posts.swap(i, j);
+                    }
+                    let picked: Vec<_> = posts.into_iter().take(3).collect();
+                    set_suggestions.set(Some(picked));
+                }
+            });
+        }
+    });
 
     Effect::new(move |_| {
         let _ = post_reload.get();
@@ -804,14 +718,19 @@ pub fn NewsPostPage() -> impl IntoView {
                     </>
                 }.into_any()
             } else if let Some(p) = post.get() {
-                let published = format_date(&p.published_at);
+                let published = format_date_pretty(&p.published_at);
                 let title = p.title.clone();
                 view! {
                     <div class=format!("{NEWS_SHELL} {NEWS_HEADER_Y} {NEWS_CONTENT_Y} content-reveal")>
-                        <header class="max-w-4xl mx-auto mb-8 sm:mb-10 md:mb-12 text-center">
-                            <h1 class="sm:text-[2.875rem] sm:leading-tight lg:text-[3.125rem] lg:tracking-tight text-[2.375rem] font-semibold leading-tight tracking-tight text-hero text-center">{title}</h1>
-                        </header>
-                        <NewsPostDetail post=p published=published />
+                        <NewsPostDetail post=p published=published title=title />
+                        {move || suggestions.get().filter(|s| !s.is_empty()).map(|posts| view! {
+                            <section class="mt-16 sm:mt-20">
+                                <h2 class="text-[1.5rem] font-semibold tracking-tight text-hero mb-6">More from Nexxupp</h2>
+                                <div class="sm:grid-cols-[repeat(2,_minmax(0,_1fr))] sm:gap-[1.75rem 1.5rem] lg:grid-cols-[repeat(3,_minmax(0,_1fr))] lg:gap-[2rem 1.75rem] grid grid-cols-[minmax(0,_1fr)] gap-7">
+                                    {posts.into_iter().map(|post| view! { <PostRow post=post /> }).collect_view()}
+                                </div>
+                            </section>
+                        })}
                     </div>
                 }.into_any()
             } else {
@@ -829,13 +748,14 @@ fn NewsPostHero(title: String, cover: Option<String>, og: Option<String>) -> imp
         {match image_url {
             Some(url) => view! {
                 <div class="w-full mb-8">
-                    <div class="overflow-hidden rounded-2xl w-full">
+                    <div class="overflow-hidden rounded-2xl w-full aspect-[2/1]">
                         <img
                             src=url
                             alt=title.clone()
                             loading="eager"
                             decoding="async"
                             referrerpolicy="no-referrer"
+                            class="h-full w-full object-cover"
                         />
                     </div>
                 </div>
@@ -850,50 +770,44 @@ fn NewsPostHero(title: String, cover: Option<String>, og: Option<String>) -> imp
 }
 
 #[component]
-fn NewsPostDetail(post: PostResponse, published: String) -> impl IntoView {
+fn NewsPostDetail(post: PostResponse, published: String, title: String) -> impl IntoView {
     let i18n = I18n::use_ctx();
     let content = post.content.clone();
-    let tags = post.tags.clone();
     let excerpt = post.excerpt.clone().unwrap_or_default();
-    let author_email = post.author.email.clone();
-    let title = post.title.clone();
+    let eyebrow = post.tags.first().map(|t| t.name.clone());
     let cover = post.cover_image.clone();
     let og = post.og_image.clone();
 
     view! {
-        <article class=format!("{NEWS_POST_BODY} space-y-6")>
-            <NewsPostHero title=title cover=cover og=og />
-
-            {(!tags.is_empty()).then(|| view! {
-                <div class="flex gap-[0.45rem 1rem] font-mono text-xs font-semibold tracking-[0.06em] uppercase">
-                    {tags.into_iter().map(|t| {
-                        let slug = t.slug.clone();
-                        let name = t.name.clone();
-                        view! { <A href=move || i18n.localize(&format!("/news?tag={slug}"))>{name}</A> }
-                    }).collect_view()}
+        <article class="w-full">
+            <div class="max-w-[42rem] mx-auto">
+                <div class="mb-10 sm:mb-12 space-y-6">
+                    <div class="flex items-center justify-center gap-2 font-mono text-[0.75rem] font-semibold tracking-wider uppercase">
+                        <time class="text-hero">{published.clone()}</time>
+                        {eyebrow.clone().map(|name| view! {
+                            <span class="text-hero">{name}</span>
+                        })}
+                    </div>
+                    <h1 class="sm:text-[2.875rem] sm:leading-tight lg:text-[3.125rem] lg:tracking-tight text-[2.375rem] font-semibold leading-tight tracking-tight text-hero text-center">{title.clone()}</h1>
+                    {(!excerpt.is_empty()).then(|| view! {
+                        <p class="text-[1.0625rem] font-light leading-relaxed text-hero text-center">{excerpt}</p>
+                    })}
                 </div>
-            })}
-
-            <div class="text-[15px] flex flex-wrap items-center gap-3">
-                <Credit author_email=author_email read_time=post.read_time_minutes views=post.views />
-                <span class="opacity-50">"·"</span>
-                <span class="font-mono text-[0.6875rem] text-sage-faint tabular-nums">{published}</span>
             </div>
 
-            {(post.locale_fallback).then(|| view! {
-                <p class="text-sm text-sage-light px-4 py-2 rounded-xl border border-line/80 bg-canvas/60">
-                    {move || translate(i18n.locale.get(), "news.fallback")}
-                </p>
-            })}
+            <div class="max-w-4xl mx-auto mb-10 sm:mb-12">
+                <NewsPostHero title=title cover=cover og=og />
+            </div>
 
-            {(!excerpt.is_empty()).then(|| view! {
-                <p class="text-[1.3125rem] font-light leading-relaxed text-sage pl-4">{excerpt}</p>
-            })}
-
+            <div class="max-w-[42rem] mx-auto space-y-6">
+                {(post.locale_fallback).then(|| view! {
+                    <p class="text-sm text-hero px-4 py-2 rounded-xl border border-line/80 bg-canvas/60">
+                        {move || translate(i18n.locale.get(), "news.fallback")}
+                    </p>
+                })}
             <hr class="h-px bg-line border-0" />
 
-            <div class="max-w-[42rem]">
-                <div class="text-lg font-light leading-relaxed text-sage-dark" inner_html=content />
+            <div inner_html=content class="prose-custom space-y-4 text-hero"></div>
             </div>
         </article>
     }
