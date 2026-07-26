@@ -52,28 +52,28 @@ pub(crate) fn main_links() -> Vec<NavLink> {
         },
         // Medium (5)
         NavLink {
-            name_key: "nav.about",
-            href: "/about",
+            name_key: "nav.company",
+            href: "/company",
             children: vec![
                 SubLink {
-                    name: "nav.sub.our_story".to_string(),
-                    href: "/about/story".to_string(),
-                },
-                SubLink {
-                    name: "nav.sub.team".to_string(),
-                    href: "/about/team".to_string(),
+                    name: "nav.sub.about_us".to_string(),
+                    href: "/company".to_string(),
                 },
                 SubLink {
                     name: "nav.sub.careers".to_string(),
-                    href: "/about/careers".to_string(),
+                    href: "/company/careers".to_string(),
                 },
                 SubLink {
-                    name: "nav.sub.culture".to_string(),
-                    href: "/about/culture".to_string(),
+                    name: "nav.sub.news".to_string(),
+                    href: "/news".to_string(),
                 },
                 SubLink {
-                    name: "nav.sub.press".to_string(),
-                    href: "/about/press".to_string(),
+                    name: "nav.sub.stories".to_string(),
+                    href: "/company/stories".to_string(),
+                },
+                SubLink {
+                    name: "nav.sub.supply_co".to_string(),
+                    href: "/company/supply-co".to_string(),
                 },
             ],
         },

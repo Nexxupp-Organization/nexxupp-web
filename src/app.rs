@@ -111,7 +111,7 @@ fn AppContent() -> impl IntoView {
                 <Routes fallback=|| view! { <NotFoundPage /> }>
                     // English (no prefix)
                     <Route path=path!("/") view=HomePage />
-                    <Route path=path!("/about") view=AboutPage />
+                    <Route path=path!("/company") view=AboutPage />
                     <Route path=path!("/news") view=NewsPage />
                     <Route path=path!("/news/:slug") view=NewsPostPage />
                     <Route path=path!("/products") view=ProductsPage />
@@ -129,7 +129,7 @@ fn AppContent() -> impl IntoView {
 
                     // Spanish
                     <Route path=path!("/es") view=HomePage />
-                    <Route path=path!("/es/about") view=AboutPage />
+                    <Route path=path!("/es/company") view=AboutPage />
                     <Route path=path!("/es/news") view=NewsPage />
                     <Route path=path!("/es/news/:slug") view=NewsPostPage />
                     <Route path=path!("/es/products") view=ProductsPage />
@@ -147,7 +147,7 @@ fn AppContent() -> impl IntoView {
 
                     // French
                     <Route path=path!("/fr") view=HomePage />
-                    <Route path=path!("/fr/about") view=AboutPage />
+                    <Route path=path!("/fr/company") view=AboutPage />
                     <Route path=path!("/fr/news") view=NewsPage />
                     <Route path=path!("/fr/news/:slug") view=NewsPostPage />
                     <Route path=path!("/fr/products") view=ProductsPage />
@@ -165,7 +165,7 @@ fn AppContent() -> impl IntoView {
 
                     // German
                     <Route path=path!("/de") view=HomePage />
-                    <Route path=path!("/de/about") view=AboutPage />
+                    <Route path=path!("/de/company") view=AboutPage />
                     <Route path=path!("/de/news") view=NewsPage />
                     <Route path=path!("/de/news/:slug") view=NewsPostPage />
                     <Route path=path!("/de/products") view=ProductsPage />
@@ -183,7 +183,7 @@ fn AppContent() -> impl IntoView {
 
                     // Portuguese (Brazil)
                     <Route path=path!("/pt-BR") view=HomePage />
-                    <Route path=path!("/pt-BR/about") view=AboutPage />
+                    <Route path=path!("/pt-BR/company") view=AboutPage />
                     <Route path=path!("/pt-BR/news") view=NewsPage />
                     <Route path=path!("/pt-BR/news/:slug") view=NewsPostPage />
                     <Route path=path!("/pt-BR/products") view=ProductsPage />
@@ -201,7 +201,7 @@ fn AppContent() -> impl IntoView {
 
                     // Hindi
                     <Route path=path!("/hi") view=HomePage />
-                    <Route path=path!("/hi/about") view=AboutPage />
+                    <Route path=path!("/hi/company") view=AboutPage />
                     <Route path=path!("/hi/news") view=NewsPage />
                     <Route path=path!("/hi/news/:slug") view=NewsPostPage />
                     <Route path=path!("/hi/products") view=ProductsPage />
@@ -219,7 +219,7 @@ fn AppContent() -> impl IntoView {
 
                     // Japanese
                     <Route path=path!("/ja") view=HomePage />
-                    <Route path=path!("/ja/about") view=AboutPage />
+                    <Route path=path!("/ja/company") view=AboutPage />
                     <Route path=path!("/ja/news") view=NewsPage />
                     <Route path=path!("/ja/news/:slug") view=NewsPostPage />
                     <Route path=path!("/ja/products") view=ProductsPage />
@@ -237,7 +237,7 @@ fn AppContent() -> impl IntoView {
 
                     // Arabic
                     <Route path=path!("/ar") view=HomePage />
-                    <Route path=path!("/ar/about") view=AboutPage />
+                    <Route path=path!("/ar/company") view=AboutPage />
                     <Route path=path!("/ar/news") view=NewsPage />
                     <Route path=path!("/ar/news/:slug") view=NewsPostPage />
                     <Route path=path!("/ar/products") view=ProductsPage />
@@ -255,7 +255,7 @@ fn AppContent() -> impl IntoView {
 
                     // Chinese (Simplified)
                     <Route path=path!("/zh-CN") view=HomePage />
-                    <Route path=path!("/zh-CN/about") view=AboutPage />
+                    <Route path=path!("/zh-CN/company") view=AboutPage />
                     <Route path=path!("/zh-CN/news") view=NewsPage />
                     <Route path=path!("/zh-CN/news/:slug") view=NewsPostPage />
                     <Route path=path!("/zh-CN/products") view=ProductsPage />
@@ -273,7 +273,7 @@ fn AppContent() -> impl IntoView {
 
                     // Korean
                     <Route path=path!("/ko") view=HomePage />
-                    <Route path=path!("/ko/about") view=AboutPage />
+                    <Route path=path!("/ko/company") view=AboutPage />
                     <Route path=path!("/ko/news") view=NewsPage />
                     <Route path=path!("/ko/news/:slug") view=NewsPostPage />
                     <Route path=path!("/ko/products") view=ProductsPage />
