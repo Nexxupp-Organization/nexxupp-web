@@ -614,7 +614,7 @@ pub fn EnablePage() -> impl IntoView {
                 <img
                     src=ENABLE_HERO_IMAGE
                     alt="Nexxupp research environment"
-                    class="block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-2xl object-cover object-center"
+                    class="block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-lg object-cover object-center"
                 />
             </div>
 

@@ -111,7 +111,7 @@ fn PostRow(post: PostSummaryResponse) -> impl IntoView {
             href=move || i18n.localize(&format!("/news/{href}"))
             attr:class="flex flex-col h-full min-w-0 no-underline group"
         >
-            <div class="overflow-hidden rounded-2xl bg-canvas-elevated mb-4 aspect-[2/1]">
+            <div class="overflow-hidden rounded-lg bg-canvas-elevated mb-4 aspect-[2/1]">
                 {image_url.as_ref().map(|url| view! {
                     <img
                         src=url.clone()
@@ -151,7 +151,7 @@ fn FeaturedStory(post: PostSummaryResponse) -> impl IntoView {
 
     view! {
         <article class="block no-underline pb-10 mb-2">
-            <div class="overflow-hidden rounded-2xl bg-canvas-elevated mb-7 aspect-[2/1]">
+            <div class="overflow-hidden rounded-lg bg-canvas-elevated mb-7 aspect-[2/1]">
                 {image_url.as_ref().map(|url| view! {
                     <img
                         src=url.clone()
@@ -754,7 +754,7 @@ fn NewsPostHero(title: String, cover: Option<String>, og: Option<String>) -> imp
         {match image_url {
             Some(url) => view! {
                 <div class="w-full mb-8">
-                    <div class="overflow-hidden rounded-2xl w-full aspect-[2/1]">
+                    <div class="overflow-hidden rounded-lg w-full aspect-[2/1]">
                         <img
                             src=url
                             alt=title.clone()

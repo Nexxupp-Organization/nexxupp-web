@@ -47,7 +47,7 @@ pub fn Hero() -> impl IntoView {
 
             <div class=format!("relative z-10 {SHELL} {STAGE_Y}")>
                 // Full image visible (natural 2:1) — no crop on desktop.
-                <div class="overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem] border border-hairline bg-surface-card shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
+                <div class="overflow-hidden rounded-lg border border-hairline bg-surface-card shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
                     <img
                         src=HERO_IMAGE
                         alt="Nexxupp research environment"

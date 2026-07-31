@@ -41,7 +41,7 @@ fn NewsCard(post: Arc<PostSummaryResponse>, size: CardSize) -> impl IntoView {
 
     view! {
         <A href=href attr:class="home-news-item flex h-full min-h-0 w-full flex-col no-underline">
-            <div class="home-news-media relative min-h-0 w-full flex-1 overflow-hidden rounded-lg sm:rounded-xl bg-[#0a0a0a]">
+            <div class="home-news-media relative min-h-0 w-full flex-1 overflow-hidden rounded-lg bg-[#0a0a0a]">
                 {if let Some(url) = image {
                     view! {
                         <img

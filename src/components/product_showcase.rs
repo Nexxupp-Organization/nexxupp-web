@@ -120,7 +120,7 @@ pub fn ProductCard(product: PublicProductSummary) -> impl IntoView {
     let detail_href = move || i18n.localize(&format!("/products/{slug}"));
 
     view! {
-        <article class="group flex flex-col rounded-2xl border border-line bg-canvas overflow-hidden transition-shadow hover:shadow-md">
+        <article class="group flex flex-col rounded-lg border border-line bg-canvas overflow-hidden transition-shadow hover:shadow-md">
             <div class="relative aspect-[16/10] bg-canvas-muted overflow-hidden">
                 {if let Some(url) = cover_image {
                     view! {

@@ -85,7 +85,7 @@ fn ProductDetailBody(product: PublicProductDetail) -> impl IntoView {
             <div class="pb-16 sm:pb-20 md:pb-24">
                 {if let Some(url) = product.hero_image.clone() {
                     view! {
-                        <div class="relative overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem] border border-hairline bg-surface-card shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
+                        <div class="relative overflow-hidden rounded-lg border border-hairline bg-surface-card shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
                             <img
                                 src=url
                                 alt=product.name.clone()
@@ -181,7 +181,7 @@ fn ProductDetailBody(product: PublicProductDetail) -> impl IntoView {
                         [&_h3]:font-sans [&_h3]:font-semibold [&_h3]:text-[1.125rem] [&_h3]:leading-[1.2] [&_h3]:text-ink [&_h3]:mt-10 [&_h3]:mb-3
                         [&_p]:text-base [&_p]:sm:text-lg [&_p]:leading-relaxed [&_p]:mb-5
                         [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ul]:mb-6
-                        [&_img]:w-full [&_img]:rounded-[1.25rem] [&_img]:my-10 [&_img]:border [&_img]:border-hairline [&_img]:shadow-[0_4px_24px_rgba(0,0,0,0.35)]
+                        [&_img]:w-full [&_img]:rounded-lg [&_img]:my-10 [&_img]:border [&_img]:border-hairline [&_img]:shadow-[0_4px_24px_rgba(0,0,0,0.35)]
                         [&_blockquote]:border-l-2 [&_blockquote]:border-white/20 [&_blockquote]:pl-6 [&_blockquote]:py-2 [&_blockquote]:my-8 [&_blockquote]:text-base [&_blockquote]:sm:text-lg [&_blockquote]:italic [&_blockquote]:text-muted
                         [&_strong]:font-semibold [&_strong]:text-ink
                         [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-white/30 [&_a]:hover:decoration-white
@@ -202,7 +202,7 @@ fn ProductDetailBody(product: PublicProductDetail) -> impl IntoView {
                     </div>
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {images.into_iter().map(|item| view! {
-                            <figure class="group rounded-[1.25rem] overflow-hidden border border-hairline bg-surface-card shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all hover:shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
+                            <figure class="group rounded-lg overflow-hidden border border-hairline bg-surface-card shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all hover:shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
                                 <img
                                     src=item.url.clone()
                                     alt=item.alt_text.clone().unwrap_or_else(|| product.name.clone())
