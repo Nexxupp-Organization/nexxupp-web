@@ -35,21 +35,6 @@ pub fn main_links_with_news_tags(tags: &[TagResponse]) -> Vec<NavLink> {
 
 pub(crate) fn main_links() -> Vec<NavLink> {
     vec![
-        // Short sheet (2)
-        NavLink {
-            name_key: "nav.home",
-            href: "/",
-            children: vec![
-                SubLink {
-                    name: "nav.sub.overview".to_string(),
-                    href: "/".to_string(),
-                },
-                SubLink {
-                    name: "nav.sub.whats_new".to_string(),
-                    href: "/news".to_string(),
-                },
-            ],
-        },
         // Medium (5)
         NavLink {
             name_key: "nav.company",

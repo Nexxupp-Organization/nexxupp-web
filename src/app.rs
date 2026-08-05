@@ -9,7 +9,7 @@ use leptos_router::path;
 
 use crate::api::ApiClient;
 use crate::auth_session::AuthSession;
-use crate::components::Navbar;
+use crate::components::{Footer, Navbar};
 use crate::i18n::{
     I18n, is_known_route, preferred_locale, resolve_initial_locale, set_document_locale,
     strip_locale_prefix, switch_locale_path,
@@ -119,6 +119,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/enable") view=EnablePage />
                     <Route path=path!("/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/auth") view=AuthPage />
+                    <Route path=path!("/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/auth/verify") view=AuthPage />
                     <Route path=path!("/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/account") view=AccountPage />
@@ -137,6 +139,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/es/enable") view=EnablePage />
                     <Route path=path!("/es/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/es/auth") view=AuthPage />
+                    <Route path=path!("/es/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/es/auth/verify") view=AuthPage />
                     <Route path=path!("/es/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/es/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/es/account") view=AccountPage />
@@ -155,6 +159,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/fr/enable") view=EnablePage />
                     <Route path=path!("/fr/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/fr/auth") view=AuthPage />
+                    <Route path=path!("/fr/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/fr/auth/verify") view=AuthPage />
                     <Route path=path!("/fr/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/fr/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/fr/account") view=AccountPage />
@@ -173,6 +179,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/de/enable") view=EnablePage />
                     <Route path=path!("/de/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/de/auth") view=AuthPage />
+                    <Route path=path!("/de/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/de/auth/verify") view=AuthPage />
                     <Route path=path!("/de/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/de/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/de/account") view=AccountPage />
@@ -191,6 +199,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/pt-BR/enable") view=EnablePage />
                     <Route path=path!("/pt-BR/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/pt-BR/auth") view=AuthPage />
+                    <Route path=path!("/pt-BR/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/pt-BR/auth/verify") view=AuthPage />
                     <Route path=path!("/pt-BR/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/pt-BR/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/pt-BR/account") view=AccountPage />
@@ -209,6 +219,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/hi/enable") view=EnablePage />
                     <Route path=path!("/hi/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/hi/auth") view=AuthPage />
+                    <Route path=path!("/hi/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/hi/auth/verify") view=AuthPage />
                     <Route path=path!("/hi/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/hi/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/hi/account") view=AccountPage />
@@ -227,6 +239,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/ja/enable") view=EnablePage />
                     <Route path=path!("/ja/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/ja/auth") view=AuthPage />
+                    <Route path=path!("/ja/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/ja/auth/verify") view=AuthPage />
                     <Route path=path!("/ja/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/ja/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/ja/account") view=AccountPage />
@@ -245,6 +259,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/ar/enable") view=EnablePage />
                     <Route path=path!("/ar/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/ar/auth") view=AuthPage />
+                    <Route path=path!("/ar/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/ar/auth/verify") view=AuthPage />
                     <Route path=path!("/ar/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/ar/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/ar/account") view=AccountPage />
@@ -263,6 +279,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/zh-CN/enable") view=EnablePage />
                     <Route path=path!("/zh-CN/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/zh-CN/auth") view=AuthPage />
+                    <Route path=path!("/zh-CN/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/zh-CN/auth/verify") view=AuthPage />
                     <Route path=path!("/zh-CN/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/zh-CN/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/zh-CN/account") view=AccountPage />
@@ -281,6 +299,8 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/ko/enable") view=EnablePage />
                     <Route path=path!("/ko/oauth/authorize") view=OAuthAuthorizePage />
                     <Route path=path!("/ko/auth") view=AuthPage />
+                    <Route path=path!("/ko/auth/reset-password") view=AuthPage />
+                    <Route path=path!("/ko/auth/verify") view=AuthPage />
                     <Route path=path!("/ko/login") view=|| view! { <AuthRedirectPage register=false /> } />
                     <Route path=path!("/ko/signup") view=|| view! { <AuthRedirectPage register=true /> } />
                     <Route path=path!("/ko/account") view=AccountPage />
@@ -290,6 +310,10 @@ fn AppContent() -> impl IntoView {
                     <Route path=path!("/ko/legal/:slug") view=LegalPage />
                 </Routes>
             </main>
+
+            <Show when=show_navbar>
+                <Footer />
+            </Show>
         </div>
     }
 }

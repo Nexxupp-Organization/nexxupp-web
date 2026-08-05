@@ -2,7 +2,7 @@ use gloo_timers::future::TimeoutFuture;
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
-use leptos::task::spawn_local;
+use leptos::task::{spawn_local, tick};
 use leptos_router::components::A;
 use leptos_router::hooks::use_location;
 use wasm_bindgen::JsCast;
@@ -33,15 +33,9 @@ fn DesktopNavLink(
     let state = move || if is_open() { "open" } else { "closed" };
 
     let trigger_class = move || {
-        let active = link_or_child_active(&location.pathname.get(), &link_for_class);
-        let open = is_open();
+        let _ = link_or_child_active(&location.pathname.get(), &link_for_class);
         format!(
-            "inline-flex w-max items-center justify-center gap-1 rounded-md px-2.5 py-1.5 text-[12px] sm:text-[13px] md:text-[13px] font-normal leading-none tracking-[-0.01em] transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [font-family:Inter,ui-sans-serif,system-ui,sans-serif] {}",
-            if open || active {
-                "text-white"
-            } else {
-                "text-[#f5f5f7]/80 hover:text-white"
-            }
+            "inline-flex w-max items-center justify-center gap-1 rounded-md px-2.5 py-1.5 text-[13px] font-medium leading-none tracking-[-0.01em] transition-[color,opacity] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [font-family:Inter,ui-sans-serif,system-ui,sans-serif] text-white"
         )
     };
 
@@ -153,6 +147,32 @@ pub fn DesktopNavbar(
 
     let sheet_open = Signal::derive(move || active_dropdown.get().is_some());
 
+    // Measure the sheet content so the panel can animate its height when the
+    // number of sublinks changes between tabs (CSS can't animate `auto` height).
+    let panel_ref: NodeRef<html::Div> = NodeRef::new();
+    let content_ref: NodeRef<html::Div> = NodeRef::new();
+
+    Effect::new(move |_| {
+        let _ = active_dropdown.get();
+        let open = active_dropdown.get_untracked().is_some();
+        spawn_local(async move {
+            tick().await;
+            if let (Some(panel), Some(content)) = (panel_ref.get(), content_ref.get()) {
+                let target = if open {
+                    content
+                        .dyn_ref::<web_sys::Element>()
+                        .map(|e| e.scroll_height())
+                        .unwrap_or(0)
+                } else {
+                    0
+                };
+                if let Some(el) = panel.dyn_ref::<web_sys::HtmlElement>() {
+                    let _ = el.style().set_property("height", &format!("{target}px"));
+                }
+            }
+        });
+    });
+
     view! {
         <style>
             {format!(
@@ -174,17 +194,16 @@ pub fn DesktopNavbar(
                 background: #000000;
                 border-bottom: 1px solid rgb(255 255 255 / 0.08);
                 overflow: hidden;
-                max-height: 0;
+                height: 0;
                 opacity: 0;
                 transform: translate3d(0, -10px, 0);
                 transition:
-                    max-height 440ms {ease},
+                    height 440ms {ease},
                     opacity 280ms {ease},
                     transform 440ms {ease};
-                will-change: max-height, opacity, transform;
+                will-change: height, opacity, transform;
             }}
             .apple-nav-sheet[data-open='true'] .apple-nav-sheet__panel {{
-                max-height: 2000px;
                 opacity: 1;
                 transform: translate3d(0, 0, 0);
             }}
@@ -260,13 +279,22 @@ pub fn DesktopNavbar(
                 color: #f5f5f7;
                 text-decoration: none;
                 opacity: 0.9;
-                transition: opacity 160ms ease, color 160ms ease;
+                transition: opacity 180ms ease, color 180ms ease;
             }}
             .apple-nav-sheet__link:hover,
             .apple-nav-sheet__link:focus-visible {{
                 opacity: 1;
-                color: #2997ff;
+                color: #ffffff;
                 outline: none;
+            }}
+            /* Dim non-hovered links once the mouse is inside the list (gap-safe,
+               so moving between items doesn't toggle all back to white) */
+            .apple-nav-sheet__list:hover li:not(:hover) .apple-nav-sheet__link {{
+                opacity: 1;
+                color: rgb(138 138 138);
+            }}
+            .nav-tabs:hover [data-slot='navigation-menu-trigger']:not(:hover):not([data-state='open']) {{
+                color: rgb(138 138 138);
             }}
 
             @media (max-width: 767px) {{
@@ -291,11 +319,12 @@ pub fn DesktopNavbar(
         <div
             class="group/navigation-menu relative flex max-w-max items-center justify-start"
             node_ref=nav_menu_ref
+            on:mouseleave=move |_: ev::MouseEvent| schedule_close()
             on:focusout=handle_menu_focus_out
         >
             <div
                 data-slot="navigation-menu-list"
-                class="group flex list-none items-center justify-start gap-0.5"
+                class="group nav-tabs flex list-none items-center justify-start gap-0.5"
             >
                 {links
                     .get()
@@ -323,10 +352,12 @@ pub fn DesktopNavbar(
             >
                 <div
                     class="apple-nav-sheet__panel"
+                    node_ref=panel_ref
                 >
-                    // Content is always laid out for measurement; max-height clip does the fall/morph.
+                    // Content is always laid out for measurement; height transition does the fall/morph.
                     <div
                         class="apple-nav-sheet__content"
+                        node_ref=content_ref
                     >
                         // Reactive remount on tab switch → replays staggered link animations
                         {move || {
@@ -375,18 +406,13 @@ pub fn DesktopNavbar(
 pub fn NavTextLink(
     name_key: &'static str,
     href: &'static str,
-    is_active: Signal<bool>,
+    _is_active: Signal<bool>,
 ) -> impl IntoView {
     let i18n = I18n::use_ctx();
 
     let link_class = move || {
         format!(
-            "inline-flex h-9 shrink-0 items-center justify-center rounded-md px-3 text-[14px] font-medium leading-none tracking-[-0.01em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 {}",
-            if is_active.get() {
-                "text-white"
-            } else {
-                "text-[#a3a3a3] hover:text-white"
-            }
+            "inline-flex h-9 shrink-0 items-center justify-center rounded-md px-3 text-[13px] font-medium leading-none tracking-[-0.01em] transition-[color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 [font-family:Inter,ui-sans-serif,system-ui,sans-serif] text-white"
         )
     };
 
@@ -397,7 +423,8 @@ pub fn NavTextLink(
     }
 }
 
-/// Primary filled CTA (e.g. Sign up).
+/// Primary filled CTA (e.g. Sign up). Matches the hero `RevealButton` treatment:
+/// a black fill rises from the bottom on hover and inverts the label.
 #[component]
 pub fn NavPillButton(
     name_key: &'static str,
@@ -407,19 +434,50 @@ pub fn NavPillButton(
     let i18n = I18n::use_ctx();
 
     let link_class = move || {
-        format!(
-            "inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-white px-4 text-[13px] font-semibold leading-none tracking-[-0.01em] text-black transition-all duration-150 hover:bg-[#e5e5e5] hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[0.99] {}",
-            if is_active.get() {
-                "ring-2 ring-white/20 ring-offset-1 ring-offset-black"
-            } else {
-                ""
-            }
-        )
+        let base = "reveal-btn group relative inline-flex h-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white px-4 text-[13px] font-medium leading-none tracking-[-0.01em] text-black transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[0.99] [font-family:Inter,ui-sans-serif,system-ui,sans-serif]";
+        if is_active.get() {
+            format!("{base} ring-2 ring-white/20 ring-offset-1 ring-offset-black")
+        } else {
+            base.to_string()
+        }
     };
 
     view! {
+        <style>
+            "
+            .reveal-btn__fill {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                background: #000000;
+                transform: translate3d(0, 101%, 0);
+                transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+                border-radius: inherit;
+                pointer-events: none;
+            }
+            .reveal-btn:hover .reveal-btn__fill,
+            .reveal-btn:focus-visible .reveal-btn__fill {
+                transform: translate3d(0, 0, 0);
+            }
+            .reveal-btn__label {
+                position: relative;
+                z-index: 1;
+                color: #000000;
+                transition: color 280ms cubic-bezier(0.32, 0.72, 0, 1) 40ms;
+            }
+            .reveal-btn:hover .reveal-btn__label,
+            .reveal-btn:focus-visible .reveal-btn__label {
+                color: #ffffff;
+            }
+            "
+        </style>
+
         <A href=move || i18n.localize(href) attr:class=link_class>
-            {move || translate(i18n.locale.get(), name_key)}
+            // Black cover rising from the bottom on hover
+            <span class="reveal-btn__fill" aria-hidden="true"></span>
+            <span class="reveal-btn__label">
+                {move || translate(i18n.locale.get(), name_key)}
+            </span>
         </A>
     }
 }

@@ -202,7 +202,7 @@ pub fn Navbar() -> impl IntoView {
                                 )>
                                     <A
                                         href=move || i18n.localize("/")
-                                        attr:class="group shrink-0 transition-opacity duration-150 hover:opacity-70"
+                                        attr:class="shrink-0"
                                     >
                                         <Logo />
                                     </A>

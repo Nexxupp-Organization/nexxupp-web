@@ -97,25 +97,25 @@ pub fn LangSwitcher() -> impl IntoView {
             "
             .lang-trigger {
                 display: inline-flex;
-                height: 1.75rem;
+                height: 2.25rem;
                 align-items: center;
-                gap: 0.25rem;
+                gap: 0.375rem;
                 border-radius: 0.375rem;
                 background: transparent;
-                padding: 0 0.4rem;
-                color: #737373;
-                font-size: 11px;
-                font-weight: 600;
-                letter-spacing: 0.06em;
+                padding: 0 0.625rem;
+                color: #ffffff;
+                font-size: 13px;
+                font-weight: 500;
+                letter-spacing: 0.02em;
                 line-height: 1;
                 text-transform: uppercase;
                 transition:
-                    color 150ms ease,
-                    background-color 150ms ease;
-                font-family: 'IBM Plex Mono', ui-monospace, monospace;
+                    color 200ms ease,
+                    background-color 200ms ease;
+                font-family: Inter, ui-sans-serif, system-ui, sans-serif;
             }
             .lang-trigger:hover {
-                color: #a3a3a3;
+                color: #ffffff;
                 background: rgb(255 255 255 / 0.05);
             }
             .lang-trigger[data-open='true'] {

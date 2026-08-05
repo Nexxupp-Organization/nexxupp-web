@@ -230,6 +230,8 @@ pub fn is_known_route(path: &str) -> bool {
             | "/enable"
             | "/oauth/authorize"
             | "/auth"
+            | "/auth/reset-password"
+            | "/auth/verify"
             | "/login"
             | "/signup"
             | "/account"

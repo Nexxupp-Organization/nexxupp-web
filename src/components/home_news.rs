@@ -237,14 +237,17 @@ pub fn HomeNewsSpotlight() -> impl IntoView {
                 min-height: 0;
                 position: relative;
                 align-self: stretch;
+                /* Fill the cell height so the sticky feature matches the cards column exactly */
+                display: grid;
+                grid-template-rows: minmax(0, 1fr);
             }
             .div1-sticky {
                 position: sticky;
                 top: 5rem;
                 width: 100%;
-                /* Pin feature while side cards scroll */
-                height: calc(100vh - 5.5rem);
-                max-height: 100%;
+                min-height: 0;
+                /* Cap at the viewport so it pins; otherwise it matches the cards column bottom */
+                max-height: calc(100dvh - 5.5rem);
             }
             .div1-sticky > .home-news-item {
                 width: 100%;

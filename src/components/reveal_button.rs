@@ -3,22 +3,42 @@ use leptos_router::components::A;
 
 use crate::i18n::{I18n, translate};
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum RevealVariant {
+    /// White pill; black fill rises on hover (inverts colors).
+    Primary,
+    /// Transparent ghost pill; white fill rises on hover.
+    Secondary,
+}
+
 /// Primary CTA — white pill; on hover a black fill rises from the bottom and inverts colors.
 #[component]
 pub fn RevealButton(
     #[prop(into)] href: String,
     label_key: &'static str,
+    #[prop(optional)] variant: Option<RevealVariant>,
     #[prop(optional, into)] class: String,
 ) -> impl IntoView {
     let i18n = I18n::use_ctx();
     let localized_href = move || i18n.localize(&href);
 
     let button_class = move || {
-        let base = "reveal-btn group relative inline-flex h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2.5 self-start overflow-hidden rounded-full bg-white px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-black shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_8px_24px_-8px_rgba(0,0,0,0.45)] transition-[transform,gap,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:gap-3.5 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_12px_28px_-8px_rgba(0,0,0,0.55)] hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[0.98] lg:self-auto";
-        if class.is_empty() {
-            base.to_string()
+        let base = "reveal-btn group relative inline-flex h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2.5 self-start overflow-hidden rounded-full px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] transition-[transform,gap,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:gap-3.5 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[0.98] lg:self-auto";
+        let variant = variant.unwrap_or(RevealVariant::Primary);
+        let variant_class = match variant {
+            RevealVariant::Primary => "bg-white text-black shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_8px_24px_-8px_rgba(0,0,0,0.45)] hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_12px_28px_-8px_rgba(0,0,0,0.55)]",
+            RevealVariant::Secondary => "bg-transparent text-white shadow-[0_0_0_1px_rgba(255,255,255,0.14)] hover:shadow-[0_0_0_1px_rgba(255,255,255,0.28)]",
+        };
+        let variant_class = if variant == RevealVariant::Secondary {
+            format!("{variant_class} reveal-btn--secondary")
         } else {
-            format!("{base} {class}")
+            variant_class.to_string()
+        };
+        let composed = format!("{base} {variant_class}");
+        if class.is_empty() {
+            composed
+        } else {
+            format!("{composed} {class}")
         }
     };
 
@@ -74,6 +94,26 @@ pub fn RevealButton(
             }
             .reveal-btn:active .reveal-btn__icon {
                 transform: scale(0.95);
+            }
+            /* Ghost/secondary variant — transparent pill, white fill rises on hover */
+            .reveal-btn--secondary .reveal-btn__fill {
+                background: #ffffff;
+            }
+            .reveal-btn--secondary .reveal-btn__label {
+                color: #ffffff;
+            }
+            .reveal-btn--secondary:hover .reveal-btn__label,
+            .reveal-btn--secondary:focus-visible .reveal-btn__label {
+                color: #000000;
+            }
+            .reveal-btn--secondary .reveal-btn__icon {
+                background: rgb(255 255 255 / 0.12);
+                color: #ffffff;
+            }
+            .reveal-btn--secondary:hover .reveal-btn__icon,
+            .reveal-btn--secondary:focus-visible .reveal-btn__icon {
+                background: #000000;
+                color: #ffffff;
             }
             @media (prefers-reduced-motion: reduce) {
                 .reveal-btn__fill,

@@ -10,8 +10,8 @@ command_arguments = ["-c", "mkdir -p dist target/trunk-staging"]
 
 [serve]
 addresses = ["127.0.0.1"]
-port = 3000
-# Avoid Trunk advertising http://localhost.:3000/ (reverse-DNS trailing dot breaks CORS).
+port = 4000
+# Avoid Trunk advertising http://localhost.:4000/ (reverse-DNS trailing dot breaks CORS).
 disable_address_lookup = true
 
 # Proxy API calls through the Trunk dev server (same origin → no CORS issues).

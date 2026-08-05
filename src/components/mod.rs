@@ -1,5 +1,6 @@
 pub mod cta_banner;
 pub mod desktop_navbar;
+pub mod footer;
 pub mod hero;
 pub mod home_news;
 pub mod lang_dropdown;
@@ -13,6 +14,7 @@ pub mod reveal_button;
 pub mod turnstile;
 
 pub use cta_banner::CtaBanner;
+pub use footer::Footer;
 pub use hero::Hero;
 pub use home_news::HomeNewsSpotlight;
 pub use lang_dropdown::LangDropdown;
@@ -20,5 +22,5 @@ pub use lang_switcher::LangSwitcher;
 pub use logo::Logo;
 pub use navbar::Navbar;
 pub use product_showcase::{HomeProductSpotlightCard, ProductCard};
-pub use reveal_button::RevealButton;
+pub use reveal_button::{RevealButton, RevealVariant};
 pub use turnstile::TurnstileCaptcha;

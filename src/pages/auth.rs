@@ -66,15 +66,18 @@ impl AuthScreen {
 fn screen_from_path(path: &str) -> AuthScreen {
     let (stripped, _) = strip_locale_prefix(path);
     match stripped.as_str() {
-        "/verify" => AuthScreen::VerifyEmail,
-        "/reset-password" => AuthScreen::ResetPassword,
+        "/verify" | "/auth/verify" => AuthScreen::VerifyEmail,
+        "/reset-password" | "/auth/reset-password" => AuthScreen::ResetPassword,
         _ => AuthScreen::LoginRegister,
     }
 }
 
 fn is_auth_entry_path(path: &str) -> bool {
     let (stripped, _) = strip_locale_prefix(path);
-    matches!(stripped.as_str(), "/auth" | "/reset-password" | "/verify")
+    matches!(
+        stripped.as_str(),
+        "/auth" | "/auth/reset-password" | "/auth/verify" | "/reset-password" | "/verify"
+    )
 }
 
 /// Safe in-app redirect target from `?return_to=` (OAuth paths may include `http://` in query values).

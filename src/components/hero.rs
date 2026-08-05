@@ -19,7 +19,7 @@ pub fn Hero() -> impl IntoView {
     view! {
         <section class="relative w-full overflow-hidden">
             // Atmospheric orbs — soft brand-tinted decoration only
-            <div class="pointer-events-none absolute inset-0 -z-0" aria-hidden="true">
+            <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
                 <div class="absolute -top-24 right-[-8%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle_at_center,var(--color-orb-mint)_0%,transparent_68%)] opacity-70 blur-2xl"></div>
                 <div class="absolute top-[20%] left-[-10%] h-[22rem] w-[22rem] rounded-full bg-[radial-gradient(circle_at_center,var(--color-orb-peach)_0%,transparent_70%)] opacity-50 blur-2xl"></div>
                 <div class="absolute bottom-0 right-[20%] h-[18rem] w-[18rem] rounded-full bg-[radial-gradient(circle_at_center,var(--color-orb-lavender)_0%,transparent_72%)] opacity-40 blur-3xl"></div>
@@ -47,10 +47,15 @@ pub fn Hero() -> impl IntoView {
 
             <div class=format!("relative z-10 {SHELL} {STAGE_Y}")>
                 // Full image visible (natural 2:1) — no crop on desktop.
-                <div class="overflow-hidden rounded-lg border border-hairline bg-surface-card shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
+                <div class="relative overflow-hidden rounded-lg border border-hairline bg-surface-card">
+                    // Crisp top edge on the dark canvas instead of an invisible drop shadow
+                    <div
+                        class="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+                        aria-hidden="true"
+                    ></div>
                     <img
                         src=HERO_IMAGE
-                        alt="Nexxupp research environment"
+                        alt=move || translate(i18n.locale.get(), "home.hero.image_alt")
                         width="1200"
                         height="600"
                         class="block h-auto w-full object-contain object-center"
