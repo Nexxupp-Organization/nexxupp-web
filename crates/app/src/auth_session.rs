@@ -46,6 +46,7 @@ impl AuthSession {
 
     pub fn mark_logged_out(&self) {
         oauth_client::clear_tokens();
+        oauth_client::forget_active_account();
         self.logged_in.set(false);
         self.checking.set(false);
         self.user.set(None);
@@ -80,6 +81,7 @@ impl AuthSession {
 
         match result {
             Ok(user) => {
+                oauth_client::link_active_tokens_to_account(&user.email);
                 self.logged_in.set(true);
                 self.user.set(Some(user));
             }

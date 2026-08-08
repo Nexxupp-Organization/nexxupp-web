@@ -923,6 +923,7 @@ pub fn CalendarPage() -> impl IntoView {
                             <div class="cal-nc-main">
                                 <div class="cal-nc-chrome">
                                  <TopBar
+                                    session=session
                                     range_title=range_title_signal
                                     today_label=today_label
                                     view_mode=view_mode

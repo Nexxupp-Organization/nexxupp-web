@@ -2717,6 +2717,257 @@ textarea.cal-settings-input:focus {
   background: var(--nc-glass-fill-hover);
 }
 
+/* ── Account switcher (Google-style one-click multi-account) ── */
+.cal-account-menu-root {
+  position: relative;
+  flex-shrink: 0;
+}
+.cal-account-menu-trigger {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--nc-text-secondary);
+  transition: box-shadow 80ms ease, transform 80ms ease;
+  box-sizing: border-box;
+}
+.cal-account-menu-trigger:hover {
+  box-shadow: 0 0 0 2px var(--nc-glass-border-strong);
+}
+.cal-account-menu-trigger--open {
+  box-shadow: 0 0 0 2px var(--nc-accent);
+}
+.cal-account-menu-trigger-initial {
+  font-family: var(--el-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--nc-text);
+  background: var(--nc-fill-tertiary);
+  width: 100%;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+.cal-account-menu-trigger-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px;
+  display: block;
+}
+.cal-account-menu-dismiss {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dropdown-backdrop);
+  border: none;
+  padding: 0;
+  background: rgba(12, 10, 9, 0.12);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  cursor: default;
+  animation: cal-dropdown-dismiss-in 120ms ease both;
+}
+.cal-account-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-dropdown);
+  width: 15.5rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--popup-hairline);
+  background: var(--nc-menu-bg);
+  box-shadow: var(--cal-shadow-md);
+  animation: cal-account-menu-in 140ms ease both;
+  box-sizing: border-box;
+}
+@keyframes cal-account-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cal-account-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin: 0 0 2px;
+}
+.cal-account-menu-avatar {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--nc-fill-tertiary);
+  color: var(--nc-text);
+  font-family: var(--el-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.cal-account-menu-avatar--sm {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+.cal-account-menu-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cal-account-menu-avatar-initial {
+  z-index: 1;
+}
+.cal-account-menu-head-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.cal-account-menu-name {
+  font-family: var(--el-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--nc-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-account-menu-email {
+  font-family: var(--el-font-body);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--nc-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-account-menu-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--popup-hairline);
+  flex-shrink: 0;
+}
+.cal-account-menu-label {
+  padding: 6px 10px 4px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.96px;
+  text-transform: uppercase;
+  color: var(--nc-text-muted);
+  user-select: none;
+}
+.cal-account-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: var(--el-font-body);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 80ms ease;
+}
+.cal-account-menu-row:hover {
+  background: var(--nc-fill-tertiary);
+}
+.cal-account-menu-row-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.cal-account-menu-row-name {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--nc-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-account-menu-row-email {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--nc-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-account-menu-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: var(--el-font-body);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--nc-text-secondary);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 80ms ease, color 80ms ease;
+}
+.cal-account-menu-action:hover {
+  background: var(--nc-fill-tertiary);
+  color: var(--nc-text);
+}
+.cal-account-menu-action--danger {
+  color: var(--nc-danger, #b3261e);
+}
+.cal-account-menu-action--danger:hover {
+  background: color-mix(in srgb, var(--nc-danger, #b3261e) 10%, transparent);
+  color: var(--nc-danger, #b3261e);
+}
+.cal-account-menu-action-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--nc-text-muted);
+}
+.cal-account-menu-action--danger .cal-account-menu-action-icon {
+  color: inherit;
+}
+.cal-account-menu-trigger:focus-visible,
+.cal-account-menu-row:focus-visible,
+.cal-account-menu-action:focus-visible {
+  outline: 2px solid var(--nc-glass-border-strong);
+  outline-offset: 2px;
+}
+
 .cal-nc-alert-bar {
   display: flex;
   align-items: center;

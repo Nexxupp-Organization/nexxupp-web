@@ -2,6 +2,8 @@ use leptos::ev;
 use leptos::prelude::*;
 
 use super::view_state::CalViewMode;
+use crate::auth_session::AuthSession;
+use crate::components::AccountMenu;
 use crate::components::lucide::{
     Check, ChevronDown, ChevronLeft, ChevronRight, PanelLeft, Plus, Settings, Sparkles, Wrench,
 };
@@ -146,6 +148,7 @@ fn ViewDropdown(
 
 #[component]
 pub fn TopBar(
+    session: AuthSession,
     range_title: Signal<String>,
     today_label: Signal<String>,
     view_mode: ReadSignal<CalViewMode>,
@@ -268,6 +271,8 @@ pub fn TopBar(
                 >
                     <Settings class=ICON />
                 </button>
+
+                <AccountMenu session=session overlay_open=overlay_open />
             </div>
         </header>
     }

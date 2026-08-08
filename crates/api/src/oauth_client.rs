@@ -12,6 +12,8 @@ const EXPIRES_KEY: &str = "nexxupp_oauth_expires";
 const PKCE_KEY: &str = "nexxupp_oauth_pkce";
 const STATE_KEY: &str = "nexxupp_oauth_state";
 const RECENT_ACCOUNTS_KEY: &str = "nexxupp_recent_accounts";
+const STORED_ACCOUNTS_KEY: &str = "nexxupp_oauth_stored_accounts";
+const ACTIVE_ACCOUNT_KEY: &str = "nexxupp_oauth_active_email";
 const MAX_RECENT_ACCOUNTS: usize = 5;
 const REDIRECT_PATH: &str = "/auth/callback";
 
@@ -39,6 +41,14 @@ pub struct OAuthTokens {
     pub access_token: String,
     pub refresh_token: String,
     pub expires_at_ms: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct StoredAccountTokens {
+    email: String,
+    access_token: String,
+    refresh_token: String,
+    expires_at_ms: f64,
 }
 
 pub fn redirect_uri() -> String {
@@ -94,6 +104,102 @@ pub fn remember_account(email: &str, name: Option<&str>, avatar_url: Option<&str
 
     if let Ok(json) = serde_json::to_string(&accounts) {
         let _ = set_local(RECENT_ACCOUNTS_KEY, &json);
+    }
+}
+
+/// Persist the currently-active tokens under `email` so the account can be
+/// switched back to in one click. Also records the account as active.
+pub fn link_active_tokens_to_account(email: &str) {
+    let email = email.trim();
+    if email.is_empty() || !email.contains('@') {
+        return;
+    }
+    let Some(tokens) = load_tokens() else {
+        return;
+    };
+
+    let mut accounts = load_stored_accounts();
+    let entry = StoredAccountTokens {
+        email: email.to_string(),
+        access_token: tokens.access_token,
+        refresh_token: tokens.refresh_token,
+        expires_at_ms: tokens.expires_at_ms,
+    };
+    if let Some(existing) = accounts.iter_mut().find(|a| a.email == email) {
+        *existing = entry;
+    } else {
+        accounts.push(entry);
+    }
+    save_stored_accounts(&accounts);
+    let _ = set_local(ACTIVE_ACCOUNT_KEY, email);
+}
+
+/// Swap the given account's stored tokens into the active slot.
+/// Returns false when no tokens are stored for that account.
+pub fn activate_account(email: &str) -> bool {
+    let email = email.trim();
+    let Some(account) = load_stored_accounts()
+        .into_iter()
+        .find(|a| a.email == email)
+    else {
+        return false;
+    };
+    if set_local(ACCESS_KEY, &account.access_token).is_err()
+        || set_local(REFRESH_KEY, &account.refresh_token).is_err()
+        || set_local(EXPIRES_KEY, &account.expires_at_ms.to_string()).is_err()
+    {
+        return false;
+    }
+    let _ = set_local(ACTIVE_ACCOUNT_KEY, email);
+    true
+}
+
+pub fn active_account_email() -> Option<String> {
+    get_local(ACTIVE_ACCOUNT_KEY).filter(|s| !s.is_empty())
+}
+
+/// Remove the active account's stored tokens (used on sign-out). The account
+/// stays in the recent-accounts list so it can be signed back into.
+pub fn forget_active_account() {
+    let Some(email) = active_account_email() else {
+        return;
+    };
+    let accounts: Vec<StoredAccountTokens> = load_stored_accounts()
+        .into_iter()
+        .filter(|a| a.email != email)
+        .collect();
+    save_stored_accounts(&accounts);
+    let _ = clear_local(ACTIVE_ACCOUNT_KEY);
+}
+
+/// Accounts with locally stored tokens (one-click switchable), enriched with
+/// name/avatar metadata from the recent-accounts list.
+pub fn available_accounts() -> Vec<RecentAccount> {
+    let recent = load_recent_accounts();
+    load_stored_accounts()
+        .into_iter()
+        .map(|a| {
+            let meta = recent.iter().find(|r| r.email == a.email);
+            RecentAccount {
+                email: a.email,
+                name: meta.and_then(|m| m.name.clone()),
+                avatar_url: meta.and_then(|m| m.avatar_url.clone()),
+            }
+        })
+        .collect()
+}
+
+fn load_stored_accounts() -> Vec<StoredAccountTokens> {
+    let raw = get_local(STORED_ACCOUNTS_KEY).unwrap_or_default();
+    if raw.is_empty() {
+        return Vec::new();
+    }
+    serde_json::from_str(&raw).unwrap_or_default()
+}
+
+fn save_stored_accounts(accounts: &[StoredAccountTokens]) {
+    if let Ok(json) = serde_json::to_string(accounts) {
+        let _ = set_local(STORED_ACCOUNTS_KEY, &json);
     }
 }
 
@@ -268,6 +374,10 @@ fn store_tokens(tokens: &OAuthTokenResponse) -> Result<(), ApiError> {
     set_local(ACCESS_KEY, &tokens.access_token)?;
     set_local(REFRESH_KEY, &tokens.refresh_token)?;
     set_local(EXPIRES_KEY, &expires_at.to_string())?;
+    // Keep the per-account copy in sync for the active account.
+    if let Some(email) = active_account_email() {
+        link_active_tokens_to_account(&email);
+    }
     Ok(())
 }
 

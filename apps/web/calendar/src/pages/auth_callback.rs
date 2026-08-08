@@ -54,6 +54,7 @@ pub fn OAuthCallbackPage() -> impl IntoView {
                             me.username.as_deref(),
                             me.avatar_url.as_deref(),
                         );
+                        oauth::link_active_tokens_to_account(&me.email);
                     }
                     session.mark_logged_in_with_token(tokens.access_token);
                     let _ = web_sys::window().and_then(|w| w.location().set_href("/").ok());
