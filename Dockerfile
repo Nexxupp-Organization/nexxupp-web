@@ -14,17 +14,17 @@ ARG NEXXUPP_API_URL=
 ARG NEXXUPP_CALENDAR_URL=
 
 RUN if [ -n "$NEXXUPP_API_URL" ]; then \
-      sed -i "s|window.NEXXUPP_API_URL = window.location.origin + \"/api\";|window.NEXXUPP_API_URL = \"${NEXXUPP_API_URL}\";|" index.html; \
+      sed -i "s|window.NEXXUPP_API_URL = window.location.origin + \"/api\";|window.NEXXUPP_API_URL = \"${NEXXUPP_API_URL}\";|" apps/web/index.html; \
     fi \
     && if [ -n "$NEXXUPP_CALENDAR_URL" ]; then \
-      sed -i "s|window.NEXXUPP_CALENDAR_URL = window.NEXXUPP_CALENDAR_URL || \"http://localhost:3001\";|window.NEXXUPP_CALENDAR_URL = \"${NEXXUPP_CALENDAR_URL}\";|" index.html; \
+      sed -i "s|window.NEXXUPP_CALENDAR_URL = window.NEXXUPP_CALENDAR_URL || \"http://localhost:3001\";|window.NEXXUPP_CALENDAR_URL = \"${NEXXUPP_CALENDAR_URL}\";|" apps/web/index.html; \
     fi \
-    && trunk build --release
+    && cd apps/web && trunk build --release
 
 FROM nginx:1.27-alpine AS runtime
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 
 EXPOSE 80
 

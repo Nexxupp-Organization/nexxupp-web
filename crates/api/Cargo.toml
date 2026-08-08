@@ -1,0 +1,19 @@
+[package]
+name = "nexxupp-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "HTTP API client for the Nexxupp backend, organized by domain."
+
+[lints]
+workspace = true
+
+[dependencies]
+futures.workspace = true
+gloo-net.workspace = true
+js-sys.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+web-sys = { workspace = true, features = ["File", "FormData", "RequestCredentials", "Window", "Blob"] }

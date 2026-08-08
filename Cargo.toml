@@ -1,21 +1,25 @@
-[package]
-name = "nexxupp-web"
+[workspace]
+resolver = "3"
+members = ["crates/app", "crates/api", "crates/core", "apps/web", "apps/tauri"]
+default-members = ["crates/app", "crates/api", "crates/core", "apps/web"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
-description = "Nexxupp marketing shell + auth/OAuth portal (Leptos CSR)"
 license = "UNLICENSED"
 repository = "https://github.com/nexxupp-HQ/nexxupp-web"
+description = "Nexxupp platform frontend workspace: shared Leptos UI, API client, core logic, web (Trunk) and desktop/mobile (Tauri) apps."
 
-[lints.rust]
+[workspace.lints.rust]
 warnings = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = "warn"
 
-[dependencies]
+[workspace.dependencies]
 leptos = { version = "0.7.8", features = ["csr"] }
-console_error_panic_hook = "0.1.7"
 leptos_router = "0.7.8"
+console_error_panic_hook = "0.1.7"
 web-sys = { version = "0.3", features = ["Element", "DomRect", "HtmlElement", "HtmlInputElement", "Window", "Storage", "Document", "HtmlDocument", "Location", "RequestCredentials", "KeyboardEvent", "Node", "NodeList", "FormData", "File", "Blob", "FileList", "FileReader", "Event", "DragEvent", "DataTransfer", "MouseEvent", "PointerEvent", "TouchEvent", "WheelEvent", "FocusEvent", "CssStyleDeclaration"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "wasmbind"] }
 serde = { version = "1", features = ["derive"] }
@@ -28,3 +32,6 @@ js-sys = "0.3"
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+[profile.release]
+opt-level = 3

@@ -43,17 +43,17 @@ docker compose up -d   # or cargo run
 
 # Terminal 2 — this app
 cd nexxupp-web
-trunk serve
-# → http://127.0.0.1:3000
+trunk serve --config apps/web/Trunk.toml
+# → http://127.0.0.1:4000
 ```
 
-Trunk proxies `/api/*` → `http://127.0.0.1:8080/*` (see `Trunk.toml`), so the browser stays same-origin and cookies work.
+Trunk proxies `/api/*` → `http://127.0.0.1:8080/*` (see `apps/web/Trunk.toml`), so the browser stays same-origin and cookies work.
 
 ### Production build
 
 ```bash
-trunk build --release
-# static files in dist/
+trunk build --release --config apps/web/Trunk.toml
+# static files in apps/web/dist/
 ```
 
 ### Docker
@@ -70,7 +70,7 @@ docker run --rm -p 8088:80 nexxupp-web
 
 ## Runtime config
 
-Set in `index.html` (or Docker build-args):
+Set in `apps/web/index.html` (or Docker build-args):
 
 | Global | Default (dev) | Purpose |
 |--------|----------------|---------|
@@ -85,40 +85,51 @@ Backend `ALLOWED_ORIGINS` must include this app’s origin (`http://localhost:30
 
 ## Repository layout
 
+Cargo workspace — shared crates under `crates/`, platform binaries under `apps/`.
+
 ```
 nexxupp-web/
-├── src/
-│   ├── api/              # HTTP client by backend domain (auth, oauth, news, …)
-│   │   ├── client.rs     # Shared request/credentials/retry
-│   │   ├── config.rs     # api_base_url()
-│   │   └── {domain}/     # Domain modules
-│   ├── pages/            # Route-level views
-│   ├── components/       # Shared UI (navbar, hero, captcha, …)
-│   ├── i18n/             # Locale enum + translate()
-│   ├── app.rs            # Router + session refresh
-│   ├── app_urls.rs       # window.NEXXUPP_* product URLs
-│   ├── url_util.rs       # path_with_search / strip_query_param
-│   ├── auth_session.rs   # Logged-in context
-│   └── soft_load.rs      # Skeleton timing helpers
-├── locales/              # en, es, fr, de, … JSON catalogs
-├── style/tailwind.css
-├── public/               # Static assets (hero, …)
-├── deploy/nginx.conf     # SPA + healthz for Docker runtime
-├── Trunk.toml            # Dev proxy + serve on :3000
-├── Dockerfile            # trunk build → nginx
-└── .github/workflows/    # CI (fmt/clippy/trunk) + GHCR publish
+├── Cargo.toml              # workspace manifest (+ shared deps / lints)
+├── rust-toolchain.toml
+├── crates/
+│   ├── app/                # Shared Leptos frontend (pages, components, i18n)
+│   │   ├── src/            #   app.rs, auth_session.rs, components/, pages/, …
+│   │   └── locales/        #   en, es, fr, de, … JSON catalogs
+│   ├── api/                # HTTP client by backend domain (auth, oauth, news, …)
+│   │   └── src/            #   client.rs, config.rs, {domain}/…
+│   └── core/               # Pure shared logic (url_util + tests; models/services later)
+├── apps/
+│   ├── web/                # 🌐 Web app binary (Leptos CSR + Trunk)
+│   │   ├── src/main.rs     #   mounts nexxupp_app::app::App
+│   │   ├── index.html      #   style/, public/, Trunk.toml, tailwind.config.js
+│   │   └── dist/           #   trunk build output (gitignored)
+│   └── tauri/              # 📦 Desktop/mobile shell (Tauri 2; embeds apps/web dist)
+├── scripts/                # dev.sh, build-web.sh, build-desktop.sh, build-mobile.sh
+├── deploy/nginx.conf       # SPA + healthz for Docker runtime
+├── Dockerfile              # trunk build (apps/web) → nginx
+└── .github/workflows/      # CI (fmt/clippy/trunk) + GHCR publish
 ```
 
 **Where to start**
 
 | Task | Start here |
 |------|------------|
-| New page / route | `src/pages/`, register in `src/app.rs` + `i18n::is_known_route` |
-| API endpoint client | `src/api/{domain}/` |
-| OAuth consent UX | `src/pages/oauth.rs`, `src/api/oauth/` |
-| Navbar / chrome | `src/components/navbar.rs` |
-| Copy / i18n | `locales/*.json` (+ keys in all locales) |
-| Dev API wiring | `Trunk.toml` proxy + `index.html` globals |
+| New page / route | `crates/app/src/pages/`, register in `crates/app/src/app.rs` + `i18n::is_known_route` |
+| API endpoint client | `crates/api/src/{domain}/` |
+| OAuth consent UX | `crates/app/src/pages/oauth.rs`, `crates/api/src/oauth/` |
+| Navbar / chrome | `crates/app/src/components/navbar.rs` |
+| Copy / i18n | `crates/app/locales/*.json` (+ keys in all locales) |
+| Dev API wiring | `apps/web/Trunk.toml` proxy + `apps/web/index.html` globals |
+| Desktop/mobile | `apps/tauri/` (see Tauri docs below) |
+
+**Commands**
+
+```bash
+scripts/dev.sh            # trunk serve (web) — proxy /api → :8080
+scripts/build-web.sh      # trunk build --release → apps/web/dist
+scripts/build-desktop.sh  # cargo tauri build (desktop)
+scripts/build-mobile.sh   # cargo tauri build --target android/ios (requires SDK)
+```
 
 ---
 
@@ -139,12 +150,30 @@ Typical OAuth flow: calendar-web → `/oauth/authorize` on this app → backend 
 Aligned with backend posture:
 
 - `cargo fmt --check`
-- `cargo clippy --target wasm32-unknown-unknown -- -D warnings`
-- `cargo test` (host unit tests, e.g. `url_util`)
-- `trunk build --release`
+- `cargo clippy --target wasm32-unknown-unknown --all-targets -- -D warnings`
+- `cargo test` (host unit tests, e.g. `crates/core/src/url_util.rs`)
+- `trunk build --release` (run from `apps/web`)
 - Docker image published to GHCR on `main` / tags
 
-Package lints: `[lints.rust] warnings = "deny"` in `Cargo.toml`.
+Package lints: `[workspace.lints]` in root `Cargo.toml`.
+
+---
+
+## Desktop / mobile (Tauri)
+
+The `apps/tauri` shell embeds the web app built by `apps/web` (Trunk → `dist/`).
+It is a workspace member but excluded from `default-members`, so CI builds the
+web app only; Tauri needs extra system deps (e.g. `webkit2gtk` on Linux).
+
+```bash
+cargo install tauri-cli
+cd apps/tauri
+cargo tauri dev        # uses trunk serve + devUrl
+scripts/build-desktop.sh   # desktop bundle
+scripts/build-mobile.sh    # android/ios (needs Android SDK / Xcode)
+```
+
+See https://v2.tauri.app/ for platform prerequisites.
 
 ---
 

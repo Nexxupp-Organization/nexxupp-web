@@ -1,5 +1,7 @@
 target/
 dist/
+apps/web/dist/
+apps/tauri/gen/
 .git/
 .github/
 *.md

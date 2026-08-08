@@ -3,7 +3,10 @@
 **/*.rs.bk
 
 # Trunk build output (regenerated in CI and locally)
-/dist/
+/apps/web/dist/
+
+# Tauri generated schemas (mobile/android/apple projects)
+/apps/tauri/gen/
 
 # Trunk cache
 .trunk/
