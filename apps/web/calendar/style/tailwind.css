@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+@source "../../../../crates/app";
+@source "../src";
+
 @layer base {
   :root {
     --color-primary: #292524;

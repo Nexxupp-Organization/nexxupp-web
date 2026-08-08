@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@source "../../../../crates/app";
+@source "../src";
+
 /*
   OpenAI-inspired dark monochrome:
   - Main canvas: #000000
