@@ -46,9 +46,9 @@ jobs:
           version: latest
 
       - name: Trunk production build (web)
-        working-directory: apps/web
+        working-directory: apps/web/web
         run: trunk build --release
 
       - name: Trunk production build (calendar)
-        working-directory: apps/calendar
+        working-directory: apps/web/calendar
         run: trunk build --release

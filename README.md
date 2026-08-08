@@ -13,9 +13,9 @@ product app — one Cargo workspace, shared crates, per-app binaries.
 
 | App | Path | Notes |
 |-----|------|-------|
-| **web** | `apps/web` | Marketing pages, auth/register/login/MFA/account, `/oauth/authorize` consent |
-| **calendar** | `apps/calendar` | Calendar product (events, members, share, realtime WebSocket) |
-| desktop/mobile | `apps/tauri` | Tauri 2 shell (embeds `apps/web` dist) |
+| **web** | `apps/web/web` | Marketing pages, auth/register/login/MFA/account, `/oauth/authorize` consent |
+| **calendar** | `apps/web/calendar` | Calendar product (events, members, share, realtime WebSocket) |
+| desktop/mobile | `apps/tauri` | Tauri 2 shell (embeds `apps/web/web` dist) |
 
 Shared crates: `crates/app` (Leptos UI, i18n, auth session, soft-load), `crates/api`
 (HTTP client for every backend domain incl. calendar), `crates/core` (pure logic).
@@ -54,8 +54,8 @@ browser stays same-origin and cookies/`credentials: include` work.
 ### Production builds
 
 ```bash
-scripts/build-web.sh          # trunk build --release → apps/web/dist
-scripts/build-calendar.sh     # trunk build --release → apps/calendar/dist
+scripts/build-web.sh          # trunk build --release → apps/web/web/dist
+scripts/build-calendar.sh     # trunk build --release → apps/web/calendar/dist
 ```
 
 ### Docker
@@ -81,7 +81,7 @@ docker run --rm -p 8089:80 nexxupp-calendar
 
 ## Runtime config
 
-Set per-app globals in `apps/*/index.html` (or Docker build-args):
+Set per-app globals in `apps/web/*/index.html` (or Docker build-args):
 
 | Global | App | Default (dev) | Purpose |
 |--------|-----|----------------|---------|
@@ -110,16 +110,17 @@ nexxupp-web/
 │   │   └── src/calendar/   #   /calendar/* types + endpoint methods + WS url builders
 │   └── core/               # Pure shared logic (url_util + tests; models/services later)
 ├── apps/
-│   ├── web/                # 🌐 Web shell binary (Leptos CSR + Trunk) — port 4000
-│   │   ├── src/main.rs     #   mounts nexxupp_app::app::App
-│   │   ├── index.html      #   style/, public/, Trunk.toml, tailwind.config.js
-│   │   └── dist/           #   trunk build output (gitignored)
-│   ├── calendar/           # 🗓️ Calendar product binary (Leptos CSR + Trunk) — port 3001
-│   │   ├── src/            #   main.rs (thin) + app/pages/components; thin shims re-export
-│   │   │                   #   shared crates (api, oauth, auth_session, i18n, soft_load)
-│   │   ├── index.html      #   style/, Trunk.toml, tailwind.config.js (editorial theme)
-│   │   └── dist/           #   trunk build output (gitignored)
-│   └── tauri/              # 📦 Desktop/mobile shell (Tauri 2; embeds apps/web dist)
+│   ├── web/                 # 🌐 Web apps (browser binaries) group
+│   │   ├── web/             #   Web shell binary (Leptos CSR + Trunk) — port 4000
+│   │   │   ├── src/main.rs  #     mounts nexxupp_app::app::App
+│   │   │   ├── index.html   #     style/, public/, Trunk.toml, tailwind.config.js
+│   │   │   └── dist/        #     trunk build output (gitignored)
+│   │   └── calendar/        # 🗓️ Calendar product binary (Leptos CSR + Trunk) — port 3001
+│   │       ├── src/         #     main.rs (thin) + app/pages/components; thin shims re-export
+│   │       │                #     shared crates (api, oauth, auth_session, i18n, soft_load)
+│   │       ├── index.html   #     style/, Trunk.toml, tailwind.config.js (editorial theme)
+│   │       └── dist/        #     trunk build output (gitignored)
+│   └── tauri/               # 📦 Desktop/mobile shell (Tauri 2; embeds apps/web/web dist)
 ├── scripts/                # dev.sh, dev-calendar.sh, build-web.sh, build-calendar.sh, …
 ├── deploy/nginx.conf       # SPA + healthz for Docker runtime
 ├── Dockerfile              # trunk build (web + calendar targets) → nginx
@@ -131,14 +132,14 @@ nexxupp-web/
 | Task | Start here |
 |------|------------|
 | Web page / route | `crates/app/src/pages/`, register in `crates/app/src/app.rs` + `i18n::is_known_route` |
-| Calendar UI | `apps/calendar/src/pages/calendar/` |
+| Calendar UI | `apps/web/calendar/src/pages/calendar/` |
 | API endpoint client | `crates/api/src/{domain}/` |
 | OAuth consent UX | `crates/app/src/pages/oauth.rs`, `crates/api/src/oauth/` |
 | OAuth PKCE client (product apps) | `crates/api/src/oauth_client.rs` |
-| Calendar realtime WS | `crates/api/src/calendar/ics.rs` (url builders) + `apps/calendar/src/pages/calendar/realtime.rs` |
+| Calendar realtime WS | `crates/api/src/calendar/ics.rs` (url builders) + `apps/web/calendar/src/pages/calendar/realtime.rs` |
 | Navbar / chrome | `crates/app/src/components/navbar.rs` |
 | Copy / i18n | `crates/app/locales/*.json` (+ keys in all locales) |
-| Dev API wiring | `apps/{web,calendar}/Trunk.toml` proxy + `index.html` globals |
+| Dev API wiring | `apps/web/{web,calendar}/Trunk.toml` proxy + `index.html` globals |
 | Desktop/mobile | `apps/tauri/` (see Tauri docs below) |
 
 **Commands**
@@ -146,8 +147,8 @@ nexxupp-web/
 ```bash
 scripts/dev.sh              # trunk serve (web) — proxy /api → :8080
 scripts/dev-calendar.sh     # trunk serve (calendar) — proxy /api → :8080
-scripts/build-web.sh        # trunk build --release → apps/web/dist
-scripts/build-calendar.sh   # trunk build --release → apps/calendar/dist
+scripts/build-web.sh        # trunk build --release → apps/web/web/dist
+scripts/build-calendar.sh   # trunk build --release → apps/web/calendar/dist
 scripts/build-desktop.sh    # cargo tauri build (desktop)
 scripts/build-mobile.sh     # cargo tauri build --target android/ios (requires SDK)
 ```
@@ -174,7 +175,7 @@ Aligned with backend posture:
 - `cargo fmt --check`
 - `cargo clippy --target wasm32-unknown-unknown --all-targets -- -D warnings`
 - `cargo test` (host unit tests, e.g. `crates/core/src/url_util.rs`)
-- `trunk build --release` (run from `apps/web` and `apps/calendar`)
+- `trunk build --release` (run from `apps/web/web` and `apps/web/calendar`)
 - Docker image published to GHCR on `main` / tags
 
 Package lints: `[workspace.lints]` in root `Cargo.toml`.
@@ -183,7 +184,7 @@ Package lints: `[workspace.lints]` in root `Cargo.toml`.
 
 ## Desktop / mobile (Tauri)
 
-The `apps/tauri` shell embeds the web app built by `apps/web` (Trunk → `dist/`).
+The `apps/tauri` shell embeds the web app built by `apps/web/web` (Trunk → `dist/`).
 It is a workspace member but excluded from `default-members`, so CI builds the
 web app only; Tauri needs extra system deps (e.g. `webkit2gtk` on Linux).
 

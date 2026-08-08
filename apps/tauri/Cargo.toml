@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Nexxupp desktop/mobile shell (Tauri 2). Embeds the shared Leptos frontend built by apps/web."
+description = "Nexxupp desktop/mobile shell (Tauri 2). Embeds the shared Leptos frontend built by apps/web/web."
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

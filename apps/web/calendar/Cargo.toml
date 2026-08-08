@@ -10,8 +10,8 @@ description = "Nexxupp Calendar product app (Leptos CSR, built with Trunk)."
 workspace = true
 
 [dependencies]
-nexxupp-api = { path = "../../crates/api" }
-nexxupp-app = { path = "../../crates/app" }
+nexxupp-api = { path = "../../../crates/api" }
+nexxupp-app = { path = "../../../crates/app" }
 
 leptos.workspace = true
 leptos_router.workspace = true

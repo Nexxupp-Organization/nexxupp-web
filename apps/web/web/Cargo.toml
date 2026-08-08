@@ -10,5 +10,5 @@ description = "Nexxupp web application binary (Leptos CSR, built with Trunk)."
 workspace = true
 
 [dependencies]
-nexxupp-app = { path = "../../crates/app" }
+nexxupp-app = { path = "../../../crates/app" }
 leptos.workspace = true

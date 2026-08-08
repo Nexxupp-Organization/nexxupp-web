@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.nexxupp.app",
   "build": {
-    "beforeDevCommand": "cd ../web && trunk serve",
+    "beforeDevCommand": "cd ../web/web && trunk serve",
     "devUrl": "http://127.0.0.1:4000",
-    "beforeBuildCommand": "cd ../web && trunk build --release",
-    "frontendDist": "../web/dist"
+    "beforeBuildCommand": "cd ../web/web && trunk build --release",
+    "frontendDist": "../web/web/dist"
   },
   "app": {
     "windows": [

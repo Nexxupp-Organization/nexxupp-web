@@ -1,7 +1,7 @@
 target/
 dist/
-apps/web/dist/
-apps/calendar/dist/
+apps/web/web/dist/
+apps/web/calendar/dist/
 apps/tauri/gen/
 .git/
 .github/
