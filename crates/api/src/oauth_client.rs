@@ -208,14 +208,15 @@ pub fn start_login() -> Result<(), String> {
 }
 
 pub fn start_login_with_prompt(prompt: LoginPrompt) -> Result<(), String> {
-    if prompt == LoginPrompt::ChooseAccount {
-        let return_to = prepare_authorize_path(&LoginOptions::default())?;
-        return redirect_to_main_auth(&return_to, None);
-    }
-    start_login_with_options(LoginOptions {
+    let options = LoginOptions {
         prompt,
         login_hint: None,
-    })
+    };
+    if prompt == LoginPrompt::ChooseAccount {
+        let return_to = prepare_authorize_path(&options)?;
+        return redirect_to_main_auth(&return_to, None);
+    }
+    start_login_with_options(options)
 }
 
 pub fn start_login_for_account(email: &str) -> Result<(), String> {
@@ -366,6 +367,10 @@ pub async fn refresh_tokens(api: &ApiClient) -> Result<OAuthTokens, ApiError> {
 
     let tokens: OAuthTokenResponse = api.post_no_retry("/oauth/token", &body).await?;
     store_tokens(&tokens)?;
+    // Keep the per-account copy in sync for the account we refreshed.
+    if let Some(email) = active_account_email() {
+        link_active_tokens_to_account(&email);
+    }
     load_tokens().ok_or_else(|| ApiError::Network("Failed to persist OAuth tokens".to_string()))
 }
 
@@ -374,10 +379,6 @@ fn store_tokens(tokens: &OAuthTokenResponse) -> Result<(), ApiError> {
     set_local(ACCESS_KEY, &tokens.access_token)?;
     set_local(REFRESH_KEY, &tokens.refresh_token)?;
     set_local(EXPIRES_KEY, &expires_at.to_string())?;
-    // Keep the per-account copy in sync for the active account.
-    if let Some(email) = active_account_email() {
-        link_active_tokens_to_account(&email);
-    }
     Ok(())
 }
 
