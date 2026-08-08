@@ -167,6 +167,18 @@ pub struct SessionResponse {
     pub is_current: bool,
 }
 
+/// Parent-account settings alias used by product apps (same wire shape as [`UserSettings`]).
+pub type UserSettingsResponse = UserSettings;
+
+/// Response from `POST /me/ws-ticket` (backend short-lived WebSocket auth).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WsTicketResponse {
+    pub ticket: String,
+    pub expires_in: i64,
+    #[serde(default)]
+    pub token_type: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MfaSetupResponse {
     pub secret: String,
@@ -327,6 +339,25 @@ impl ApiClient {
         body: &UpdateUserSettingsRequest,
     ) -> Result<UserSettings, ApiError> {
         self.patch("/me/settings", body).await
+    }
+
+    /// Alias of [`Self::get_settings`] used by product apps.
+    pub async fn me_settings(&self) -> Result<UserSettings, ApiError> {
+        self.get_settings().await
+    }
+
+    /// Alias of [`Self::update_settings`] used by product apps.
+    pub async fn update_me_settings(
+        &self,
+        body: &UpdateUserSettingsRequest,
+    ) -> Result<UserSettings, ApiError> {
+        self.update_settings(body).await
+    }
+
+    /// `POST /me/ws-ticket` — short-lived, single-use ticket for browser WebSocket auth.
+    /// Prefer `?ticket=` on WS upgrade over putting the access JWT in the query string.
+    pub async fn me_ws_ticket(&self) -> Result<WsTicketResponse, ApiError> {
+        self.post("/me/ws-ticket", &EmptyBody {}).await
     }
 
     pub async fn export_account(&self) -> Result<AccountExportResponse, ApiError> {

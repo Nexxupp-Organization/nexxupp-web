@@ -4,6 +4,7 @@
 
 # Trunk build output (regenerated in CI and locally)
 /apps/web/dist/
+/apps/calendar/dist/
 
 # Tauri generated schemas (mobile/android/apple projects)
 /apps/tauri/gen/

@@ -1,24 +1,24 @@
-# Nexxupp Web
+# Nexxupp Frontend Workspace
 
-Public marketing shell + account/auth + OAuth consent portal for the Nexxupp platform.
+Public marketing shell + account/auth + OAuth consent portal, plus the **Calendar**
+product app — one Cargo workspace, shared crates, per-app binaries.
 
 **Stack:** Rust · Leptos 0.7 (CSR) · Trunk · Tailwind · multi-locale JSON i18n
 
-**Backend:** [`nexxupp-backend`](https://github.com/nexxupp-HQ/nexxupp-backend)  
-**Calendar product UI:** [`calendar-web`](https://github.com/nexxupp-HQ/calendar-web) (standalone; not embedded here)
+**Backend:** [`nexxupp-backend`](https://github.com/nexxupp-HQ/nexxupp-backend)
 
 ---
 
-## What this app owns
+## What the workspace owns
 
-| Area | Notes |
-|------|--------|
-| Marketing pages | Home, about, news, products, legal, contact |
-| Auth | Register / login / MFA / sessions / account settings |
-| OAuth authorize | `/oauth/authorize` — consent for first-party apps (e.g. `calendar-web`) |
-| Product deep-links | Calendar opens `NEXXUPP_CALENDAR_URL` (separate app) |
+| App | Path | Notes |
+|-----|------|-------|
+| **web** | `apps/web` | Marketing pages, auth/register/login/MFA/account, `/oauth/authorize` consent |
+| **calendar** | `apps/calendar` | Calendar product (events, members, share, realtime WebSocket) |
+| desktop/mobile | `apps/tauri` | Tauri 2 shell (embeds `apps/web` dist) |
 
-Calendar REST/UI was intentionally moved out of this repo into **calendar-web**.
+Shared crates: `crates/app` (Leptos UI, i18n, auth session, soft-load), `crates/api`
+(HTTP client for every backend domain incl. calendar), `crates/core` (pure logic).
 
 ---
 
@@ -26,109 +26,130 @@ Calendar REST/UI was intentionally moved out of this repo into **calendar-web**.
 
 ### Prerequisites
 
-- Rust stable + `wasm32-unknown-unknown` target  
-- [Trunk](https://trunkrs.dev/)  
-- Running **nexxupp-backend** on `:8080` (see that repo’s Docker compose)
+- Rust stable + `wasm32-unknown-unknown` target
+- [Trunk](https://trunkrs.dev/)
+- Running **nexxupp-backend** on `:8080` (see that repo's Docker compose)
 
 ```bash
 rustup target add wasm32-unknown-unknown
 cargo install trunk --locked
 ```
 
-### Dev server
+### Dev servers
 
 ```bash
 # Terminal 1 — API (from nexxupp-backend)
 docker compose up -d   # or cargo run
 
-# Terminal 2 — this app
-cd nexxupp-web
-trunk serve --config apps/web/Trunk.toml
-# → http://127.0.0.1:4000
+# Terminal 2 — web shell
+scripts/dev.sh            # → http://127.0.0.1:4000
+
+# Terminal 3 — calendar app
+scripts/dev-calendar.sh   # → http://127.0.0.1:3001
 ```
 
-Trunk proxies `/api/*` → `http://127.0.0.1:8080/*` (see `apps/web/Trunk.toml`), so the browser stays same-origin and cookies work.
+Each app's Trunk config proxies `/api/*` → `http://127.0.0.1:8080/*`, so the
+browser stays same-origin and cookies/`credentials: include` work.
 
-### Production build
+### Production builds
 
 ```bash
-trunk build --release --config apps/web/Trunk.toml
-# static files in apps/web/dist/
+scripts/build-web.sh          # trunk build --release → apps/web/dist
+scripts/build-calendar.sh     # trunk build --release → apps/calendar/dist
 ```
 
 ### Docker
 
 ```bash
+# Web shell (default target)
 docker build -t nexxupp-web \
   --build-arg NEXXUPP_API_URL=https://api.example.com \
   --build-arg NEXXUPP_CALENDAR_URL=https://calendar.example.com \
   .
 docker run --rm -p 8088:80 nexxupp-web
+
+# Calendar app
+docker build -t nexxupp-calendar --target calendar \
+  --build-arg NEXXUPP_API_URL=https://api.example.com \
+  --build-arg NEXXUPP_WS_URL=wss://api.example.com \
+  --build-arg NEXXUPP_MAIN_URL=https://nexxupp.example.com \
+  .
+docker run --rm -p 8089:80 nexxupp-calendar
 ```
 
 ---
 
 ## Runtime config
 
-Set in `apps/web/index.html` (or Docker build-args):
+Set per-app globals in `apps/*/index.html` (or Docker build-args):
 
-| Global | Default (dev) | Purpose |
-|--------|----------------|---------|
-| `window.NEXXUPP_API_URL` | `origin + "/api"` | Backend base URL |
-| `window.NEXXUPP_CALENDAR_URL` | `http://localhost:3001` | Calendar product |
+| Global | App | Default (dev) | Purpose |
+|--------|-----|----------------|---------|
+| `window.NEXXUPP_API_URL` | web, calendar | origin + `"/api"` | Backend HTTP base |
+| `window.NEXXUPP_CALENDAR_URL` | web | `http://localhost:3001` | Calendar product deep-link |
+| `window.NEXXUPP_WS_URL` | calendar | `http://127.0.0.1:8080` | WebSocket base for realtime |
+| `window.NEXXUPP_MAIN_URL` | calendar | `http://localhost:4000` | Web shell origin (OAuth / account) |
 
-See [`.env.example`](./.env.example) for documentation of these values.
-
-Backend `ALLOWED_ORIGINS` must include this app’s origin (`http://localhost:3000` for local).
+Backend `ALLOWED_ORIGINS` must include this app's origin (`http://localhost:4000`
+and `http://localhost:3001` for local).
 
 ---
 
 ## Repository layout
-
-Cargo workspace — shared crates under `crates/`, platform binaries under `apps/`.
 
 ```
 nexxupp-web/
 ├── Cargo.toml              # workspace manifest (+ shared deps / lints)
 ├── rust-toolchain.toml
 ├── crates/
-│   ├── app/                # Shared Leptos frontend (pages, components, i18n)
-│   │   ├── src/            #   app.rs, auth_session.rs, components/, pages/, …
-│   │   └── locales/        #   en, es, fr, de, … JSON catalogs
-│   ├── api/                # HTTP client by backend domain (auth, oauth, news, …)
-│   │   └── src/            #   client.rs, config.rs, {domain}/…
+│   ├── app/                # Shared Leptos frontend (pages, components, i18n, auth session)
+│   │   ├── src/            #   app.rs, auth_session.rs, i18n/, components/, pages/, …
+│   │   └── locales/        #   en, es, fr, de, … JSON catalogs (web + calendar keys)
+│   ├── api/                # HTTP client by backend domain (auth, oauth, calendar, news, …)
+│   │   ├── src/            #   client.rs, config.rs, oauth_client.rs, {domain}/…
+│   │   └── src/calendar/   #   /calendar/* types + endpoint methods + WS url builders
 │   └── core/               # Pure shared logic (url_util + tests; models/services later)
 ├── apps/
-│   ├── web/                # 🌐 Web app binary (Leptos CSR + Trunk)
+│   ├── web/                # 🌐 Web shell binary (Leptos CSR + Trunk) — port 4000
 │   │   ├── src/main.rs     #   mounts nexxupp_app::app::App
 │   │   ├── index.html      #   style/, public/, Trunk.toml, tailwind.config.js
 │   │   └── dist/           #   trunk build output (gitignored)
+│   ├── calendar/           # 🗓️ Calendar product binary (Leptos CSR + Trunk) — port 3001
+│   │   ├── src/            #   main.rs (thin) + app/pages/components; thin shims re-export
+│   │   │                   #   shared crates (api, oauth, auth_session, i18n, soft_load)
+│   │   ├── index.html      #   style/, Trunk.toml, tailwind.config.js (editorial theme)
+│   │   └── dist/           #   trunk build output (gitignored)
 │   └── tauri/              # 📦 Desktop/mobile shell (Tauri 2; embeds apps/web dist)
-├── scripts/                # dev.sh, build-web.sh, build-desktop.sh, build-mobile.sh
+├── scripts/                # dev.sh, dev-calendar.sh, build-web.sh, build-calendar.sh, …
 ├── deploy/nginx.conf       # SPA + healthz for Docker runtime
-├── Dockerfile              # trunk build (apps/web) → nginx
-└── .github/workflows/      # CI (fmt/clippy/trunk) + GHCR publish
+├── Dockerfile              # trunk build (web + calendar targets) → nginx
+└── .github/workflows/      # CI (fmt/clippy/trunk for both apps)
 ```
 
 **Where to start**
 
 | Task | Start here |
 |------|------------|
-| New page / route | `crates/app/src/pages/`, register in `crates/app/src/app.rs` + `i18n::is_known_route` |
+| Web page / route | `crates/app/src/pages/`, register in `crates/app/src/app.rs` + `i18n::is_known_route` |
+| Calendar UI | `apps/calendar/src/pages/calendar/` |
 | API endpoint client | `crates/api/src/{domain}/` |
 | OAuth consent UX | `crates/app/src/pages/oauth.rs`, `crates/api/src/oauth/` |
+| OAuth PKCE client (product apps) | `crates/api/src/oauth_client.rs` |
+| Calendar realtime WS | `crates/api/src/calendar/ics.rs` (url builders) + `apps/calendar/src/pages/calendar/realtime.rs` |
 | Navbar / chrome | `crates/app/src/components/navbar.rs` |
 | Copy / i18n | `crates/app/locales/*.json` (+ keys in all locales) |
-| Dev API wiring | `apps/web/Trunk.toml` proxy + `apps/web/index.html` globals |
+| Dev API wiring | `apps/{web,calendar}/Trunk.toml` proxy + `index.html` globals |
 | Desktop/mobile | `apps/tauri/` (see Tauri docs below) |
 
 **Commands**
 
 ```bash
-scripts/dev.sh            # trunk serve (web) — proxy /api → :8080
-scripts/build-web.sh      # trunk build --release → apps/web/dist
-scripts/build-desktop.sh  # cargo tauri build (desktop)
-scripts/build-mobile.sh   # cargo tauri build --target android/ios (requires SDK)
+scripts/dev.sh              # trunk serve (web) — proxy /api → :8080
+scripts/dev-calendar.sh     # trunk serve (calendar) — proxy /api → :8080
+scripts/build-web.sh        # trunk build --release → apps/web/dist
+scripts/build-calendar.sh   # trunk build --release → apps/calendar/dist
+scripts/build-desktop.sh    # cargo tauri build (desktop)
+scripts/build-mobile.sh     # cargo tauri build --target android/ios (requires SDK)
 ```
 
 ---
@@ -138,10 +159,11 @@ scripts/build-mobile.sh   # cargo tauri build --target android/ios (requires SDK
 | App | Port | Role |
 |-----|------|------|
 | nexxupp-backend | 8080 | API + OAuth |
-| **nexxupp-web** | **3000** | This shell / auth portal |
-| calendar-web | 3001 | Calendar product |
+| **nexxupp-web** | **4000** | Shell / auth portal / OAuth consent |
+| **nexxupp-calendar** | **3001** | Calendar product |
 
-Typical OAuth flow: calendar-web → `/oauth/authorize` on this app → backend `/oauth/consent` → redirect back with code.
+Typical OAuth flow: calendar → `/oauth/authorize` on the web shell → backend
+`/oauth/consent` → redirect back with a code (PKCE).
 
 ---
 
@@ -152,7 +174,7 @@ Aligned with backend posture:
 - `cargo fmt --check`
 - `cargo clippy --target wasm32-unknown-unknown --all-targets -- -D warnings`
 - `cargo test` (host unit tests, e.g. `crates/core/src/url_util.rs`)
-- `trunk build --release` (run from `apps/web`)
+- `trunk build --release` (run from `apps/web` and `apps/calendar`)
 - Docker image published to GHCR on `main` / tags
 
 Package lints: `[workspace.lints]` in root `Cargo.toml`.
@@ -179,6 +201,11 @@ See https://v2.tauri.app/ for platform prerequisites.
 
 ## Notes
 
-- Auth cookies are **HttpOnly**; the client uses `credentials: include` and periodic `refresh_session`.
-- Locales other than `en` may lag on newer keys; English is the source of truth. Missing keys fall back via `translate()` behavior — keep new keys in **all** locale files when you add UI strings.
-- Do not re-introduce a full calendar client here; use **calendar-web**.
+- Web auth uses **HttpOnly cookies** (`credentials: include`); product apps use
+  **OAuth bearer tokens** in localStorage. `crates/api/src/client.rs` handles both
+  (`use_cookie_auth` vs `with_bearer_token`) and refreshes automatically on 401.
+- Locales other than `en` may lag on newer keys; English is the source of truth.
+  Missing keys fall back via `translate_for()` behavior — keep new keys in **all**
+  locale files when you add UI strings.
+- Add shared API/UI logic to `crates/*`; keep app-specific pages/components in the
+  relevant `apps/*`.

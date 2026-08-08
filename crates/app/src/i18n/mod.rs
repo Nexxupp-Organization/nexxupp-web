@@ -1,3 +1,4 @@
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -5,6 +6,8 @@ use leptos::prelude::*;
 use serde::Deserialize;
 
 const STORAGE_KEY: &str = "nexxupp_locale";
+/// Legacy product-app settings blob (`{ "locale": "..." }`) kept for migration.
+const LEGACY_SETTINGS_KEY: &str = "calendar-web-settings";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Locale {
@@ -47,6 +50,10 @@ impl Locale {
             Locale::ZhCn => "zh-CN",
             Locale::Ko => "ko",
         }
+    }
+
+    pub fn code(self) -> &'static str {
+        self.url_segment()
     }
 
     pub fn html_lang(self) -> &'static str {
@@ -114,6 +121,22 @@ impl Locale {
         Self::from_url_segment(value)
     }
 
+    /// Lenient code parse (backend / settings values) — defaults to English.
+    pub fn from_code(code: &str) -> Self {
+        match code.trim() {
+            "es" => Locale::Es,
+            "fr" => Locale::Fr,
+            "de" => Locale::De,
+            "pt-BR" | "pt_BR" | "pt" => Locale::PtBr,
+            "hi" => Locale::Hi,
+            "ja" => Locale::Ja,
+            "ar" => Locale::Ar,
+            "zh-CN" | "zh_CN" | "zh" => Locale::ZhCn,
+            "ko" => Locale::Ko,
+            _ => Locale::En,
+        }
+    }
+
     fn json_raw(self) -> &'static str {
         match self {
             Locale::En => include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/locales/en.json")),
@@ -134,17 +157,41 @@ impl Locale {
     }
 }
 
+// Process-wide locale signal so `translate()` calls outside a reactive context
+// still re-run when language changes.
+thread_local! {
+    static ACTIVE_LOCALE: Cell<Option<RwSignal<Locale>>> = const { Cell::new(None) };
+}
+
+fn install_active_locale(signal: RwSignal<Locale>) {
+    ACTIVE_LOCALE.with(|c| c.set(Some(signal)));
+}
+
+/// Current UI locale signal, if any `I18n` provider has installed one.
+pub fn active_locale_signal() -> Option<RwSignal<Locale>> {
+    ACTIVE_LOCALE.with(|c| c.get())
+}
+
 #[derive(Clone, Copy)]
 pub struct I18n {
     pub locale: RwSignal<Locale>,
 }
 
 impl I18n {
-    pub fn provide(initial: Locale) -> Self {
+    /// Provide with auto-detected locale (product apps).
+    pub fn provide() -> Self {
+        Self::provide_with_initial(detect_initial_locale())
+    }
+
+    /// Provide with an explicit initial locale (web: URL prefix / stored preference).
+    pub fn provide_with_initial(initial: Locale) -> Self {
         let ctx = I18n {
             locale: RwSignal::new(initial),
         };
         provide_context(ctx);
+        install_active_locale(ctx.locale);
+        set_document_locale(initial);
+        nexxupp_api::set_api_locale(initial.code());
         ctx
     }
 
@@ -152,8 +199,22 @@ impl I18n {
         expect_context::<I18n>()
     }
 
+    pub fn set_locale(&self, locale: Locale) {
+        if self.locale.get_untracked() == locale {
+            return;
+        }
+        self.locale.set(locale);
+        save_locale(locale);
+        set_document_locale(locale);
+        nexxupp_api::set_api_locale(locale.code());
+    }
+
+    pub fn set_locale_code(&self, code: &str) {
+        self.set_locale(Locale::from_code(code));
+    }
+
     pub fn t(&self, key: &'static str) -> String {
-        translate(self.locale.get_untracked(), key)
+        translate_for(self.locale.get(), key)
     }
 
     pub fn localize(&self, path: &str) -> String {
@@ -175,11 +236,22 @@ fn catalog() -> &'static HashMap<Locale, HashMap<String, String>> {
     })
 }
 
+fn en_catalog() -> &'static HashMap<String, String> {
+    catalog().get(&Locale::En).expect("en catalog")
+}
+
+/// Translate for an explicit locale (web API).
 pub fn translate(locale: Locale, key: &str) -> String {
+    translate_for(locale, key)
+}
+
+/// Translate for a locale, falling back to English, then the raw key.
+pub fn translate_for(locale: Locale, key: &str) -> String {
     catalog()
         .get(&locale)
-        .and_then(|m| m.get(key))
+        .and_then(|c| c.get(key))
         .cloned()
+        .or_else(|| en_catalog().get(key).cloned())
         .unwrap_or_else(|| key.to_string())
 }
 
@@ -250,14 +322,23 @@ pub fn save_locale(locale: Locale) {
 }
 
 pub fn load_stored_locale() -> Option<Locale> {
-    web_sys::window().and_then(|window| {
-        window
-            .local_storage()
-            .ok()
-            .flatten()
-            .and_then(|storage| storage.get_item(STORAGE_KEY).ok().flatten())
-            .and_then(|value| Locale::from_storage(&value))
-    })
+    if let Some(window) = web_sys::window()
+        && let Ok(Some(storage)) = window.local_storage()
+    {
+        if let Some(value) = storage.get_item(STORAGE_KEY).ok().flatten()
+            && let Some(locale) = Locale::from_storage(&value)
+        {
+            return Some(locale);
+        }
+        // Legacy product-app settings blob.
+        if let Some(raw) = storage.get_item(LEGACY_SETTINGS_KEY).ok().flatten()
+            && let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw)
+            && let Some(code) = v.get("locale").and_then(|x| x.as_str())
+        {
+            return Some(Locale::from_code(code));
+        }
+    }
+    None
 }
 
 pub fn locale_from_pathname(path: &str) -> Locale {
@@ -302,6 +383,56 @@ pub fn set_document_title(title: &str) {
     {
         document.set_title(title);
     }
+}
+
+/// Absolutize a path against the main Nexxupp site origin (product apps).
+pub fn main_app_href(path: &str) -> String {
+    let base = web_sys::window()
+        .and_then(|w| js_sys::Reflect::get(&w, &"NEXXUPP_MAIN_URL".into()).ok())
+        .and_then(|v| v.as_string())
+        .unwrap_or_else(|| "http://localhost:4000".to_string());
+    let path = if path.starts_with('/') { path } else { "/" };
+    format!("{}{}", base.trim_end_matches('/'), path)
+}
+
+/// Product-app locale detection: stored preference → browser language → English.
+fn detect_initial_locale() -> Locale {
+    if let Some(window) = web_sys::window() {
+        if let Some(locale) = load_stored_locale() {
+            return locale;
+        }
+        if let Some(nav) = window.navigator().language() {
+            let lower = nav.to_ascii_lowercase();
+            if lower.starts_with("es") {
+                return Locale::Es;
+            }
+            if lower.starts_with("fr") {
+                return Locale::Fr;
+            }
+            if lower.starts_with("de") {
+                return Locale::De;
+            }
+            if lower.starts_with("pt") {
+                return Locale::PtBr;
+            }
+            if lower.starts_with("hi") {
+                return Locale::Hi;
+            }
+            if lower.starts_with("ja") {
+                return Locale::Ja;
+            }
+            if lower.starts_with("ar") {
+                return Locale::Ar;
+            }
+            if lower.starts_with("zh") {
+                return Locale::ZhCn;
+            }
+            if lower.starts_with("ko") {
+                return Locale::Ko;
+            }
+        }
+    }
+    Locale::En
 }
 
 #[allow(dead_code)]

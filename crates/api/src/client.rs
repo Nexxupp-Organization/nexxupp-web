@@ -6,14 +6,18 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use web_sys::RequestCredentials;
 
-use super::common::EmptyBody;
+use super::common::default_api_locale;
 use super::config::api_base_url;
 use super::error::ApiError;
+
+#[derive(Serialize)]
+struct EmptyBody {}
 
 #[derive(Clone, Debug)]
 pub struct ApiClient {
     base_url: String,
     device_id: Option<String>,
+    bearer_token: Option<String>,
 }
 
 impl Default for ApiClient {
@@ -27,6 +31,9 @@ impl ApiClient {
         Self {
             base_url: api_base_url(),
             device_id: None,
+            // Never freeze a token at construction — always read the latest from
+            // storage in `apply_auth_header` so refresh + late login work.
+            bearer_token: None,
         }
     }
 
@@ -34,6 +41,15 @@ impl ApiClient {
         Self {
             base_url: base_url.into(),
             device_id: None,
+            bearer_token: None,
+        }
+    }
+
+    pub fn with_bearer_token(&self, bearer_token: impl Into<String>) -> Self {
+        Self {
+            base_url: self.base_url.clone(),
+            device_id: self.device_id.clone(),
+            bearer_token: Some(bearer_token.into()),
         }
     }
 
@@ -42,6 +58,7 @@ impl ApiClient {
         Self {
             base_url: self.base_url.clone(),
             device_id: Some(device_id.into()),
+            bearer_token: self.bearer_token.clone(),
         }
     }
 
@@ -58,6 +75,41 @@ impl ApiClient {
         } else {
             builder
         }
+    }
+
+    fn apply_locale_header(
+        &self,
+        builder: gloo_net::http::RequestBuilder,
+    ) -> gloo_net::http::RequestBuilder {
+        let locale = default_api_locale();
+        builder.header("Accept-Language", locale.as_str())
+    }
+
+    fn apply_standard_headers(
+        &self,
+        builder: gloo_net::http::RequestBuilder,
+    ) -> gloo_net::http::RequestBuilder {
+        self.apply_locale_header(self.apply_device_header(builder))
+    }
+
+    fn apply_auth_header(
+        &self,
+        builder: gloo_net::http::RequestBuilder,
+    ) -> gloo_net::http::RequestBuilder {
+        // Prefer storage so a post-refresh token wins over a stale `bearer_token`
+        // baked into the client (critical for with_auth_retry retries).
+        let token = crate::oauth_client::load_tokens()
+            .map(|t| t.access_token)
+            .or_else(|| self.bearer_token.clone());
+        if let Some(token) = token.as_deref() {
+            builder.header("Authorization", &format!("Bearer {token}"))
+        } else {
+            builder
+        }
+    }
+
+    fn use_cookie_auth(&self) -> bool {
+        self.bearer_token.is_none() && crate::oauth_client::load_tokens().is_none()
     }
 
     pub fn base_url(&self) -> &str {
@@ -252,9 +304,11 @@ impl ApiClient {
     }
 
     async fn send_get(&self, url: &str) -> Result<(u16, String), ApiError> {
-        let response = self
-            .apply_device_header(Request::get(url))
-            .credentials(RequestCredentials::Include)
+        let mut builder = self.apply_auth_header(self.apply_standard_headers(Request::get(url)));
+        if self.use_cookie_auth() {
+            builder = builder.credentials(RequestCredentials::Include);
+        }
+        let response = builder
             .send()
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
@@ -267,10 +321,13 @@ impl ApiClient {
         url: &str,
         body: &B,
     ) -> Result<(u16, String), ApiError> {
-        let response = self
-            .apply_device_header(Request::post(url))
-            .header("Content-Type", "application/json")
-            .credentials(RequestCredentials::Include)
+        let mut builder = self
+            .apply_auth_header(self.apply_standard_headers(Request::post(url)))
+            .header("Content-Type", "application/json");
+        if self.use_cookie_auth() {
+            builder = builder.credentials(RequestCredentials::Include);
+        }
+        let response = builder
             .json(body)
             .map_err(|e| ApiError::Network(e.to_string()))?
             .send()
@@ -285,10 +342,13 @@ impl ApiClient {
         url: &str,
         body: &B,
     ) -> Result<(u16, String), ApiError> {
-        let response = self
-            .apply_device_header(Request::patch(url))
-            .header("Content-Type", "application/json")
-            .credentials(RequestCredentials::Include)
+        let mut builder = self
+            .apply_auth_header(self.apply_standard_headers(Request::patch(url)))
+            .header("Content-Type", "application/json");
+        if self.use_cookie_auth() {
+            builder = builder.credentials(RequestCredentials::Include);
+        }
+        let response = builder
             .json(body)
             .map_err(|e| ApiError::Network(e.to_string()))?
             .send()
@@ -303,9 +363,11 @@ impl ApiClient {
         url: &str,
         form: web_sys::FormData,
     ) -> Result<(u16, String), ApiError> {
-        let response = self
-            .apply_device_header(Request::post(url))
-            .credentials(RequestCredentials::Include)
+        let mut builder = self.apply_auth_header(self.apply_standard_headers(Request::post(url)));
+        if self.use_cookie_auth() {
+            builder = builder.credentials(RequestCredentials::Include);
+        }
+        let response = builder
             .body(form)
             .map_err(|e| ApiError::Network(e.to_string()))?
             .send()
@@ -316,10 +378,13 @@ impl ApiClient {
     }
 
     async fn send_put<B: Serialize>(&self, url: &str, body: &B) -> Result<(u16, String), ApiError> {
-        let response = self
-            .apply_device_header(Request::put(url))
-            .header("Content-Type", "application/json")
-            .credentials(RequestCredentials::Include)
+        let mut builder = self
+            .apply_auth_header(self.apply_standard_headers(Request::put(url)))
+            .header("Content-Type", "application/json");
+        if self.use_cookie_auth() {
+            builder = builder.credentials(RequestCredentials::Include);
+        }
+        let response = builder
             .json(body)
             .map_err(|e| ApiError::Network(e.to_string()))?
             .send()
@@ -330,9 +395,11 @@ impl ApiClient {
     }
 
     async fn send_delete(&self, url: &str) -> Result<(u16, String), ApiError> {
-        let response = self
-            .apply_device_header(Request::delete(url))
-            .credentials(RequestCredentials::Include)
+        let mut builder = self.apply_auth_header(self.apply_standard_headers(Request::delete(url)));
+        if self.use_cookie_auth() {
+            builder = builder.credentials(RequestCredentials::Include);
+        }
+        let response = builder
             .send()
             .await
             .map_err(|e| ApiError::Network(e.to_string()))?;
@@ -345,10 +412,13 @@ impl ApiClient {
         url: &str,
         body: &B,
     ) -> Result<(u16, String), ApiError> {
-        let response = self
-            .apply_device_header(Request::delete(url))
-            .header("Content-Type", "application/json")
-            .credentials(RequestCredentials::Include)
+        let mut builder = self
+            .apply_auth_header(self.apply_standard_headers(Request::delete(url)))
+            .header("Content-Type", "application/json");
+        if self.use_cookie_auth() {
+            builder = builder.credentials(RequestCredentials::Include);
+        }
+        let response = builder
             .json(body)
             .map_err(|e| ApiError::Network(e.to_string()))?
             .send()
@@ -396,9 +466,14 @@ async fn refresh_session_inner(client: &ApiClient) -> Result<(), ApiError> {
     let lock = refresh_lock();
     let _guard = lock.lock().await;
 
+    if crate::oauth_client::load_tokens().is_some() {
+        crate::oauth_client::refresh_tokens(client).await?;
+        return Ok(());
+    }
+
     let url = client.url("/auth/refresh");
     let response = client
-        .apply_device_header(Request::post(&url))
+        .apply_standard_headers(Request::post(&url))
         .header("Content-Type", "application/json")
         .credentials(RequestCredentials::Include)
         .json(&EmptyBody {})
@@ -419,9 +494,11 @@ async fn refresh_session_inner(client: &ApiClient) -> Result<(), ApiError> {
 }
 
 async fn clear_session_inner(client: &ApiClient) -> Result<(), ApiError> {
+    crate::oauth_client::clear_tokens();
+
     let url = client.url("/auth/clear-session");
     let response = client
-        .apply_device_header(Request::post(&url))
+        .apply_standard_headers(Request::post(&url))
         .header("Content-Type", "application/json")
         .credentials(RequestCredentials::Include)
         .json(&EmptyBody {})
@@ -457,6 +534,7 @@ fn should_refresh_on_401(path: &str) -> bool {
             | "auth/verify"
             | "auth/captcha-config"
             | "auth/clear-session"
+            | "oauth/token"
     )
 }
 

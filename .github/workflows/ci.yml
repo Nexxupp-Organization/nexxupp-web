@@ -45,6 +45,10 @@ jobs:
         with:
           version: latest
 
-      - name: Trunk production build
+      - name: Trunk production build (web)
         working-directory: apps/web
+        run: trunk build --release
+
+      - name: Trunk production build (calendar)
+        working-directory: apps/calendar
         run: trunk build --release

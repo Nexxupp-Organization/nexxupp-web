@@ -40,7 +40,7 @@ fn AppContent() -> impl IntoView {
         .and_then(|w| w.location().pathname().ok())
         .unwrap_or_else(|| "/".to_string());
     let initial = resolve_initial_locale(&initial_path);
-    let i18n = I18n::provide(initial);
+    let i18n = I18n::provide_with_initial(initial);
     let api = api_with_device(&ApiClient::new());
     provide_context(api.clone());
     let session = AuthSession::provide(&api);
