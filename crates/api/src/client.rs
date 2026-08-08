@@ -96,11 +96,9 @@ impl ApiClient {
         &self,
         builder: gloo_net::http::RequestBuilder,
     ) -> gloo_net::http::RequestBuilder {
-        // Prefer storage so a post-refresh token wins over a stale `bearer_token`
-        // baked into the client (critical for with_auth_retry retries).
-        let token = crate::oauth_client::load_tokens()
-            .map(|t| t.access_token)
-            .or_else(|| self.bearer_token.clone());
+        // Prefer the in-memory token so a post-refresh token wins over a stale
+        // `bearer_token` baked into the client (critical for with_auth_retry retries).
+        let token = crate::oauth_client::load_tokens().or_else(|| self.bearer_token.clone());
         if let Some(token) = token.as_deref() {
             builder.header("Authorization", &format!("Bearer {token}"))
         } else {

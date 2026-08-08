@@ -46,16 +46,28 @@ impl AuthSession {
 
     pub fn mark_logged_out(&self) {
         oauth_client::clear_tokens();
-        oauth_client::forget_active_account();
         self.logged_in.set(false);
         self.checking.set(false);
         self.user.set(None);
+    }
+
+    /// Explicit user sign-out: revoke the server-side session (deletes the
+    /// stored refresh token + clears the HttpOnly cookie), then drop local state.
+    pub fn sign_out(&self, api: &ApiClient) {
+        let api = api.clone();
+        leptos::task::spawn_local(async move {
+            let _ = oauth_client::logout_session(&api).await;
+        });
+        self.mark_logged_out();
     }
 
     pub async fn sync_from_api(&self, api: &ApiClient) {
         self.checking.set(true);
 
         if oauth_client::load_tokens().is_some() {
+            self.sync_bearer(api).await;
+        } else if oauth_client::refresh_tokens(api).await.is_ok() {
+            // Calendar BFF: restore a session from the HttpOnly cookie.
             self.sync_bearer(api).await;
         } else {
             self.sync_cookie(api).await;
@@ -81,7 +93,6 @@ impl AuthSession {
 
         match result {
             Ok(user) => {
-                oauth_client::link_active_tokens_to_account(&user.email);
                 self.logged_in.set(true);
                 self.user.set(Some(user));
             }
@@ -128,7 +139,5 @@ impl AuthSession {
 }
 
 fn bearer_token() -> String {
-    oauth_client::load_tokens()
-        .map(|t| t.access_token)
-        .unwrap_or_default()
+    oauth_client::load_tokens().unwrap_or_default()
 }

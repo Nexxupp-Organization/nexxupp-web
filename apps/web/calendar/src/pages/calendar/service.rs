@@ -658,7 +658,7 @@ impl CalendarServiceCtx {
         } else {
             let api = self.api.get_value();
             let api = crate::oauth::load_tokens()
-                .map(|t| api.with_bearer_token(t.access_token))
+                .map(|token| api.with_bearer_token(token))
                 .unwrap_or(api);
             CalendarService::live(api)
         }

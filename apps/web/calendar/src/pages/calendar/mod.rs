@@ -1494,7 +1494,7 @@ fn upsert_event(set_events: WriteSignal<Vec<EventResponse>>, evt: EventResponse)
 
 fn api_with_session(base: &ApiClient) -> ApiClient {
     oauth::load_tokens()
-        .map(|t| base.with_bearer_token(t.access_token))
+        .map(|token| base.with_bearer_token(token))
         .unwrap_or_else(|| base.clone())
 }
 

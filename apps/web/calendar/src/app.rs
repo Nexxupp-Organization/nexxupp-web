@@ -39,11 +39,7 @@ fn AppShell() -> impl IntoView {
                 if !session.logged_in.get_untracked() || oauth::load_tokens().is_none() {
                     continue;
                 }
-                let api = api.with_bearer_token(
-                    oauth::load_tokens()
-                        .map(|t| t.access_token)
-                        .unwrap_or_default(),
-                );
+                let api = api.with_bearer_token(oauth::load_tokens().unwrap_or_default());
                 if api.refresh_session().await.is_err() {
                     session.mark_logged_out();
                 }

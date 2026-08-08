@@ -8,7 +8,6 @@ use super::toast_layer::ToastBus;
 use crate::api::{ApiClient, CalendarResponse, UpdateCalendarNotificationPreferencesRequest};
 use crate::auth_session::AuthSession;
 use crate::i18n::translate;
-use crate::oauth;
 use std::collections::HashMap;
 
 const COMMON_TIMEZONES: &[&str] = &[
@@ -77,9 +76,9 @@ pub fn SettingsPanel(
     });
 
     let sign_out = Callback::new({
+        let api = api.clone();
         move |_: ()| {
-            oauth::clear_tokens();
-            session.mark_logged_out();
+            session.sign_out(&api);
             on_close.run(());
         }
     });

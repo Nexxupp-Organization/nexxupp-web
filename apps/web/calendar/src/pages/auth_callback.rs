@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::hooks::use_query_map;
 
-use crate::api::{ApiClient, UserResponse};
+use crate::api::ApiClient;
 use crate::auth_session::AuthSession;
 use crate::components::{AuthFormHeading, AuthSplitShell};
 use crate::oauth;
@@ -45,18 +45,17 @@ pub fn OAuthCallbackPage() -> impl IntoView {
         let code = code.to_string();
         let state = state.to_string();
         spawn_local(async move {
-            match oauth::handle_callback(&api, &code, &state).await {
-                Ok(tokens) => {
-                    let api = api.with_bearer_token(tokens.access_token.clone());
-                    if let Ok(me) = api.get_no_retry::<UserResponse>("/me").await {
-                        oauth::remember_account(
-                            &me.email,
-                            me.username.as_deref(),
-                            me.avatar_url.as_deref(),
-                        );
-                        oauth::link_active_tokens_to_account(&me.email);
-                    }
-                    session.mark_logged_in_with_token(tokens.access_token);
+            // Server-side code exchange: sets the HttpOnly session cookie and keeps
+            // the refresh token out of the browser. Only the access token comes back.
+            match oauth::establish_session(&api, &code, &state).await {
+                Ok(response) => {
+                    let user = &response.user;
+                    oauth::remember_account(
+                        &user.email,
+                        user.username.as_deref(),
+                        user.avatar_url.as_deref(),
+                    );
+                    session.mark_logged_in_with_token(response.access_token.clone());
                     let _ = web_sys::window().and_then(|w| w.location().set_href("/").ok());
                 }
                 Err(err) => {

@@ -1,3 +1,12 @@
+//! OAuth PKCE client (product apps) + calendar BFF session.
+//!
+//! The long-lived refresh token never reaches the browser. Login exchanges the
+//! authorization code server-side; the backend stores the refresh token and sets
+//! an HttpOnly cookie (`nxc_sess`). The client only ever holds a short-lived
+//! access token **in memory** and re-mints it from the cookie as needed.
+
+use std::sync::{Mutex, OnceLock};
+
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use serde::{Deserialize, Serialize};
@@ -6,50 +15,156 @@ use sha2::{Digest, Sha256};
 use crate::{ApiClient, ApiError};
 
 const CLIENT_ID: &str = "calendar-web";
-const ACCESS_KEY: &str = "nexxupp_oauth_access";
-const REFRESH_KEY: &str = "nexxupp_oauth_refresh";
-const EXPIRES_KEY: &str = "nexxupp_oauth_expires";
 const PKCE_KEY: &str = "nexxupp_oauth_pkce";
 const STATE_KEY: &str = "nexxupp_oauth_state";
 const RECENT_ACCOUNTS_KEY: &str = "nexxupp_recent_accounts";
-const STORED_ACCOUNTS_KEY: &str = "nexxupp_oauth_stored_accounts";
-const ACTIVE_ACCOUNT_KEY: &str = "nexxupp_oauth_active_email";
 const MAX_RECENT_ACCOUNTS: usize = 5;
 const REDIRECT_PATH: &str = "/auth/callback";
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RecentAccount {
+// ---------------------------------------------------------------------------
+// In-memory access token (never persisted; the refresh token lives server-side
+// in an HttpOnly cookie, so XSS cannot exfiltrate a long-lived credential).
+// ---------------------------------------------------------------------------
+
+static ACCESS_TOKEN: OnceLock<Mutex<Option<String>>> = OnceLock::new();
+
+fn access_token_slot() -> &'static Mutex<Option<String>> {
+    ACCESS_TOKEN.get_or_init(|| Mutex::new(None))
+}
+
+fn set_active_access_token(token: Option<String>) {
+    *access_token_slot().lock().unwrap() = token;
+}
+
+/// The current in-memory access token, if any.
+pub fn load_tokens() -> Option<String> {
+    access_token_slot().lock().unwrap().clone()
+}
+
+pub fn clear_tokens() {
+    set_active_access_token(None);
+}
+
+/// Re-mint a fresh short-lived access token from the server-side session
+/// (the `nxc_sess` cookie is sent automatically). 401 means the session is gone.
+pub async fn refresh_tokens(api: &ApiClient) -> Result<(), ApiError> {
+    let response: CalendarTokenResponse = api
+        .post_no_retry("/oauth/calendar/token", &serde_json::json!({}))
+        .await?;
+    set_active_access_token(Some(response.access_token));
+    Ok(())
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CalendarTokenResponse {
+    pub access_token: String,
+    pub token_type: String,
+    pub expires_in: i64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CalendarSessionResponse {
+    pub access_token: String,
+    pub token_type: String,
+    pub expires_in: i64,
+    pub user: CalendarSessionUser,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CalendarSessionUser {
+    pub id: String,
     pub email: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    pub username: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avatar_url: Option<String>,
+    pub is_verified: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CalendarAccount {
+    pub email: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub avatar_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct OAuthTokenResponse {
-    pub access_token: String,
-    pub token_type: String,
-    pub expires_in: i64,
-    pub refresh_token: String,
-    pub scope: String,
-    pub id_token: String,
+pub struct CalendarAccountsResponse {
+    pub active_email: String,
+    pub accounts: Vec<CalendarAccount>,
 }
 
-#[derive(Debug, Clone)]
-pub struct OAuthTokens {
-    pub access_token: String,
-    pub refresh_token: String,
-    pub expires_at_ms: f64,
+/// Exchange the OAuth authorization code server-side. The backend stores the
+/// refresh token, sets the HttpOnly session cookie, and returns a short-lived
+/// access token + the signed-in user. On success the access token is kept in
+/// memory for subsequent API calls.
+pub async fn establish_session(
+    api: &ApiClient,
+    code: &str,
+    state: &str,
+) -> Result<CalendarSessionResponse, ApiError> {
+    let expected_state = get_local(STATE_KEY).unwrap_or_default();
+    if expected_state.is_empty() || expected_state != state {
+        return Err(ApiError::Network("Invalid OAuth state".to_string()));
+    }
+
+    let verifier = get_local(PKCE_KEY).unwrap_or_default();
+    if verifier.is_empty() {
+        return Err(ApiError::Network("Missing PKCE verifier".to_string()));
+    }
+
+    let body = serde_json::json!({
+        "code": code,
+        "code_verifier": verifier,
+        "redirect_uri": redirect_uri(),
+    });
+
+    let response: CalendarSessionResponse =
+        api.post_no_retry("/oauth/calendar/session", &body).await?;
+    let _ = clear_local(PKCE_KEY);
+    let _ = clear_local(STATE_KEY);
+
+    set_active_access_token(Some(response.access_token.clone()));
+    Ok(response)
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-struct StoredAccountTokens {
-    email: String,
-    access_token: String,
-    refresh_token: String,
-    expires_at_ms: f64,
+/// All accounts that currently have a valid calendar session.
+pub async fn fetch_accounts(api: &ApiClient) -> Result<Vec<CalendarAccount>, ApiError> {
+    let response: CalendarAccountsResponse = api.get_no_retry("/oauth/calendar/accounts").await?;
+    Ok(response.accounts)
 }
+
+/// Email of the currently-active session account.
+pub async fn fetch_active_account(api: &ApiClient) -> Result<String, ApiError> {
+    let response: CalendarAccountsResponse = api.get_no_retry("/oauth/calendar/accounts").await?;
+    Ok(response.active_email)
+}
+
+/// Switch the active account (repoints the server-side session cookie).
+pub async fn switch_account(api: &ApiClient, email: &str) -> Result<(), ApiError> {
+    let _: serde_json::Value = api
+        .post_no_retry(
+            "/oauth/calendar/switch",
+            &serde_json::json!({ "email": email }),
+        )
+        .await?;
+    Ok(())
+}
+
+/// Revoke the current account's server-side session (sign-out of this account).
+pub async fn logout_session(api: &ApiClient) -> Result<(), ApiError> {
+    let _: serde_json::Value = api
+        .post_no_retry("/oauth/calendar/logout", &serde_json::json!({}))
+        .await?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Login redirects (PKCE + state persisted briefly in localStorage; they are
+// single-use handshake values, not long-lived credentials).
+// ---------------------------------------------------------------------------
 
 pub fn redirect_uri() -> String {
     web_sys::window()
@@ -71,6 +186,32 @@ pub enum LoginPrompt {
     Default,
     /// Force a fresh sign-in so the user can pick a different parent account.
     ChooseAccount,
+}
+
+#[derive(Debug, Clone)]
+pub struct LoginOptions {
+    pub prompt: LoginPrompt,
+    pub login_hint: Option<String>,
+}
+
+impl Default for LoginOptions {
+    fn default() -> Self {
+        Self {
+            prompt: LoginPrompt::Default,
+            login_hint: None,
+        }
+    }
+}
+
+/// Emails/names/avatars of accounts the user has signed in with before
+/// (cosmetic hints for the sign-in gate — no tokens stored).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecentAccount {
+    pub email: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avatar_url: Option<String>,
 }
 
 pub fn load_recent_accounts() -> Vec<RecentAccount> {
@@ -104,102 +245,6 @@ pub fn remember_account(email: &str, name: Option<&str>, avatar_url: Option<&str
 
     if let Ok(json) = serde_json::to_string(&accounts) {
         let _ = set_local(RECENT_ACCOUNTS_KEY, &json);
-    }
-}
-
-/// Persist the currently-active tokens under `email` so the account can be
-/// switched back to in one click. Also records the account as active.
-pub fn link_active_tokens_to_account(email: &str) {
-    let email = email.trim();
-    if email.is_empty() || !email.contains('@') {
-        return;
-    }
-    let Some(tokens) = load_tokens() else {
-        return;
-    };
-
-    let mut accounts = load_stored_accounts();
-    let entry = StoredAccountTokens {
-        email: email.to_string(),
-        access_token: tokens.access_token,
-        refresh_token: tokens.refresh_token,
-        expires_at_ms: tokens.expires_at_ms,
-    };
-    if let Some(existing) = accounts.iter_mut().find(|a| a.email == email) {
-        *existing = entry;
-    } else {
-        accounts.push(entry);
-    }
-    save_stored_accounts(&accounts);
-    let _ = set_local(ACTIVE_ACCOUNT_KEY, email);
-}
-
-/// Swap the given account's stored tokens into the active slot.
-/// Returns false when no tokens are stored for that account.
-pub fn activate_account(email: &str) -> bool {
-    let email = email.trim();
-    let Some(account) = load_stored_accounts()
-        .into_iter()
-        .find(|a| a.email == email)
-    else {
-        return false;
-    };
-    if set_local(ACCESS_KEY, &account.access_token).is_err()
-        || set_local(REFRESH_KEY, &account.refresh_token).is_err()
-        || set_local(EXPIRES_KEY, &account.expires_at_ms.to_string()).is_err()
-    {
-        return false;
-    }
-    let _ = set_local(ACTIVE_ACCOUNT_KEY, email);
-    true
-}
-
-pub fn active_account_email() -> Option<String> {
-    get_local(ACTIVE_ACCOUNT_KEY).filter(|s| !s.is_empty())
-}
-
-/// Remove the active account's stored tokens (used on sign-out). The account
-/// stays in the recent-accounts list so it can be signed back into.
-pub fn forget_active_account() {
-    let Some(email) = active_account_email() else {
-        return;
-    };
-    let accounts: Vec<StoredAccountTokens> = load_stored_accounts()
-        .into_iter()
-        .filter(|a| a.email != email)
-        .collect();
-    save_stored_accounts(&accounts);
-    let _ = clear_local(ACTIVE_ACCOUNT_KEY);
-}
-
-/// Accounts with locally stored tokens (one-click switchable), enriched with
-/// name/avatar metadata from the recent-accounts list.
-pub fn available_accounts() -> Vec<RecentAccount> {
-    let recent = load_recent_accounts();
-    load_stored_accounts()
-        .into_iter()
-        .map(|a| {
-            let meta = recent.iter().find(|r| r.email == a.email);
-            RecentAccount {
-                email: a.email,
-                name: meta.and_then(|m| m.name.clone()),
-                avatar_url: meta.and_then(|m| m.avatar_url.clone()),
-            }
-        })
-        .collect()
-}
-
-fn load_stored_accounts() -> Vec<StoredAccountTokens> {
-    let raw = get_local(STORED_ACCOUNTS_KEY).unwrap_or_default();
-    if raw.is_empty() {
-        return Vec::new();
-    }
-    serde_json::from_str(&raw).unwrap_or_default()
-}
-
-fn save_stored_accounts(accounts: &[StoredAccountTokens]) {
-    if let Ok(json) = serde_json::to_string(accounts) {
-        let _ = set_local(STORED_ACCOUNTS_KEY, &json);
     }
 }
 
@@ -244,21 +289,6 @@ fn redirect_to_main_auth(return_to: &str, login_hint: Option<&str>) -> Result<()
         .ok_or_else(|| "Could not redirect to Nexxupp login".to_string())
 }
 
-#[derive(Debug, Clone)]
-pub struct LoginOptions {
-    pub prompt: LoginPrompt,
-    pub login_hint: Option<String>,
-}
-
-impl Default for LoginOptions {
-    fn default() -> Self {
-        Self {
-            prompt: LoginPrompt::Default,
-            login_hint: None,
-        }
-    }
-}
-
 pub fn start_login_with_options(options: LoginOptions) -> Result<(), String> {
     let path = prepare_authorize_path(&options)?;
     let url = format!("{}{}", main_app_url().trim_end_matches('/'), path);
@@ -293,93 +323,6 @@ fn prepare_authorize_path(options: &LoginOptions) -> Result<String, String> {
         path.push_str(&urlencoding(hint));
     }
     Ok(path)
-}
-
-pub async fn handle_callback(
-    api: &ApiClient,
-    code: &str,
-    state: &str,
-) -> Result<OAuthTokens, ApiError> {
-    let expected_state = get_local(STATE_KEY).unwrap_or_default();
-    if expected_state.is_empty() || expected_state != state {
-        return Err(ApiError::Network("Invalid OAuth state".to_string()));
-    }
-
-    let verifier = get_local(PKCE_KEY).unwrap_or_default();
-    if verifier.is_empty() {
-        return Err(ApiError::Network("Missing PKCE verifier".to_string()));
-    }
-
-    let body = serde_json::json!({
-        "grant_type": "authorization_code",
-        "client_id": CLIENT_ID,
-        "code": code,
-        "redirect_uri": redirect_uri(),
-        "code_verifier": verifier,
-    });
-
-    let tokens: OAuthTokenResponse = api.post_no_retry("/oauth/token", &body).await?;
-    store_tokens(&tokens)?;
-    let _ = clear_local(PKCE_KEY);
-    let _ = clear_local(STATE_KEY);
-    Ok(load_tokens().unwrap_or(OAuthTokens {
-        access_token: tokens.access_token,
-        refresh_token: tokens.refresh_token,
-        expires_at_ms: js_sys::Date::now() + (tokens.expires_in as f64 * 1000.0),
-    }))
-}
-
-pub fn load_tokens() -> Option<OAuthTokens> {
-    let access = get_local(ACCESS_KEY)?;
-    let refresh = get_local(REFRESH_KEY)?;
-    let expires = get_local(EXPIRES_KEY)
-        .and_then(|v| v.parse::<f64>().ok())
-        .unwrap_or(0.0);
-    if access.is_empty() || refresh.is_empty() {
-        return None;
-    }
-    Some(OAuthTokens {
-        access_token: access,
-        refresh_token: refresh,
-        expires_at_ms: expires,
-    })
-}
-
-pub fn clear_tokens() {
-    let _ = clear_local(ACCESS_KEY);
-    let _ = clear_local(REFRESH_KEY);
-    let _ = clear_local(EXPIRES_KEY);
-}
-
-pub async fn refresh_tokens(api: &ApiClient) -> Result<OAuthTokens, ApiError> {
-    let Some(current) = load_tokens() else {
-        return Err(ApiError::Api {
-            status: 401,
-            message: "Not signed in".to_string(),
-        });
-    };
-
-    let body = serde_json::json!({
-        "grant_type": "refresh_token",
-        "client_id": CLIENT_ID,
-        "refresh_token": current.refresh_token,
-    });
-
-    let tokens: OAuthTokenResponse = api.post_no_retry("/oauth/token", &body).await?;
-    store_tokens(&tokens)?;
-    // Keep the per-account copy in sync for the account we refreshed.
-    if let Some(email) = active_account_email() {
-        link_active_tokens_to_account(&email);
-    }
-    load_tokens().ok_or_else(|| ApiError::Network("Failed to persist OAuth tokens".to_string()))
-}
-
-fn store_tokens(tokens: &OAuthTokenResponse) -> Result<(), ApiError> {
-    let expires_at = js_sys::Date::now() + (tokens.expires_in as f64 * 1000.0);
-    set_local(ACCESS_KEY, &tokens.access_token)?;
-    set_local(REFRESH_KEY, &tokens.refresh_token)?;
-    set_local(EXPIRES_KEY, &expires_at.to_string())?;
-    Ok(())
 }
 
 fn random_verifier() -> String {
