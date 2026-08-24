@@ -6,6 +6,7 @@ use leptos_router::params::Params;
 
 use crate::app_urls::calendar_app_url;
 use crate::components::RevealButton;
+use crate::components::ui::skeleton::Skeleton;
 use crate::i18n::{I18n, translate};
 use crate::soft_load::{await_min_skeleton, loading_started};
 use nexxupp_api::{ApiClient, ProductMediaKind, PublicProductDetail};
@@ -319,10 +320,12 @@ pub fn ProductDetailPage() -> impl IntoView {
     let (loading, set_loading) = signal(true);
     let (not_found, set_not_found) = signal(false);
     let (load_error, set_load_error) = signal(false);
+    let (reload_tick, set_reload_tick) = signal(0u32);
 
     Effect::new({
         let api = api.clone();
         move |_| {
+            let _ = reload_tick.get();
             let slug = params.get().ok().and_then(|p| p.slug.clone());
             let Some(slug) = slug.filter(|s| !s.is_empty()) else {
                 set_not_found.set(true);
@@ -375,11 +378,11 @@ pub fn ProductDetailPage() -> impl IntoView {
             <div class=format!("{DETAIL_SHELL} space-y-8")>
                 {move || if loading.get() {
                     view! {
-                        <div class="space-y-6 animate-pulse" aria-busy="true">
-                            <div class="h-64 rounded-2xl bg-line/30"></div>
-                            <div class="h-10 w-2/5 bg-line/30 rounded"></div>
-                            <div class="h-4 w-full max-w-2xl bg-line/30 rounded"></div>
-                            <div class="h-4 w-5/6 max-w-xl bg-line/30 rounded"></div>
+                        <div class="space-y-6" aria-busy="true">
+                            <Skeleton class="h-64 rounded-2xl" />
+                            <Skeleton class="h-10 w-2/5" />
+                            <Skeleton class="h-4 w-full max-w-2xl" />
+                            <Skeleton class="h-4 w-5/6 max-w-xl" />
                         </div>
                     }.into_any()
                 } else if not_found.get() {
@@ -396,8 +399,23 @@ pub fn ProductDetailPage() -> impl IntoView {
                     }.into_any()
                 } else if load_error.get() {
                     view! {
-                        <div class="text-center py-16">
-                            <p class="text-sage">{translate(i18n.locale.get(), "products.error")}</p>
+                        <div class="space-y-6 animate-fade-up">
+                            <div class="space-y-6" aria-busy="true">
+                                <Skeleton class="h-64 rounded-2xl" />
+                                <Skeleton class="h-10 w-2/5" />
+                                <Skeleton class="h-4 w-full max-w-2xl" />
+                                <Skeleton class="h-4 w-5/6 max-w-xl" />
+                            </div>
+                            <div class="text-center py-10">
+                                <p class="text-sage">{translate(i18n.locale.get(), "products.error")}</p>
+                                <button
+                                    type="button"
+                                    class="mt-5 inline-flex items-center justify-center min-h-10 px-5 rounded-xl text-sm font-semibold text-canvas bg-brand border border-brand cursor-pointer transition-all"
+                                    on:click=move |_| set_reload_tick.update(|n| *n += 1)
+                                >
+                                    {move || translate(i18n.locale.get(), "news.action.retry")}
+                                </button>
+                            </div>
                         </div>
                     }.into_any()
                 } else if let Some(detail) = product.get() {

@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/api", "crates/core", "apps/web/web", "apps/web/calendar", "apps/tauri"]
-default-members = ["crates/app", "crates/api", "crates/core", "apps/web/web", "apps/web/calendar"]
+members = ["crates/app", "crates/api", "crates/core", "crates/calendar-widgets", "apps/web/web", "apps/web/calendar", "apps/tauri"]
+default-members = ["crates/app", "crates/api", "crates/core", "crates/calendar-widgets", "apps/web/web", "apps/web/calendar"]
 
 [workspace.package]
 version = "0.1.0"
@@ -18,7 +18,9 @@ all = "warn"
 
 [workspace.dependencies]
 leptos = { version = "0.7.8", features = ["csr"] }
+leptos_ui = "0.3.22"
 leptos_router = "0.7.8"
+tw_merge = "0.1.21"
 console_error_panic_hook = "0.1.7"
 web-sys = { version = "0.3", features = ["Element", "DomRect", "HtmlElement", "HtmlInputElement", "Window", "Storage", "Document", "HtmlDocument", "Location", "RequestCredentials", "KeyboardEvent", "Node", "NodeList", "FormData", "File", "Blob", "BlobPropertyBag", "FileList", "FileReader", "Event", "DragEvent", "DataTransfer", "MouseEvent", "PointerEvent", "TouchEvent", "WheelEvent", "FocusEvent", "CssStyleDeclaration", "Navigator", "Clipboard", "WebSocket", "MessageEvent", "CloseEvent", "BinaryType", "ErrorEvent", "Url"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "wasmbind"] }
@@ -35,6 +37,7 @@ base64 = "0.22"
 sha2 = "0.10"
 getrandom = { version = "0.2", features = ["js"] }
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+leptos-webcomponent = { path = "../../../Downloads/multi-fw-crate/leptos-webcomponent" }
 
 [profile.release]
 opt-level = 3

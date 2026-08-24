@@ -6,5 +6,8 @@ license.workspace = true
 repository.workspace = true
 description = "Shared pure Rust business logic for the Nexxupp frontend workspace."
 
+[dependencies]
+chrono.workspace = true
+
 [lints]
 workspace = true

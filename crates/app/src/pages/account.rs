@@ -6,6 +6,7 @@ use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
 use crate::auth_session::AuthSession;
+use crate::components::ui::skeleton::Skeleton;
 use crate::i18n::{I18n, translate};
 use crate::pages::auth_helpers::{api_error_message, mfa_qr_png_data_url, mfa_qr_svg};
 use crate::soft_load::{await_min_skeleton, loading_started};
@@ -364,24 +365,24 @@ fn AccountLoadingSkeleton() -> impl IntoView {
     view! {
         <div class="lg:grid-cols-[19rem_minmax(0,_1fr)] lg:gap-12 grid grid-cols-1 gap-7" aria-busy="true" aria-live="polite">
             <div class="space-y-4">
-                <div class="rounded-xl h-28 w-full rounded-2xl"></div>
+                <Skeleton class="h-28 w-full rounded-2xl" />
                 <div class="space-y-2">
-                    <div class="rounded-xl h-3 w-24"></div>
-                    <div class="rounded-xl h-3 w-32"></div>
-                    <div class="rounded-xl h-3 w-28"></div>
+                    <Skeleton class="h-3 w-24" />
+                    <Skeleton class="h-3 w-32" />
+                    <Skeleton class="h-3 w-28" />
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <div class="rounded-xl h-9 w-full"></div>
-                    <div class="rounded-xl h-9 w-full"></div>
-                    <div class="rounded-xl h-9 w-full"></div>
+                    <Skeleton class="h-9 w-full" />
+                    <Skeleton class="h-9 w-full" />
+                    <Skeleton class="h-9 w-full" />
                 </div>
             </div>
             <div class="space-y-5">
-                <div class="rounded-xl h-8 w-40"></div>
-                <div class="rounded-xl h-4 w-full"></div>
-                <div class="rounded-xl h-4 w-11/12"></div>
-                <div class="rounded-xl h-32 w-full rounded-2xl"></div>
-                <div class="rounded-xl h-10 w-36"></div>
+                <Skeleton class="h-8 w-40" />
+                <Skeleton class="h-4 w-full" />
+                <Skeleton class="h-4 w-11/12" />
+                <Skeleton class="h-32 w-full rounded-2xl" />
+                <Skeleton class="h-10 w-36" />
             </div>
         </div>
     }
@@ -1081,6 +1082,7 @@ pub fn AccountPage() -> impl IntoView {
                 } else if load_error.get() && user.get().is_none() {
                     view! {
                         <div class=ACCOUNT_PANEL>
+                            <AccountLoadingSkeleton />
                             <div class="flex justify-center items-center min-h-[280px] py-8 px-4">
                                 <div class="text-center w-full max-w-[26rem] animate-fade-up">
                                     <div class="w-13 h-13 rounded-2xl flex items-center justify-center text-sage bg-canvas border border-line mb-1.5 mx-auto mb-4" aria-hidden="true">

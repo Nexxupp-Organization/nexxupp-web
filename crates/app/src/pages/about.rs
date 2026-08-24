@@ -2,6 +2,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::components::A;
 
+use crate::components::ui::skeleton::Skeleton;
 use crate::components::{CtaBanner, RevealButton};
 use crate::i18n::{I18n, translate};
 use nexxupp_api::{ApiClient, PostSummaryResponse};
@@ -176,22 +177,33 @@ fn CompanyNews() -> impl IntoView {
     let api = expect_context::<ApiClient>();
     let (posts, set_posts) = signal::<Option<Vec<PostSummaryResponse>>>(None);
     let (loading, set_loading) = signal(true);
+    let (load_error, set_load_error) = signal(false);
+    let (reload_tick, set_reload_tick) = signal(0u32);
 
     Effect::new(move |_| {
+        let _ = reload_tick.get();
         let _ = i18n.locale.get();
         let locale = i18n.locale.get().api_locale().to_string();
         let api = api.clone();
+        set_loading.set(true);
+        set_load_error.set(false);
         spawn_local(async move {
-            let filtered = match api.news_posts(1, 100, &locale).await {
-                Ok(data) => data
-                    .posts
-                    .into_iter()
-                    .filter(is_engineering_or_research)
-                    .take(3)
-                    .collect(),
-                Err(_) => Vec::new(),
-            };
-            set_posts.set(Some(filtered));
+            match api.news_posts(1, 100, &locale).await {
+                Ok(data) => {
+                    let filtered: Vec<_> = data
+                        .posts
+                        .into_iter()
+                        .filter(is_engineering_or_research)
+                        .take(3)
+                        .collect();
+                    set_posts.set(Some(filtered));
+                    set_load_error.set(false);
+                }
+                Err(_) => {
+                    set_posts.set(None);
+                    set_load_error.set(true);
+                }
+            }
             set_loading.set(false);
         });
     });
@@ -213,13 +225,41 @@ fn CompanyNews() -> impl IntoView {
                         <div class="sm:grid-cols-[repeat(2,_minmax(0,_1fr))] sm:gap-[1.75rem_1.5rem] lg:grid-cols-[repeat(3,_minmax(0,_1fr))] lg:gap-[2rem_1.75rem] grid grid-cols-[minmax(0,_1fr)] gap-7" aria-busy="true">
                             {(0..3).map(|_| view! {
                                 <div class="flex h-full min-w-0 flex-col">
-                                    <div class="mb-4 aspect-[2/1] animate-pulse rounded-lg bg-white/5"></div>
+                                    <Skeleton class="mb-4 aspect-[2/1] rounded-lg" />
                                     <div class="space-y-2.5">
-                                        <div class="h-2 w-14 animate-pulse rounded-lg bg-white/5"></div>
-                                        <div class="h-4 w-full animate-pulse rounded-lg bg-white/5"></div>
+                                        <Skeleton class="h-2 w-14" />
+                                        <Skeleton class="h-4 w-full" />
                                     </div>
                                 </div>
                             }).collect_view()}
+                        </div>
+                    }.into_any()
+                } else if load_error.get() {
+                    view! {
+                        <div class="space-y-8 animate-fade-up">
+                            <div class="sm:grid-cols-[repeat(2,_minmax(0,_1fr))] sm:gap-[1.75rem_1.5rem] lg:grid-cols-[repeat(3,_minmax(0,_1fr))] lg:gap-[2rem_1.75rem] grid grid-cols-[minmax(0,_1fr)] gap-7" aria-busy="true">
+                                {(0..3).map(|_| view! {
+                                    <div class="flex h-full min-w-0 flex-col">
+                                        <Skeleton class="mb-4 aspect-[2/1] rounded-lg" />
+                                        <div class="space-y-2.5">
+                                            <Skeleton class="h-2 w-14" />
+                                            <Skeleton class="h-4 w-full" />
+                                        </div>
+                                    </div>
+                                }).collect_view()}
+                            </div>
+                            <div class="rounded-xl px-6 py-10 text-center text-[15px] text-body">
+                                {translate(i18n.locale.get(), "news.error")}
+                                <div class="mt-5">
+                                    <button
+                                        type="button"
+                                        class="inline-flex items-center justify-center min-h-10 px-5 rounded-xl text-sm font-semibold text-canvas bg-brand border border-brand cursor-pointer transition-all"
+                                        on:click=move |_| set_reload_tick.update(|n| *n += 1)
+                                    >
+                                        {move || translate(i18n.locale.get(), "news.action.retry")}
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     }.into_any()
                 } else if let Some(list) = posts.get() {

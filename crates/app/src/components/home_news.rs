@@ -5,6 +5,7 @@ use leptos::task::spawn_local;
 use leptos_router::components::A;
 
 use crate::components::RevealButton;
+use crate::components::ui::skeleton::Skeleton;
 use crate::i18n::{I18n, translate};
 use crate::soft_load::{await_min_skeleton, loading_started};
 use nexxupp_api::{ApiClient, HomePostsResponse, HomeShelfSlot, PostSummaryResponse};
@@ -157,17 +158,17 @@ fn NewsGrid(slots: Vec<HomeShelfSlot>) -> impl IntoView {
 fn NewsGridSkeleton() -> impl IntoView {
     view! {
         <div class="grid grid-cols-2 gap-3 md:hidden" aria-hidden="true">
-            <div class="home-news-skel col-span-2 min-h-[280px] rounded-xl"></div>
-            <div class="home-news-skel aspect-square rounded-lg"></div>
-            <div class="home-news-skel aspect-square rounded-lg"></div>
+            <Skeleton class="col-span-2 min-h-[280px] rounded-xl" />
+            <Skeleton class="aspect-square rounded-lg" />
+            <Skeleton class="aspect-square rounded-lg" />
         </div>
         <div class="home-news-parent hidden md:grid" aria-hidden="true">
-            <div class="div1"><div class="div1-sticky home-news-skel rounded-xl"></div></div>
-            <div class="div2 home-news-skel rounded-lg"></div>
-            <div class="div3 home-news-skel rounded-lg"></div>
-            <div class="div4 home-news-skel rounded-lg"></div>
-            <div class="div5 home-news-skel rounded-lg"></div>
-            <div class="div6 home-news-skel rounded-lg"></div>
+            <div class="div1"><div class="div1-sticky"><Skeleton class="w-full h-full rounded-xl" /></div></div>
+            <div class="div2"><Skeleton class="w-full h-full rounded-lg" /></div>
+            <div class="div3"><Skeleton class="w-full h-full rounded-lg" /></div>
+            <div class="div4"><Skeleton class="w-full h-full rounded-lg" /></div>
+            <div class="div5"><Skeleton class="w-full h-full rounded-lg" /></div>
+            <div class="div6"><Skeleton class="w-full h-full rounded-lg" /></div>
         </div>
     }
 }
@@ -179,10 +180,12 @@ pub fn HomeNewsSpotlight() -> impl IntoView {
     let (feed, set_feed) = signal::<Option<HomePostsResponse>>(None);
     let (loading, set_loading) = signal(true);
     let (load_error, set_load_error) = signal(false);
+    let (reload_tick, set_reload_tick) = signal(0u32);
 
     Effect::new({
         let api = api.clone();
         move |_| {
+            let _ = reload_tick.get();
             let api = api.clone();
             let locale = i18n.locale.get().url_segment().to_string();
             set_loading.set(true);
@@ -380,8 +383,20 @@ pub fn HomeNewsSpotlight() -> impl IntoView {
                         view! { <NewsGridSkeleton /> }.into_any()
                     } else if load_error.get() {
                         view! {
-                            <div class="rounded-xl px-6 py-16 text-center text-[15px] text-body">
-                                {translate(i18n.locale.get(), "news.error")}
+                            <div class="space-y-8 animate-fade-up">
+                                <NewsGridSkeleton />
+                                <div class="rounded-xl px-6 py-16 text-center text-[15px] text-body">
+                                    {translate(i18n.locale.get(), "news.error")}
+                                    <div class="mt-5">
+                                        <button
+                                            type="button"
+                                            class="inline-flex items-center justify-center min-h-10 px-5 rounded-xl text-sm font-semibold text-canvas bg-brand border border-brand cursor-pointer transition-all"
+                                            on:click=move |_| set_reload_tick.update(|n| *n += 1)
+                                        >
+                                            {move || translate(i18n.locale.get(), "news.action.retry")}
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         }.into_any()
                     } else if let Some(response) = feed.get() {

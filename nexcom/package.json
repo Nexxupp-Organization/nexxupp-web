@@ -1,0 +1,26 @@
+{
+  "name": "nexcom",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Next.js development environment for Nexxupp's React web components — components/ are React widgets shipped to the Leptos frontends as custom elements via wc-bridge.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "bundle": "node scripts/bundle-components.mjs"
+  },
+  "dependencies": {
+    "next": "16.3.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "wc-bridge": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
+    "typescript": "^5"
+  }
+}

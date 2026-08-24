@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
+use crate::components::ui::skeleton::Skeleton;
 use crate::components::{ProductCard, RevealButton};
 use crate::i18n::{I18n, translate};
 use crate::soft_load::{await_min_skeleton, loading_started};
@@ -69,10 +70,12 @@ pub fn ProductsPage() -> impl IntoView {
     let (catalog, set_catalog) = signal::<Option<PublicProductsListResponse>>(None);
     let (loading, set_loading) = signal(true);
     let (load_error, set_load_error) = signal(false);
+    let (reload_tick, set_reload_tick) = signal(0u32);
 
     Effect::new({
         let api = api.clone();
         move |_| {
+            let _ = reload_tick.get();
             let api = api.clone();
             let locale = i18n.locale.get().url_segment().to_string();
             set_loading.set(true);
@@ -115,13 +118,13 @@ pub fn ProductsPage() -> impl IntoView {
                             view! {
                                 <div class="flex flex-col gap-5" aria-busy="true">
                                     {(0..2).map(|_| view! {
-                                        <div class="md:grid-cols-[minmax(220px,_280px)_minmax(0,_1fr)] md:items-stretch grid grid-cols-1 gap-0 p-0 rounded-[1.125rem] border border-line bg-canvas overflow-hidden transition-all opacity-60 animate-pulse">
-                                            <div class="min-h-44 md:min-h-full bg-line/30"></div>
+                                        <div class="md:grid-cols-[minmax(220px,_280px)_minmax(0,_1fr)] md:items-stretch grid grid-cols-1 gap-0 p-0 rounded-[1.125rem] border border-line bg-canvas overflow-hidden transition-all opacity-60">
+                                            <Skeleton class="min-h-44 md:min-h-full !rounded-none" />
                                             <div class="space-y-3 p-5 md:p-7">
-                                                <div class="h-4 w-16 bg-line/40 rounded-full"></div>
-                                                <div class="h-7 w-2/5 bg-line/40 rounded"></div>
-                                                <div class="h-4 w-3/5 bg-line/40 rounded"></div>
-                                                <div class="h-4 w-full max-w-md bg-line/40 rounded"></div>
+                                                <Skeleton class="h-4 w-16 rounded-full" />
+                                                <Skeleton class="h-7 w-2/5" />
+                                                <Skeleton class="h-4 w-3/5" />
+                                                <Skeleton class="h-4 w-full max-w-md" />
                                             </div>
                                         </div>
                                     }).collect_view()}
@@ -129,8 +132,30 @@ pub fn ProductsPage() -> impl IntoView {
                             }.into_any()
                         } else if load_error.get() {
                             view! {
-                                <div class="text-center py-[3.5rem] px-4 rounded-2xl bg-[color-mix(in_srgb,var(--color-canvas)70%,transparent)]">
-                                    <p>{translate(i18n.locale.get(), "products.error")}</p>
+                                <div class="space-y-8 animate-fade-up">
+                                    <div class="flex flex-col gap-5" aria-busy="true">
+                                        {(0..2).map(|_| view! {
+                                            <div class="md:grid-cols-[minmax(220px,_280px)_minmax(0,_1fr)] md:items-stretch grid grid-cols-1 gap-0 p-0 rounded-[1.125rem] border border-line bg-canvas overflow-hidden transition-all opacity-60">
+                                                <Skeleton class="min-h-44 md:min-h-full !rounded-none" />
+                                                <div class="space-y-3 p-5 md:p-7">
+                                                    <Skeleton class="h-4 w-16 rounded-full" />
+                                                    <Skeleton class="h-7 w-2/5" />
+                                                    <Skeleton class="h-4 w-3/5" />
+                                                    <Skeleton class="h-4 w-full max-w-md" />
+                                                </div>
+                                            </div>
+                                        }).collect_view()}
+                                    </div>
+                                    <div class="text-center py-[3.5rem] px-4 rounded-2xl bg-[color-mix(in_srgb,var(--color-canvas)70%,transparent)]">
+                                        <p>{translate(i18n.locale.get(), "products.error")}</p>
+                                        <button
+                                            type="button"
+                                            class="mt-5 inline-flex items-center justify-center min-h-10 px-5 rounded-xl text-sm font-semibold text-canvas bg-brand border border-brand cursor-pointer transition-all"
+                                            on:click=move |_| set_reload_tick.update(|n| *n += 1)
+                                        >
+                                            {move || translate(i18n.locale.get(), "news.action.retry")}
+                                        </button>
+                                    </div>
                                 </div>
                             }.into_any()
                         } else if let Some(response) = catalog.get() {
