@@ -2,9 +2,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::components::A;
 
-use crate::components::ui::skeleton::Skeleton;
 use crate::i18n::{I18n, translate};
-use crate::soft_load::{await_min_skeleton, loading_started};
 use nexxupp_api::{
     ApiClient, ApiError, ProductCatalogItem, ProductUserStatus, UserProductsResponse,
 };
@@ -243,41 +241,6 @@ fn DeleteConfirmModal(
 }
 
 #[component]
-fn EnableLoadingSkeleton() -> impl IntoView {
-    view! {
-        <div class=ENABLE_PANEL aria-busy="true" aria-live="polite">
-            <div class="sm:pb-6 sm:mb-6 max-sm:mb-5 pb-5 mb-5 border-b border-line space-y-3">
-                <Skeleton class="h-7 w-48" />
-                <Skeleton class="h-4 w-full max-w-xl" />
-                <Skeleton class="h-4 w-5/6 max-w-lg" />
-            </div>
-            <div class="flex flex-col gap-5 pt-2">
-                {(0..3).map(|_| view! {
-                    <div class="md:grid-cols-[7.5rem_minmax(0,_1fr)] md:py-7 md:px-8 md:gap-8 rounded-[1.125rem] border border-line bg-canvas p-5 grid grid-cols-1 gap-6">
-                        <div class="flex flex-col items-start gap-3 md:items-center">
-                            <Skeleton class="h-[4.5rem] w-[4.5rem] md:h-[5.5rem] md:w-[5.5rem] rounded-[1.25rem]" />
-                            <Skeleton class="h-3 w-16" />
-                        </div>
-                        <div class="space-y-3 min-w-0">
-                            <div class="flex gap-2">
-                                <Skeleton class="h-3 w-20" />
-                                <Skeleton class="h-5 w-24 rounded-full" />
-                            </div>
-                            <Skeleton class="h-7 w-2/5" />
-                            <Skeleton class="h-3 w-full max-w-md" />
-                            <div class="flex flex-wrap gap-2 pt-1">
-                                <Skeleton class="h-10 w-28 rounded-[0.65rem]" />
-                                <Skeleton class="h-10 w-24 rounded-[0.65rem]" />
-                            </div>
-                        </div>
-                    </div>
-                }).collect_view()}
-            </div>
-        </div>
-    }
-}
-
-#[component]
 fn ProductEnableRow(
     item: ProductCatalogItem,
     index: usize,
@@ -424,7 +387,6 @@ pub fn EnablePage() -> impl IntoView {
     let api = expect_context::<ApiClient>();
 
     let (data, set_data) = signal::<Option<UserProductsResponse>>(None);
-    let (loading, set_loading) = signal(true);
     let (auth_required, set_auth_required) = signal(false);
     let (load_error, set_load_error) = signal(false);
     let (busy_slug, set_busy_slug) = signal::<Option<String>>(None);
@@ -445,10 +407,8 @@ pub fn EnablePage() -> impl IntoView {
         let api = api.clone();
         move |_: ()| {
             let api = api.clone();
-            set_loading.set(true);
             set_auth_required.set(false);
             set_load_error.set(false);
-            let started = loading_started();
             spawn_local(async move {
                 match api.my_products().await {
                     Ok(response) => {
@@ -464,8 +424,6 @@ pub fn EnablePage() -> impl IntoView {
                         set_load_error.set(true);
                     }
                 }
-                await_min_skeleton(started).await;
-                set_loading.set(false);
             });
         }
     });
@@ -618,12 +576,9 @@ pub fn EnablePage() -> impl IntoView {
                 <div class=format!(
                     "{ENABLE_SHELL} pb-6 sm:pb-10 md:pb-12 lg:pb-14 animate-fade-up"
                 )>
-                    {move || if loading.get() {
-                        view! { <EnableLoadingSkeleton /> }.into_any()
-                    } else if load_error.get() {
+                    {move || if load_error.get() {
                         view! {
-                            <div class="space-y-8 animate-fade-up">
-                                <EnableLoadingSkeleton />
+                            <div class="animate-fade-up">
                                 <div class=ENABLE_PANEL>
                                 <div class="max-sm:min-h-0 max-sm:py-5 max-sm:px-1 sm:min-h-[280px] sm:py-12 sm:px-8 flex items-center justify-center py-8 px-4">
                                     <div class="text-center w-full max-w-[26rem]">

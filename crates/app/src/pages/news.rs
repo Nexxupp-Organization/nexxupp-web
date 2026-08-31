@@ -6,9 +6,7 @@ use leptos_router::hooks::{use_params, use_query_map};
 use leptos_router::params::Params;
 
 use crate::components::RevealButton;
-use crate::components::ui::skeleton::Skeleton;
 use crate::i18n::{I18n, set_document_title, translate};
-use crate::soft_load::{await_min_skeleton, loading_started};
 use nexxupp_api::{
     ApiClient, PaginatedPostsResponse, PostResponse, PostSummaryResponse, TagResponse,
 };
@@ -18,7 +16,6 @@ const NEWS_HEADER_Y: &str = "pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-6 sm:pb-8 md:pb
 const NEWS_CONTENT_Y: &str = "pb-6 sm:pb-10 md:pb-12 lg:pb-14";
 const NEWS_HEADLINE: &str = "w-full max-w-none sm:max-w-[36rem] md:max-w-[38rem] lg:max-w-[36rem] xl:max-w-[38rem] text-[2rem] sm:text-[2.5rem] md:text-[2.875rem] lg:text-[3.25rem] xl:text-[3.5rem] font-semibold leading-[1.1] sm:leading-[1.08] tracking-[-0.025em] text-left text-hero";
 const NEWS_PANEL: &str = "sm:p-8 sm:min-h-0 lg:p-10 p-4 rounded-2xl block w-full border border-line bg-canvas-muted overflow-hidden";
-const NEWS_POST_BODY: &str = "max-w-5xl mx-auto w-full";
 
 const PER_PAGE: i64 = 12;
 
@@ -319,25 +316,6 @@ fn NewsPagination(page: i64, total_pages: i64, on_page: Callback<i64>) -> impl I
 }
 
 #[component]
-fn NewsSkeletonFeed() -> impl IntoView {
-    view! {
-        <div class="sm:grid-cols-[repeat(2,_minmax(0,_1fr))] sm:gap-[1.75rem 1.5rem] lg:grid-cols-[repeat(3,_minmax(0,_1fr))] lg:gap-[2rem 1.75rem] grid grid-cols-[minmax(0,_1fr)] gap-7 pt-1" aria-busy="true" aria-live="polite">
-            {(0..6).map(|_| view! {
-                <div class="flex flex-col h-full min-w-0 no-underline">
-                    <Skeleton class="mb-4 aspect-[4/3] rounded-2xl" />
-                    <div class="space-y-2.5">
-                        <Skeleton class="h-2 w-14" />
-                        <Skeleton class="h-4 w-full" />
-                        <Skeleton class="h-3 w-full" />
-                        <Skeleton class="h-3 w-4/5" />
-                    </div>
-                </div>
-            }).collect_view()}
-        </div>
-    }
-}
-
-#[component]
 fn NewsStatePanel(
     title_key: &'static str,
     body_key: &'static str,
@@ -384,26 +362,20 @@ pub fn NewsPage() -> impl IntoView {
     let selected_tag = move || query.get().get("tag").unwrap_or_default();
 
     let (posts, set_posts) = signal::<Option<PaginatedPostsResponse>>(None);
-    let (posts_loading, set_posts_loading) = signal(true);
     let (posts_error, set_posts_error) = signal(false);
     let (posts_reload, set_posts_reload) = signal(0u32);
 
     let (tags, set_tags) = signal::<Option<Vec<TagResponse>>>(None);
-    let (tags_loading, set_tags_loading) = signal(true);
 
     Effect::new({
         let api = api.clone();
         move |_| {
             let api = api.clone();
-            set_tags_loading.set(true);
-            let started = loading_started();
             spawn_local(async move {
                 match api.news_tags().await {
                     Ok(data) => set_tags.set(Some(data)),
                     Err(_) => set_tags.set(None),
                 }
-                await_min_skeleton(started).await;
-                set_tags_loading.set(false);
             });
         }
     });
@@ -426,9 +398,7 @@ pub fn NewsPage() -> impl IntoView {
             let q = search_query.get();
             let locale = i18n.locale.get().api_locale().to_string();
             let api = api.clone();
-            set_posts_loading.set(true);
             set_posts_error.set(false);
-            let started = loading_started();
             spawn_local(async move {
                 let result = if !q.trim().is_empty() {
                     api.news_search(q.trim(), current_page, PER_PAGE, &locale)
@@ -447,8 +417,6 @@ pub fn NewsPage() -> impl IntoView {
                         set_posts_error.set(true);
                     }
                 }
-                await_min_skeleton(started).await;
-                set_posts_loading.set(false);
             });
         }
     });
@@ -489,13 +457,7 @@ pub fn NewsPage() -> impl IntoView {
                 <div class=format!("{NEWS_SHELL} {NEWS_CONTENT_Y} space-y-6 sm:space-y-8")>
                     <div class="space-y-5">
                         <div class="flex items-center justify-between gap-[1rem 1.5rem]">
-                            {move || if tags_loading.get() {
-                                view! {
-                                    <div class="flex gap-4">
-                                        {(0..4).map(|_| view! { <Skeleton class="h-4 w-14" /> }).collect_view()}
-                                    </div>
-                                }.into_any()
-                            } else if let Some(tag_list) = tags.get() {
+                            {move || if let Some(tag_list) = tags.get() {
                                 let active = selected_tag();
                                 let active_opt = if active.is_empty() { None } else { Some(active) };
                                 view! { <TabsNav tags=tag_list active_tag=active_opt /> }.into_any()
@@ -541,18 +503,13 @@ pub fn NewsPage() -> impl IntoView {
                     </div>
 
                     <main class="min-w-0">
-                        {move || if posts_loading.get() {
-                            view! { <NewsSkeletonFeed /> }.into_any()
-                        } else if posts_error.get() {
+                        {move || if posts_error.get() {
                             view! {
-                                <div class="space-y-10 animate-fade-up">
-                                    <NewsSkeletonFeed />
-                                    <NewsStatePanel
-                                        title_key="news.error"
-                                        body_key="news.error_hint"
-                                        on_retry=retry_posts
-                                    />
-                                </div>
+                                <NewsStatePanel
+                                    title_key="news.error"
+                                    body_key="news.error_hint"
+                                    on_retry=retry_posts
+                                />
                             }.into_any()
                         } else if let Some(PaginatedPostsResponse { posts, total_pages, page, .. }) = posts.get() {
                             if posts.is_empty() {
@@ -616,7 +573,6 @@ pub fn NewsPostPage() -> impl IntoView {
     };
 
     let (post, set_post) = signal::<Option<PostResponse>>(None);
-    let (post_loading, set_post_loading) = signal(true);
     let (post_error, set_post_error) = signal(false);
     let (post_reload, set_post_reload) = signal(0u32);
 
@@ -651,24 +607,19 @@ pub fn NewsPostPage() -> impl IntoView {
         let s = slug();
         let locale = i18n.locale.get().api_locale().to_string();
         let api = api.clone();
-        set_post_loading.set(true);
         set_post_error.set(false);
         set_post.set(None);
 
         if s.is_empty() {
             set_post_error.set(true);
-            set_post_loading.set(false);
             return;
         }
 
-        let started = loading_started();
         spawn_local(async move {
             match api.news_post(&s, &locale).await {
                 Ok(data) => set_post.set(Some(data)),
                 Err(_) => set_post_error.set(true),
             }
-            await_min_skeleton(started).await;
-            set_post_loading.set(false);
         });
     });
 
@@ -688,27 +639,7 @@ pub fn NewsPostPage() -> impl IntoView {
 
     view! {
             <section class="w-full overflow-x-hidden">
-    {move || if post_loading.get() {
-                    view! {
-                        <>
-                            <div class=format!("{NEWS_SHELL} {NEWS_HEADER_Y} animate-fade-up")>
-                                <div class="space-y-4 max-w-3xl">
-                                    <Skeleton class="h-4 w-24" />
-                                    <Skeleton class="h-10 w-3/4" />
-                                </div>
-                            </div>
-                            <div class=format!("{NEWS_SHELL} {NEWS_CONTENT_Y} animate-fade-up")>
-                                <div class=NEWS_PANEL>
-                                    <div class=format!("{NEWS_POST_BODY} space-y-3")>
-                                        <Skeleton class="h-3 w-full" />
-                                        <Skeleton class="h-3 w-full" />
-                                        <Skeleton class="h-3 w-5/6" />
-                                    </div>
-                                </div>
-                            </div>
-                        </>
-                    }.into_any()
-                } else if post_error.get() {
+    {move || if post_error.get() {
                     view! {
                         <>
                             <div class=format!("{NEWS_SHELL} {NEWS_HEADER_Y} animate-fade-up")>
@@ -719,11 +650,6 @@ pub fn NewsPostPage() -> impl IntoView {
                             </div>
                             <div class=format!("{NEWS_SHELL} {NEWS_CONTENT_Y} animate-fade-up")>
                                 <div class=NEWS_PANEL>
-                                    <div class=format!("{NEWS_POST_BODY} space-y-3")>
-                                        <Skeleton class="h-3 w-full" />
-                                        <Skeleton class="h-3 w-full" />
-                                        <Skeleton class="h-3 w-5/6" />
-                                    </div>
                                     <NewsStatePanel
                                         title_key="news.post_error"
                                         body_key="news.post_error_hint"

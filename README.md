@@ -34,7 +34,6 @@ Public marketing shell + account/auth + OAuth consent portal, plus the **Calenda
 - `crates/app` — Leptos UI, i18n, auth session, soft-load
 - `crates/api` — HTTP client for every backend domain incl. calendar
 - `crates/core` — pure logic (url_util, event time formatting)
-- `crates/calendar-widgets` — calendar UI as framework-neutral web components (`<lx-next-meeting>`, `<lx-event-card>`) via [`leptos-webcomponent`](https://github.com/Samujalphukan228/wc-bridge); build artifacts in `crates/calendar-widgets/www/`, TS types included
 
 ---
 

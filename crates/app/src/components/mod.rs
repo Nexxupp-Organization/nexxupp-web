@@ -12,7 +12,6 @@ pub mod navbar;
 pub mod product_showcase;
 pub mod reveal_button;
 pub mod turnstile;
-pub mod ui;
 
 pub use cta_banner::CtaBanner;
 pub use footer::Footer;

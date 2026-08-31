@@ -6,10 +6,8 @@ use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
 
 use crate::auth_session::AuthSession;
-use crate::components::ui::skeleton::Skeleton;
 use crate::i18n::{I18n, translate};
 use crate::pages::auth_helpers::{api_error_message, mfa_qr_png_data_url, mfa_qr_svg};
-use crate::soft_load::{await_min_skeleton, loading_started};
 use nexxupp_api::{
     ApiClient, ApiError, ChangePasswordRequest, MfaEnableRequest, MfaSetupResponse,
     ProductCatalogItem, ProductUserStatus, SessionResponse, UpdateProfileRequest,
@@ -361,34 +359,6 @@ fn SessionRow(
 }
 
 #[component]
-fn AccountLoadingSkeleton() -> impl IntoView {
-    view! {
-        <div class="lg:grid-cols-[19rem_minmax(0,_1fr)] lg:gap-12 grid grid-cols-1 gap-7" aria-busy="true" aria-live="polite">
-            <div class="space-y-4">
-                <Skeleton class="h-28 w-full rounded-2xl" />
-                <div class="space-y-2">
-                    <Skeleton class="h-3 w-24" />
-                    <Skeleton class="h-3 w-32" />
-                    <Skeleton class="h-3 w-28" />
-                </div>
-                <div class="flex gap-2 pt-2">
-                    <Skeleton class="h-9 w-full" />
-                    <Skeleton class="h-9 w-full" />
-                    <Skeleton class="h-9 w-full" />
-                </div>
-            </div>
-            <div class="space-y-5">
-                <Skeleton class="h-8 w-40" />
-                <Skeleton class="h-4 w-full" />
-                <Skeleton class="h-4 w-11/12" />
-                <Skeleton class="h-32 w-full rounded-2xl" />
-                <Skeleton class="h-10 w-36" />
-            </div>
-        </div>
-    }
-}
-
-#[component]
 fn AccountBanner(message: Signal<Option<String>>, kind: &'static str) -> impl IntoView {
     view! {
         {move || message.get().map(|msg| view! {
@@ -409,7 +379,6 @@ pub fn AccountPage() -> impl IntoView {
     let session = AuthSession::use_ctx();
     let navigate = use_navigate();
 
-    let (loading, set_loading) = signal(true);
     let (load_error, set_load_error) = signal(false);
     let (auth_required, set_auth_required) = signal(false);
     let (user, set_user) = signal::<Option<UserResponse>>(None);
@@ -468,15 +437,10 @@ pub fn AccountPage() -> impl IntoView {
     let fetch_profile = {
         let api = api.clone();
         move |show_loading: bool| {
+            let _ = show_loading;
             let api = api.clone();
-            let started = if show_loading {
-                set_loading.set(true);
-                set_auth_required.set(false);
-                set_load_error.set(false);
-                Some(loading_started())
-            } else {
-                None
-            };
+            set_auth_required.set(false);
+            set_load_error.set(false);
             set_error.set(None);
             wasm_bindgen_futures::spawn_local(async move {
                 let mut result = api.me().await;
@@ -536,10 +500,6 @@ pub fn AccountPage() -> impl IntoView {
                             }
                         }
                     }
-                }
-                if let Some(started) = started {
-                    await_min_skeleton(started).await;
-                    set_loading.set(false);
                 }
             });
         }
@@ -1073,16 +1033,9 @@ pub fn AccountPage() -> impl IntoView {
                 </div>
 
                 <div class=format!("{ACCOUNT_SHELL} {ACCOUNT_CONTENT_Y} animate-fade-up")>
-                {move || if loading.get() {
+                {move || if load_error.get() && user.get().is_none() {
                     view! {
                         <div class=ACCOUNT_PANEL>
-                            <AccountLoadingSkeleton />
-                        </div>
-                    }.into_any()
-                } else if load_error.get() && user.get().is_none() {
-                    view! {
-                        <div class=ACCOUNT_PANEL>
-                            <AccountLoadingSkeleton />
                             <div class="flex justify-center items-center min-h-[280px] py-8 px-4">
                                 <div class="text-center w-full max-w-[26rem] animate-fade-up">
                                     <div class="w-13 h-13 rounded-2xl flex items-center justify-center text-sage bg-canvas border border-line mb-1.5 mx-auto mb-4" aria-hidden="true">

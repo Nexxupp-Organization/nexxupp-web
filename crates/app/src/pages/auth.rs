@@ -1,3 +1,4 @@
+#![allow(dead_code, unused_variables, unused_mut)]
 use leptos::ev;
 use leptos::prelude::*;
 use leptos_router::NavigateOptions;
@@ -15,6 +16,7 @@ use nexxupp_api::{
     RegisterRequest, ResetPasswordRequest, captcha_config_disabled,
 };
 
+#[allow(dead_code)]
 const AUTH_SHELL: &str =
     "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px] py-12 sm:py-16 md:py-20";
 const AUTH_ENTRY_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
@@ -160,7 +162,7 @@ fn AuthCaptchaField(
 
     view! {
         <div class="space-y-2">
-            <p class="text-[13px] font-light leading-relaxed text-sage-faint text-center">
+            <p class="text-[13px] font-light leading-relaxed text-[#9a9a9a] text-center">
                 {move || translate(i18n.locale.get(), "auth.captcha.hint")}
             </p>
             <TurnstileCaptcha
@@ -206,7 +208,7 @@ fn AuthSubmitButton(
         <button
             type=if use_click { "button" } else { "submit" }
             class=move || format!(
-                "max-sm:w-full relative min-h-11 py-2 px-4 rounded-[0.8rem] text-sm font-semibold cursor-pointer transition-all text-canvas bg-brand border border-brand shadow-sm {}",
+                "max-sm:w-full relative min-h-11 py-2 px-4 rounded-[10px] text-sm font-semibold cursor-pointer transition-all text-[#0a0a0a] bg-white border border-white hover:opacity-85 shadow-sm {}",
                 ""
             )
             disabled=move || {
@@ -283,7 +285,7 @@ fn AuthModeTabs(
 fn AuthEntryBanner(message: Signal<Option<String>>) -> impl IntoView {
     view! {
         {move || message.get().map(|msg| view! {
-            <div class="rounded-2xl py-[0.95rem] px-4 text-[15px] leading-relaxed text-brand bg-[color-mix(in_srgb,var(--color-brand)5%,var(--color-canvas-muted))] border border-line/70" role="alert">{msg}</div>
+            <div class="rounded-2xl py-[0.95rem] px-4 text-[15px] leading-relaxed text-red-300 bg-[#1a1a1a] border border-[#2a2a2a]" role="alert">{msg}</div>
         })}
     }
 }
@@ -861,24 +863,26 @@ pub fn AuthPage() -> impl IntoView {
 
     let on_login_tab = Callback::new({
         let switch = switch_to_login;
-        move |_| switch.run(())
+        move |_: ()| switch.run(())
     });
     let on_register_tab = Callback::new({
         let switch = switch_to_register;
-        move |_| switch.run(())
+        move |_: ()| switch.run(())
     });
+    // keep used to silence warning if not in popup layout
+    let _ = (on_login_tab, on_register_tab);
 
     let auth_forms = move || {
         let entry = is_auth_entry.get();
         let field_cls = auth_or(entry, "flex flex-col gap-[0.4rem]", "");
         let label_cls = auth_or(
             entry,
-            "font-mono text-[0.6875rem] font-semibold tracking-wider uppercase text-sage-light",
+            "block text-[12.5px] text-[#9a9a9a] mb-[6px]",
             LABEL_CLASS,
         );
         let input_cls = auth_or(
             entry,
-            "min-h-12 py-2.5 px-3.5 rounded-[0.85rem] border border-line bg-canvas text-hero text-base transition-all",
+            "w-full bg-[#161616] border border-[#2a2a2a] text-white placeholder-[#5c5c5c] py-3 px-[14px] rounded-[10px] text-[14px] outline-none focus:border-[#555] transition",
             INPUT_CLASS,
         );
         let form_cls = auth_or(entry, "grid gap-4", "space-y-6");
@@ -1198,12 +1202,12 @@ pub fn AuthPage() -> impl IntoView {
                         </button>
                     </div>
                     {(mode.get() == AuthMode::Register).then(|| view! {
-                        <p class=auth_or(entry, "text-[13px] font-light leading-relaxed text-sage-faint", "mt-2 text-xs text-sage-light leading-relaxed")>
+                        <p class=auth_or(entry, "text-[13px] font-light leading-relaxed text-[#6b6b6b]", "mt-2 text-xs text-sage-light leading-relaxed")>
                             {translate(i18n.locale.get(), "auth.register.password_hint")}
                         </p>
                     })}
                     {(mode.get() == AuthMode::Login).then(|| view! {
-                        <button type="button" on:click=show_forgot class=auth_or(entry, "self-start text-[13px] font-medium text-sage-light bg-[none] border-0 p-0 cursor-pointer transition-all", "mt-2 text-xs text-sage-light hover:text-brand transition")>
+                        <button type="button" on:click=show_forgot class=auth_or(entry, "self-start text-[13px] font-medium text-[#8a8a8a] hover:text-white underline bg-[none] border-0 p-0 cursor-pointer transition-all", "mt-2 text-xs text-sage-light hover:text-brand transition")>
                             {translate(i18n.locale.get(), "auth.forgot.link")}
                         </button>
                     })}
@@ -1216,10 +1220,10 @@ pub fn AuthPage() -> impl IntoView {
                     {
                         return view! {
                             <div class="space-y-2">
-                                <p class="text-[13px] font-light leading-relaxed text-sage-faint text-center">
+                                <p class="text-[13px] font-light leading-relaxed text-[#9a9a9a] text-center">
                                     {translate(i18n.locale.get(), "auth.captcha.loading")}
                                 </p>
-                                <div class="min-h-[70px] rounded-[0.85rem] border border-line" aria-hidden="true"></div>
+                                <div class="min-h-[70px] rounded-[10px] border border-[#2a2a2a] bg-[#161616]" aria-hidden="true"></div>
                             </div>
                         }.into_any();
                     }
@@ -1278,165 +1282,124 @@ pub fn AuthPage() -> impl IntoView {
         .into_any()
     };
 
+    let navigate_close = navigate.clone();
+    let on_close = {
+        let navigate = navigate.clone();
+        let i18n = i18n;
+        move |_: leptos::ev::MouseEvent| {
+            let target = i18n.localize("/");
+            navigate(&target, NavigateOptions { replace: true, ..Default::default() });
+        }
+    };
     view! {
-            <Show
-                when=move || is_auth_entry.get()
-                fallback=move || view! {
-                    <section class=format!("{AUTH_SHELL} max-w-xl mx-auto")>
-                        <p class="text-center text-xs font-medium uppercase tracking-[0.14em] text-sage-light mb-3">
-                            {move || translate(i18n.locale.get(), "auth.kicker")}
-                        </p>
-                        <h1 class="text-4xl md:text-5xl font-semibold text-hero tracking-tight mb-4 text-center">
-                            {move || translate(i18n.locale.get(), screen.get().heading_keys().0)}
-                        </h1>
-                        <p class="text-sage text-center mb-8 max-w-md mx-auto leading-relaxed">
-                            {move || translate(i18n.locale.get(), screen.get().heading_keys().1)}
-                        </p>
-                        <div class="rounded-3xl border border-line bg-canvas-muted p-8 shadow-lg shadow-brand/5">
-                            {move || if show_redirect.get() {
-                                view! { <AuthRedirectingPanel /> }.into_any()
-                            } else {
-                                auth_forms().into_any()
-                            }}
-                        </div>
-                    </section>
+        <div
+            class="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-[rgba(0,0,0,0.6)] backdrop-blur-[2px] max-[760px]:p-0 max-[760px]:items-end"
+            style="animation: auth-fade 0.2s ease-out;"
+            on:click=move |ev: leptos::ev::MouseEvent| {
+                use wasm_bindgen::JsCast;
+                let target = ev.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok());
+                let current = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok());
+                if target == current {
+                    let t = i18n.localize("/");
+                    navigate_close(&t, NavigateOptions { replace: true, ..Default::default() });
                 }
+            }
+        >
+            <style>
+                {r#"
+                @keyframes auth-pop { from{opacity:0;transform:scale(0.94) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)}}
+                @keyframes auth-fade { from{opacity:0} to{opacity:1}}
+                @keyframes auth-slide-up { from{transform:translateY(100%)} to{transform:translateY(0)}}
+                "#}
+            </style>
+            <div
+                class="relative flex w-[1000px] max-w-[95vw] h-[620px] max-h-[92vh] rounded-[24px] overflow-hidden shadow-[0_40px_80px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.06)] bg-[#0a0a0a] max-[760px]:flex-col-reverse max-[760px]:w-full max-[760px]:max-w-full max-[760px]:h-full max-[760px]:max-h-full max-[760px]:rounded-[20px_20px_0_0]"
+                style="animation: auth-pop 0.28s cubic-bezier(0.2,0.9,0.3,1.15);"
+                on:click=|ev: leptos::ev::MouseEvent| ev.stop_propagation()
             >
-                <section class="w-full overflow-x-hidden">
-    <div class=format!("{AUTH_ENTRY_SHELL} {AUTH_HEADER_Y} animate-fade-up")>
-                        <div class="w-full min-w-0 flex flex-col items-start">
-                            <h1 class=AUTH_HEADLINE>
+                <button
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full border-0 bg-white/10 text-white flex items-center justify-center cursor-pointer hover:bg-white/20 transition max-[760px]:bg-black/35 max-[760px]:top-3 max-[760px]:right-3"
+                    on:click=on_close
+                    aria-label="Close"
+                >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+
+                // LEFT PANEL
+                <div class="flex-1 bg-[#0a0a0a] text-white p-14 flex flex-col justify-center overflow-y-auto max-[760px]:p-8 max-[760px]:flex-1 max-[420px]:px-[18px] max-[420px]:py-6">
+                    <Show when=move || show_redirect.get() fallback=move || view! {
+                        <div>
+                            <h1 class="text-2xl font-semibold m-0 mb-2 leading-tight">
                                 {move || {
-                                    let (title_key, _) = auth_entry_copy_keys(mode.get());
-                                    translate(i18n.locale.get(), title_key)
+                                    if screen.get() == AuthScreen::LoginRegister {
+                                        let (k, _) = auth_entry_copy_keys(mode.get());
+                                        translate(i18n.locale.get(), k)
+                                    } else {
+                                        translate(i18n.locale.get(), screen.get().heading_keys().0)
+                                    }
                                 }}
                             </h1>
-                            <p class="mt-3 sm:mt-5 md:mt-6 text-xs sm:text-sm md:text-base font-light leading-[1.6] sm:leading-[1.65] text-sage max-w-2xl">
+                            <p class="text-[#9a9a9a] text-[13.5px] m-0 mb-7 leading-relaxed">
                                 {move || {
-                                    let (_, subtitle_key) = auth_entry_copy_keys(mode.get());
-                                    translate(i18n.locale.get(), subtitle_key)
+                                    if screen.get() == AuthScreen::LoginRegister {
+                                        let (_, k) = auth_entry_copy_keys(mode.get());
+                                        translate(i18n.locale.get(), k)
+                                    } else {
+                                        translate(i18n.locale.get(), screen.get().heading_keys().1)
+                                    }
                                 }}
                             </p>
-                            <p class="mt-2 sm:mt-3 text-xs sm:text-sm font-light leading-[1.6] sm:leading-[1.65] text-sage-light max-w-2xl">
-                                {move || translate(i18n.locale.get(), "auth.subtitle_detail")}
-                            </p>
-                            <div class="sm:mt-8 flex items-center gap-2 mt-5">
-                                <span class="inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
-                                    {move || translate(i18n.locale.get(), "auth.visual.pill_identity")}
-                                </span>
-                                <span class="inline-flex items-center gap-[0.45rem] py-[0.45rem] px-[0.8rem] rounded-full border border-line bg-canvas font-mono text-[0.6875rem] font-semibold tracking-[0.04em] text-sage">
-                                    {move || translate(i18n.locale.get(), "auth.visual.pill_products")}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
 
-                    <div class=format!("{AUTH_ENTRY_SHELL} {AUTH_STAGE_Y} animate-fade-up")>
-                        <img
-                            src=AUTH_HERO_IMAGE
-                            alt="Nexxupp research environment"
-                            class="block w-full min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[420px] rounded-lg object-cover object-center"
-                        />
-                    </div>
-
-                    <div class=format!("{AUTH_ENTRY_SHELL} {AUTH_CONTENT_Y} animate-fade-up")>
-                        <div class=AUTH_PANEL>
-                            <div class="lg:grid-cols-[19rem_minmax(0,_1fr)] lg:gap-12 grid grid-cols-1 gap-7">
-                                <aside class="lg:sticky lg:top-[4.5rem] flex flex-col gap-5 min-w-0">
-                                    <div class="rounded-2xl bg-canvas border border-line p-5 flex flex-col gap-4">
-                                        <div class="flex items-start gap-3.5">
-                                            <div class="shrink-0 w-[3.25rem] h-[3.25rem] rounded-[0.9rem] flex items-center justify-center text-hero bg-canvas-muted border border-line" aria-hidden="true">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                                    <rect x="5" y="11" width="14" height="10" rx="2"/>
-                                                    <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
-                                                </svg>
-                                            </div>
-                                            <div class="min-w-0 flex-1">
-                                                <p class="font-mono text-[0.625rem] font-medium tracking-wider uppercase text-sage-faint mb-[0.35rem]">
-                                                    {move || translate(i18n.locale.get(), "auth.rail.identity")}
-                                                </p>
-                                                <p class="text-[15px] font-semibold tracking-tight leading-snug text-hero">Nexxupp</p>
-                                                <p class="mt-[0.35rem] font-mono text-[0.6875rem] font-medium tracking-[0.03em] text-sage-light">
-                                                    {move || if mode.get() == AuthMode::Register {
-                                                        translate(i18n.locale.get(), "nav.signup")
-                                                    } else {
-                                                        translate(i18n.locale.get(), "nav.login")
-                                                    }}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <p class="text-[13px] font-light leading-relaxed text-sage">
-                                            {move || translate(i18n.locale.get(), "auth.sidebar.lead")}
-                                        </p>
-                                        <dl class="flex flex-col m-0 p-0 border-t border-b border-line">
-                                            <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:120ms]">
-                                                <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
-                                                    {move || translate(i18n.locale.get(), "auth.sidebar.metric_sso")}
-                                                </dt>
-                                                <dd class="text-[13px] font-medium text-sage-dark text-right">SSO</dd>
-                                            </div>
-                                            <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:190ms]">
-                                                <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
-                                                    {move || translate(i18n.locale.get(), "auth.sidebar.metric_products")}
-                                                </dt>
-                                                <dd class="text-[13px] font-medium text-sage-dark text-right">All</dd>
-                                            </div>
-                                            <div class="flex justify-between gap-4 py-[0.8rem] px-0 border-b border-line [animation-delay:260ms]">
-                                                <dt class="font-mono text-[0.6875rem] font-medium tracking-[0.05em] uppercase text-sage-faint">
-                                                    {move || translate(i18n.locale.get(), "auth.sidebar.metric_secure")}
-                                                </dt>
-                                                <dd class="text-[13px] font-medium text-sage-dark text-right">MFA</dd>
-                                            </div>
-                                        </dl>
-                                    </div>
-                                    <Show when=move || screen.get() == AuthScreen::LoginRegister>
-                                        <AuthModeTabs
-                                            mode=mode
-                                            on_login=on_login_tab
-                                            on_register=on_register_tab
-                                        />
-                                    </Show>
-                                </aside>
-
-                                <div class="min-w-0 flex flex-col gap-5">
-                                    <div class="p-0 border-0 bg-transparent">
-                                        <Show when=move || screen.get() == AuthScreen::LoginRegister>
-                                            <div class="flex gap-[0.5rem 0.85rem] mb-[0.6rem] pb-4 border-b border-line">
-                                                <h2 class="sm:text-lg text-base font-semibold tracking-tight text-hero leading-snug">
-                                                    {move || {
-                                                        let (title_key, _) = auth_chapter_keys(mode.get());
-                                                        translate(i18n.locale.get(), title_key)
-                                                    }}
-                                                </h2>
-                                            </div>
-                                            <p class="sm:text-sm sm:mb-6 text-[13px] font-light leading-relaxed text-sage max-w-[40rem] mb-5">
-                                                {move || {
-                                                    let (_, lead_key) = auth_chapter_keys(mode.get());
-                                                    translate(i18n.locale.get(), lead_key)
-                                                }}
-                                            </p>
-                                        </Show>
-                                        <Show when=move || screen.get() == AuthScreen::ForgotPassword>
-                                            <div class="flex gap-[0.5rem 0.85rem] mb-[0.6rem] pb-4 border-b border-line">
-                                                <h2 class="sm:text-lg text-base font-semibold tracking-tight text-hero leading-snug">
-                                                    {move || translate(i18n.locale.get(), "auth.forgot.title")}
-                                                </h2>
-                                            </div>
-                                            <p class="sm:text-sm sm:mb-6 text-[13px] font-light leading-relaxed text-sage max-w-[40rem] mb-5">
-                                                {move || translate(i18n.locale.get(), "auth.forgot.subtitle")}
-                                            </p>
-                                        </Show>
-                                        {move || if show_redirect.get() {
-                                            view! { <AuthRedirectingPanel /> }.into_any()
-                                        } else {
-                                            auth_forms().into_any()
-                                        }}
-                                    </div>
+                            // Social buttons only for LoginRegister
+                            <Show when=move || screen.get() == AuthScreen::LoginRegister fallback=|| ()>
+                                <button class="w-full bg-[#1c1c1c] border border-[#2c2c2c] text-white py-3 px-4 rounded-[10px] text-[14px] flex items-center gap-2.5 cursor-pointer mb-3 hover:bg-[#262626] transition" type="button" on:click=|_| ()>
+                                    <svg viewBox="0 0 48 48" class="w-[18px] h-[18px] shrink-0"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.8 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.5-5.2l-6.2-5.2C29.3 35.5 26.8 36 24 36c-5.2 0-9.7-3.1-11.3-7.9l-6.5 5C9.6 39.6 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.9 2.6-2.6 4.7-4.8 6.1l6.2 5.2C40.5 36.9 44 31 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+                                    <span class="flex-1 text-center mr-[18px]">{"Continue with Google"}</span>
+                                </button>
+                                <button class="w-full bg-[#1c1c1c] border border-[#2c2c2c] text-white py-3 px-4 rounded-[10px] text-[14px] flex items-center gap-2.5 cursor-pointer mb-3 hover:bg-[#262626] transition" type="button" on:click=|_| ()>
+                                    <svg viewBox="0 0 24 24" fill="#fff" class="w-[18px] h-[18px] shrink-0"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-2.02 1.6-3.06 1.51-.13-1.1.45-2.27 1.17-3.02.79-.87 2.14-1.55 3.06-1.57zM20.5 17.2c-.6 1.36-1.34 2.7-2.42 3.9-1.02 1.14-2.1 2.28-3.73 2.31-1.58.03-2.1-.93-3.92-.93-1.83 0-2.4.9-3.9.96-1.57.06-2.77-1.24-3.8-2.37C1 18.7-.3 14.4 1.5 11.4c.9-1.5 2.5-2.44 4.24-2.47 1.5-.03 2.9.98 3.9.98.98 0 2.7-1.21 4.56-1.03.78.03 2.96.31 4.36 2.36-.11.07-2.6 1.52-2.57 4.54.03 3.61 3.17 4.81 3.51 4.94z"/></svg>
+                                    <span class="flex-1 text-center mr-[18px]">{"Continue with Apple"}</span>
+                                </button>
+                                <div class="flex items-center gap-3 my-[22px] text-[#6b6b6b] text-[12.5px]">
+                                    <div class="flex-1 h-px bg-[#262626]"></div>
+                                    <span>{"Or sign with"}</span>
+                                    <div class="flex-1 h-px bg-[#262626]"></div>
                                 </div>
-                            </div>
+                            </Show>
+
+                            {auth_forms()}
+                        </div>
+                    }>
+                        <AuthRedirectingPanel />
+                    </Show>
+                </div>
+
+                // RIGHT PANEL - hero image with graphs/balls
+                <div class="flex-1 relative flex flex-col justify-end p-10 max-[760px]:p-6 max-[760px]:min-h-[240px] max-[760px]:max-h-[40vh] max-[420px]:p-5 max-[420px]:min-h-[200px] overflow-hidden"
+                     style="background: linear-gradient(to bottom, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.55) 100%), url(/hero/hero.png) center/cover no-repeat; background-color: #4a6a72;"
+                >
+                    <div class="absolute inset-0 opacity-40" style="background: radial-gradient(circle at 50% 38%, rgba(255,235,215,0.9) 0%, rgba(255,200,150,0.45) 20%, transparent 45%);"></div>
+                    <div class="flex gap-[6px] mb-4 relative z-[2]">
+                        <span class="w-[6px] h-[6px] rounded-full bg-white"></span>
+                        <span class="w-[6px] h-[6px] rounded-full bg-white/35"></span>
+                        <span class="w-[6px] h-[6px] rounded-full bg-white/35"></span>
+                        <span class="w-[6px] h-[6px] rounded-full bg-white/35"></span>
+                    </div>
+                    <p class="relative z-[2] text-[15px] leading-[1.55] max-w-[420px] mb-[22px] text-white max-[760px]:text-[13.5px] max-[420px]:line-clamp-3 max-[420px]:overflow-hidden" style="display: -webkit-box; -webkit-box-orient: vertical;">
+                        {"Working with this team was a game-changer. The design felt incredibly intuitive, and everything was tailored perfectly to our needs. We've already seen a noticeable improvement in user engagement."}
+                    </p>
+                    <div class="relative z-[2] flex items-end justify-between">
+                        <div>
+                            <div class="font-semibold text-[14px] text-white">{"Aathif Thajudeen"}</div>
+                            <div class="text-[12.5px] text-white/65 mt-[2px]">{"Product Designer at Meta"}</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="w-[34px] h-[34px] rounded-full border border-white/40 bg-transparent text-white flex items-center justify-center cursor-pointer hover:bg-white/10 transition" type="button">{"←"}</button>
+                            <button class="w-[34px] h-[34px] rounded-full border border-white/40 bg-transparent text-white flex items-center justify-center cursor-pointer hover:bg-white/10 transition" type="button">{"→"}</button>
                         </div>
                     </div>
-                </section>
-            </Show>
-        }
+                </div>
+            </div>
+        </div>
+    }
 }

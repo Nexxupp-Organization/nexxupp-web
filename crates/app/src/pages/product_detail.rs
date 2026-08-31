@@ -6,9 +6,7 @@ use leptos_router::params::Params;
 
 use crate::app_urls::calendar_app_url;
 use crate::components::RevealButton;
-use crate::components::ui::skeleton::Skeleton;
 use crate::i18n::{I18n, translate};
-use crate::soft_load::{await_min_skeleton, loading_started};
 use nexxupp_api::{ApiClient, ProductMediaKind, PublicProductDetail};
 
 const DETAIL_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
@@ -317,7 +315,6 @@ pub fn ProductDetailPage() -> impl IntoView {
     let api = expect_context::<ApiClient>();
     let params = use_params::<ProductParams>();
     let (product, set_product) = signal::<Option<PublicProductDetail>>(None);
-    let (loading, set_loading) = signal(true);
     let (not_found, set_not_found) = signal(false);
     let (load_error, set_load_error) = signal(false);
     let (reload_tick, set_reload_tick) = signal(0u32);
@@ -329,16 +326,13 @@ pub fn ProductDetailPage() -> impl IntoView {
             let slug = params.get().ok().and_then(|p| p.slug.clone());
             let Some(slug) = slug.filter(|s| !s.is_empty()) else {
                 set_not_found.set(true);
-                set_loading.set(false);
                 return;
             };
 
             let api = api.clone();
             let locale = i18n.locale.get().url_segment().to_string();
-            set_loading.set(true);
             set_not_found.set(false);
             set_load_error.set(false);
-            let started = loading_started();
 
             spawn_local(async move {
                 match api.catalog_product(&slug, &locale).await {
@@ -355,8 +349,6 @@ pub fn ProductDetailPage() -> impl IntoView {
                         set_load_error.set(true);
                     }
                 }
-                await_min_skeleton(started).await;
-                set_loading.set(false);
             });
         }
     });
@@ -376,16 +368,7 @@ pub fn ProductDetailPage() -> impl IntoView {
             </div>
 
             <div class=format!("{DETAIL_SHELL} space-y-8")>
-                {move || if loading.get() {
-                    view! {
-                        <div class="space-y-6" aria-busy="true">
-                            <Skeleton class="h-64 rounded-2xl" />
-                            <Skeleton class="h-10 w-2/5" />
-                            <Skeleton class="h-4 w-full max-w-2xl" />
-                            <Skeleton class="h-4 w-5/6 max-w-xl" />
-                        </div>
-                    }.into_any()
-                } else if not_found.get() {
+                {move || if not_found.get() {
                     view! {
                         <div class="text-center py-16 space-y-4">
                             <div class="w-16 h-16 mx-auto rounded-2xl bg-brand/10 text-brand flex items-center justify-center text-2xl font-semibold">
@@ -399,13 +382,7 @@ pub fn ProductDetailPage() -> impl IntoView {
                     }.into_any()
                 } else if load_error.get() {
                     view! {
-                        <div class="space-y-6 animate-fade-up">
-                            <div class="space-y-6" aria-busy="true">
-                                <Skeleton class="h-64 rounded-2xl" />
-                                <Skeleton class="h-10 w-2/5" />
-                                <Skeleton class="h-4 w-full max-w-2xl" />
-                                <Skeleton class="h-4 w-5/6 max-w-xl" />
-                            </div>
+                        <div class="animate-fade-up">
                             <div class="text-center py-10">
                                 <p class="text-sage">{translate(i18n.locale.get(), "products.error")}</p>
                                 <button

@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/api", "crates/core", "crates/calendar-widgets", "apps/web/web", "apps/web/calendar", "apps/tauri"]
-default-members = ["crates/app", "crates/api", "crates/core", "crates/calendar-widgets", "apps/web/web", "apps/web/calendar"]
+members = ["crates/app", "crates/api", "crates/core", "apps/web/web", "apps/web/calendar", "apps/tauri"]
+default-members = ["crates/app", "crates/api", "crates/core", "apps/web/web", "apps/web/calendar"]
 
 [workspace.package]
 version = "0.1.0"
@@ -37,7 +37,6 @@ base64 = "0.22"
 sha2 = "0.10"
 getrandom = { version = "0.2", features = ["js"] }
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
-leptos-webcomponent = { path = "../../../Downloads/multi-fw-crate/leptos-webcomponent" }
 
 [profile.release]
 opt-level = 3

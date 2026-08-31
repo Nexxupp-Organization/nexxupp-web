@@ -55,7 +55,7 @@ pub fn Hero() -> impl IntoView {
                         alt=move || translate(i18n.locale.get(), "home.hero.image_alt")
                         width="1200"
                         height="600"
-                        class="block h-auto w-full object-contain object-center"
+                        class="block w-full aspect-[21/9] object-cover object-center"
                     />
                 </div>
             </div>

@@ -68,7 +68,6 @@ use crate::api::{
 use crate::auth_session::AuthSession;
 use crate::i18n::{main_app_href, set_document_title, translate};
 use crate::oauth;
-use crate::soft_load::{await_min_skeleton, loading_started};
 
 const CALENDAR_SHELL: &str = "cal-nc-page";
 const CALENDAR_SHELL_GATES: &str = "w-full flex-1 overflow-y-auto";
@@ -255,7 +254,6 @@ pub fn CalendarPage() -> impl IntoView {
             }
             set_page_error.set(false);
             set_page_error_detail.set(String::new());
-            let started = loading_started();
             spawn_local(async move {
                 match svc.calendar_list(None).await {
                     Ok(mut list) => {
@@ -285,7 +283,6 @@ pub fn CalendarPage() -> impl IntoView {
                         toast_bus.error(format!("{e}"));
                     }
                 }
-                await_min_skeleton(started).await;
                 set_page_loading.set(false);
             });
         }

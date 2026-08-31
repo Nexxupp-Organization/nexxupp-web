@@ -1,10 +1,8 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
-use crate::components::ui::skeleton::Skeleton;
 use crate::components::{ProductCard, RevealButton};
 use crate::i18n::{I18n, translate};
-use crate::soft_load::{await_min_skeleton, loading_started};
 use nexxupp_api::{ApiClient, PublicProductsListResponse};
 
 const PRODUCTS_SHELL: &str = "w-full max-w-[1120px] mx-auto px-5 sm:px-6 md:px-8 lg:px-[22px]";
@@ -68,7 +66,6 @@ pub fn ProductsPage() -> impl IntoView {
     let i18n = I18n::use_ctx();
     let api = expect_context::<ApiClient>();
     let (catalog, set_catalog) = signal::<Option<PublicProductsListResponse>>(None);
-    let (loading, set_loading) = signal(true);
     let (load_error, set_load_error) = signal(false);
     let (reload_tick, set_reload_tick) = signal(0u32);
 
@@ -78,9 +75,7 @@ pub fn ProductsPage() -> impl IntoView {
             let _ = reload_tick.get();
             let api = api.clone();
             let locale = i18n.locale.get().url_segment().to_string();
-            set_loading.set(true);
             set_load_error.set(false);
-            let started = loading_started();
             spawn_local(async move {
                 match api.catalog_products(&locale).await {
                     Ok(response) => {
@@ -92,8 +87,6 @@ pub fn ProductsPage() -> impl IntoView {
                         set_load_error.set(true);
                     }
                 }
-                await_min_skeleton(started).await;
-                set_loading.set(false);
             });
         }
     });
@@ -114,38 +107,9 @@ pub fn ProductsPage() -> impl IntoView {
 
                 <div class=format!("{PRODUCTS_SHELL} {PRODUCTS_CONTENT_Y} animate-fade-up")>
                     <div class=PRODUCTS_PANEL>
-                        {move || if loading.get() {
+                        {move || if load_error.get() {
                             view! {
-                                <div class="flex flex-col gap-5" aria-busy="true">
-                                    {(0..2).map(|_| view! {
-                                        <div class="md:grid-cols-[minmax(220px,_280px)_minmax(0,_1fr)] md:items-stretch grid grid-cols-1 gap-0 p-0 rounded-[1.125rem] border border-line bg-canvas overflow-hidden transition-all opacity-60">
-                                            <Skeleton class="min-h-44 md:min-h-full !rounded-none" />
-                                            <div class="space-y-3 p-5 md:p-7">
-                                                <Skeleton class="h-4 w-16 rounded-full" />
-                                                <Skeleton class="h-7 w-2/5" />
-                                                <Skeleton class="h-4 w-3/5" />
-                                                <Skeleton class="h-4 w-full max-w-md" />
-                                            </div>
-                                        </div>
-                                    }).collect_view()}
-                                </div>
-                            }.into_any()
-                        } else if load_error.get() {
-                            view! {
-                                <div class="space-y-8 animate-fade-up">
-                                    <div class="flex flex-col gap-5" aria-busy="true">
-                                        {(0..2).map(|_| view! {
-                                            <div class="md:grid-cols-[minmax(220px,_280px)_minmax(0,_1fr)] md:items-stretch grid grid-cols-1 gap-0 p-0 rounded-[1.125rem] border border-line bg-canvas overflow-hidden transition-all opacity-60">
-                                                <Skeleton class="min-h-44 md:min-h-full !rounded-none" />
-                                                <div class="space-y-3 p-5 md:p-7">
-                                                    <Skeleton class="h-4 w-16 rounded-full" />
-                                                    <Skeleton class="h-7 w-2/5" />
-                                                    <Skeleton class="h-4 w-3/5" />
-                                                    <Skeleton class="h-4 w-full max-w-md" />
-                                                </div>
-                                            </div>
-                                        }).collect_view()}
-                                    </div>
+                                <div class="animate-fade-up">
                                     <div class="text-center py-[3.5rem] px-4 rounded-2xl bg-[color-mix(in_srgb,var(--color-canvas)70%,transparent)]">
                                         <p>{translate(i18n.locale.get(), "products.error")}</p>
                                         <button

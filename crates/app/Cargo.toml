@@ -15,8 +15,6 @@ nexxupp-core = { path = "../core" }
 
 leptos.workspace = true
 leptos_router.workspace = true
-leptos_ui.workspace = true
-tw_merge.workspace = true
 console_error_panic_hook.workspace = true
 web-sys.workspace = true
 serde.workspace = true

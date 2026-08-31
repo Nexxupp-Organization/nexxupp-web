@@ -2,7 +2,6 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::components::A;
 
-use crate::components::ui::skeleton::Skeleton;
 use crate::components::{CtaBanner, RevealButton};
 use crate::i18n::{I18n, translate};
 use nexxupp_api::{ApiClient, PostSummaryResponse};
@@ -176,7 +175,6 @@ fn CompanyNews() -> impl IntoView {
     let i18n = I18n::use_ctx();
     let api = expect_context::<ApiClient>();
     let (posts, set_posts) = signal::<Option<Vec<PostSummaryResponse>>>(None);
-    let (loading, set_loading) = signal(true);
     let (load_error, set_load_error) = signal(false);
     let (reload_tick, set_reload_tick) = signal(0u32);
 
@@ -185,7 +183,6 @@ fn CompanyNews() -> impl IntoView {
         let _ = i18n.locale.get();
         let locale = i18n.locale.get().api_locale().to_string();
         let api = api.clone();
-        set_loading.set(true);
         set_load_error.set(false);
         spawn_local(async move {
             match api.news_posts(1, 100, &locale).await {
@@ -204,7 +201,6 @@ fn CompanyNews() -> impl IntoView {
                     set_load_error.set(true);
                 }
             }
-            set_loading.set(false);
         });
     });
 
@@ -220,34 +216,9 @@ fn CompanyNews() -> impl IntoView {
             </div>
 
             {move || {
-                if loading.get() {
+                if load_error.get() {
                     view! {
-                        <div class="sm:grid-cols-[repeat(2,_minmax(0,_1fr))] sm:gap-[1.75rem_1.5rem] lg:grid-cols-[repeat(3,_minmax(0,_1fr))] lg:gap-[2rem_1.75rem] grid grid-cols-[minmax(0,_1fr)] gap-7" aria-busy="true">
-                            {(0..3).map(|_| view! {
-                                <div class="flex h-full min-w-0 flex-col">
-                                    <Skeleton class="mb-4 aspect-[2/1] rounded-lg" />
-                                    <div class="space-y-2.5">
-                                        <Skeleton class="h-2 w-14" />
-                                        <Skeleton class="h-4 w-full" />
-                                    </div>
-                                </div>
-                            }).collect_view()}
-                        </div>
-                    }.into_any()
-                } else if load_error.get() {
-                    view! {
-                        <div class="space-y-8 animate-fade-up">
-                            <div class="sm:grid-cols-[repeat(2,_minmax(0,_1fr))] sm:gap-[1.75rem_1.5rem] lg:grid-cols-[repeat(3,_minmax(0,_1fr))] lg:gap-[2rem_1.75rem] grid grid-cols-[minmax(0,_1fr)] gap-7" aria-busy="true">
-                                {(0..3).map(|_| view! {
-                                    <div class="flex h-full min-w-0 flex-col">
-                                        <Skeleton class="mb-4 aspect-[2/1] rounded-lg" />
-                                        <div class="space-y-2.5">
-                                            <Skeleton class="h-2 w-14" />
-                                            <Skeleton class="h-4 w-full" />
-                                        </div>
-                                    </div>
-                                }).collect_view()}
-                            </div>
+                        <div class="animate-fade-up">
                             <div class="rounded-xl px-6 py-10 text-center text-[15px] text-body">
                                 {translate(i18n.locale.get(), "news.error")}
                                 <div class="mt-5">

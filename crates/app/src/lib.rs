@@ -9,4 +9,3 @@ pub mod auth_session;
 pub mod components;
 pub mod i18n;
 pub mod pages;
-pub mod soft_load;

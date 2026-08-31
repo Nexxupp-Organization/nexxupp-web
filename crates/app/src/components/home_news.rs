@@ -5,9 +5,7 @@ use leptos::task::spawn_local;
 use leptos_router::components::A;
 
 use crate::components::RevealButton;
-use crate::components::ui::skeleton::Skeleton;
 use crate::i18n::{I18n, translate};
-use crate::soft_load::{await_min_skeleton, loading_started};
 use nexxupp_api::{ApiClient, HomePostsResponse, HomeShelfSlot, PostSummaryResponse};
 
 const HOME_SLOTS: usize = 6;
@@ -155,30 +153,10 @@ fn NewsGrid(slots: Vec<HomeShelfSlot>) -> impl IntoView {
 }
 
 #[component]
-fn NewsGridSkeleton() -> impl IntoView {
-    view! {
-        <div class="grid grid-cols-2 gap-3 md:hidden" aria-hidden="true">
-            <Skeleton class="col-span-2 min-h-[280px] rounded-xl" />
-            <Skeleton class="aspect-square rounded-lg" />
-            <Skeleton class="aspect-square rounded-lg" />
-        </div>
-        <div class="home-news-parent hidden md:grid" aria-hidden="true">
-            <div class="div1"><div class="div1-sticky"><Skeleton class="w-full h-full rounded-xl" /></div></div>
-            <div class="div2"><Skeleton class="w-full h-full rounded-lg" /></div>
-            <div class="div3"><Skeleton class="w-full h-full rounded-lg" /></div>
-            <div class="div4"><Skeleton class="w-full h-full rounded-lg" /></div>
-            <div class="div5"><Skeleton class="w-full h-full rounded-lg" /></div>
-            <div class="div6"><Skeleton class="w-full h-full rounded-lg" /></div>
-        </div>
-    }
-}
-
-#[component]
 pub fn HomeNewsSpotlight() -> impl IntoView {
     let i18n = I18n::use_ctx();
     let api = expect_context::<ApiClient>();
     let (feed, set_feed) = signal::<Option<HomePostsResponse>>(None);
-    let (loading, set_loading) = signal(true);
     let (load_error, set_load_error) = signal(false);
     let (reload_tick, set_reload_tick) = signal(0u32);
 
@@ -188,9 +166,7 @@ pub fn HomeNewsSpotlight() -> impl IntoView {
             let _ = reload_tick.get();
             let api = api.clone();
             let locale = i18n.locale.get().url_segment().to_string();
-            set_loading.set(true);
             set_load_error.set(false);
-            let started = loading_started();
 
             spawn_local(async move {
                 match api.news_home(&locale).await {
@@ -204,8 +180,6 @@ pub fn HomeNewsSpotlight() -> impl IntoView {
                         set_load_error.set(true);
                     }
                 }
-                await_min_skeleton(started).await;
-                set_loading.set(false);
             });
         }
     });
@@ -379,12 +353,9 @@ pub fn HomeNewsSpotlight() -> impl IntoView {
 
             <div class=format!("relative z-10 {SHELL} {STAGE_Y}")>
                 {move || {
-                    if loading.get() {
-                        view! { <NewsGridSkeleton /> }.into_any()
-                    } else if load_error.get() {
+                    if load_error.get() {
                         view! {
-                            <div class="space-y-8 animate-fade-up">
-                                <NewsGridSkeleton />
+                            <div class="animate-fade-up">
                                 <div class="rounded-xl px-6 py-16 text-center text-[15px] text-body">
                                     {translate(i18n.locale.get(), "news.error")}
                                     <div class="mt-5">
