@@ -1,0 +1,85 @@
+.hero {
+  background: #000;
+  color: #fff;
+  font-family: "Nunito", "Helvetica Neue", Arial, sans-serif;
+}
+
+.heroInner {
+  max-width: 1332px;
+  margin: 0 auto;
+  /* Navbar already offsets content with a 61px spacer; this tops up
+     past the reference rhythm for breathing room above the headline. */
+  padding: 80px 20px 32px;
+}
+
+.heroTop {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: end;
+}
+
+.heroTop h1 {
+  font-family: "Nunito", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  /* Capped so the manual break holds as exactly two lines: line 2 is
+     the longer line, and anything larger wraps it a second time. */
+  font-size: clamp(2.4rem, 5vw, 2.85rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  max-width: 680px;
+}
+
+.heroTop h1 a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.heroTop h1 a:hover {
+  text-decoration-thickness: 5px;
+}
+
+.heroTop p {
+  font-size: 1rem;
+  line-height: 1.55;
+  max-width: 680px;
+}
+
+.panel {
+  margin-top: 48px;
+  height: 460px;
+  border: 1px solid #1f1f1f;
+  border-radius: 22px;
+  background: #080808;
+  overflow: hidden;
+  position: relative;
+}
+
+.panel canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (max-width: 800px) {
+  .heroInner {
+    padding-top: 40px;
+  }
+
+  .heroTop {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .panel {
+    margin-top: 32px;
+    height: 300px;
+  }
+}
+
+.heroTop h1 a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}

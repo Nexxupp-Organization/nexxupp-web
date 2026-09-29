@@ -1,0 +1,348 @@
+/* ————————————————————————————————
+   Nexxupp Auth — built from the Navbar's design language.
+   Panel = results dropdown (#131315, 16px radius, 6px rhythm).
+   Inputs = search bar (#0d0d0d, #2e2e2e border).
+   Labels = rail titles (12px uppercase muted).
+   Primary action = Try button (#1f1f1f → #2b2b2b).
+   Mode switch = tabs (muted → white + 1px underline).
+   Shared by AuthPage, ResetPassword, VerifyEmail, TurnstileWidget.
+———————————————————————————————— */
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background:
+    radial-gradient(640px 320px at 50% -60px, rgba(245, 179, 1, 0.07), transparent 70%),
+    #000;
+  color: #fff;
+}
+
+.card {
+  --line: #2e2e2e;
+  --surface: #0d0d0d;
+  --panel: #131315;
+  --muted: #a3a3a3;
+  --icon: #b5b5b5;
+  --active: #1f1f1f;
+  --active-hover: #2b2b2b;
+  --err: #f2555a;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  background: #000;
+  color: #fff;
+}
+
+.left {
+  width: min(400px, 100%);
+}
+
+/* Panel — the results-dropdown treatment. */
+.form {
+  width: 100%;
+  padding: 28px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.brand {
+  display: block;
+  margin-bottom: 20px;
+  line-height: 0;
+}
+
+.brand img {
+  display: block;
+  height: 15px;
+  width: auto;
+  opacity: 0.85;
+}
+
+/* Mode switch — the tab treatment. */
+.tabs {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tab[aria-current="page"] {
+  color: #fff;
+  box-shadow: inset 0 -1px 0 #fff;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Signature full-stop — the one amber character on the page. */
+.title::after {
+  content: ".";
+  color: #f5b301;
+}
+
+.sub {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Fields — the search-bar treatment, labels like rail titles. */
+.field {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.opt {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.field input {
+  width: 100%;
+  height: 52px;
+  padding: 0 44px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: #fff;
+  font-size: 14.5px;
+  outline: none;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+}
+
+.field input:focus {
+  border-color: rgba(245, 179, 1, 0.65);
+}
+
+.field input.err {
+  border-color: var(--err);
+}
+
+.eye {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--icon);
+  cursor: pointer;
+}
+
+.eye:hover {
+  color: #fff;
+}
+
+.eye svg {
+  width: 16px;
+  height: 16px;
+}
+
+.msg,
+.formError,
+.info {
+  margin: 2px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.msg,
+.formError {
+  color: var(--err);
+}
+
+.msg {
+  margin: 8px 2px 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.info {
+  color: var(--muted);
+}
+
+.captcha {
+  display: flex;
+  justify-content: center;
+  min-height: 65px;
+  margin: 2px 0 10px;
+}
+
+/* Primary action — the Try-button treatment. */
+.signin,
+.signinLink {
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--active);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+.signin {
+  display: inline-flex;
+  gap: 10px;
+  height: 48px;
+  cursor: pointer;
+}
+
+.signinLink {
+  display: flex;
+  min-height: 48px;
+  padding: 12px;
+  text-decoration: none;
+  text-align: center;
+}
+
+.signin:hover:not(:disabled),
+.signinLink:hover {
+  background: var(--active-hover);
+}
+
+.signin:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+}
+
+/* Inline text actions — the plain navbar-link treatment. */
+.reset,
+.textBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.reset:hover,
+.textBtn:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.reset:disabled,
+.textBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.reset {
+  display: inline-block;
+  margin: 2px 0 16px 2px;
+}
+
+/* Centered footer rows (resend, back-links). */
+.foot {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.foot .textBtn {
+  margin-left: 6px;
+}
+
+/* One-time recovery code (register success). */
+.codeWarn {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #fff;
+}
+
+.codeBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 6px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  word-break: break-all;
+  user-select: all;
+}
+
+.copyBtn {
+  flex: none;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--active);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+
+.copyBtn:hover {
+  background: var(--active-hover);
+}
+
+.otp {
+  text-align: center !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 20px !important;
+  letter-spacing: 0.45em !important;
+  text-indent: 0.45em;
+}
