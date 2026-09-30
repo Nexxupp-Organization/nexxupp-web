@@ -35,10 +35,35 @@ function draw(
   }
 }
 
-export default function Hero() {
+interface HeroProps {
+  titleLines?: React.ReactNode[];
+  subtitle?: React.ReactNode;
+  media?: React.ReactNode;
+  belowHeader?: React.ReactNode;
+}
+
+export default function Hero({
+  titleLines = [
+    <a key="1" href="#research">Researching</a>,
+    " and ",
+    <a key="2" href="#products">building</a>,
+    " AI",
+    <br />,
+    "for a more dependable future",
+  ],
+  subtitle = (
+    <>
+      AI will transform the world. We are building toward a future where
+      that transformation benefits everyone.
+    </>
+  ),
+  media,
+  belowHeader,
+}: HeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (media) return;
     // Asserted once after the guards: closures below capture these, so
     // they need non-null declared types (control-flow narrowing alone
     // does not persist into nested function scopes here).
@@ -82,25 +107,18 @@ export default function Hero() {
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [media]);
 
   return (
     <section className={styles.hero}>
       <div className={styles.heroInner}>
         <div className={styles.heroTop}>
-          <h1>
-            <a href="#research">Researching</a> and{" "}
-            <a href="#products">building</a> AI
-            <br />
-            for a more dependable future
-          </h1>
-        <p>
-          AI will transform the world. We are building toward a future where
-          that transformation benefits everyone.
-        </p>
+          <h1>{titleLines}</h1>
+        <p>{subtitle}</p>
         </div>
+        {belowHeader}
         <div className={styles.panel}>
-          <canvas ref={canvasRef} aria-hidden="true" />
+          {media ?? <canvas ref={canvasRef} aria-hidden="true" />}
         </div>
       </div>
     </section>

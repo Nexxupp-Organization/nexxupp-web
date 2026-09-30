@@ -1,0 +1,138 @@
+.wrap {
+  position: relative;
+  display: inline-block;
+  margin: 28px 0 0;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+  padding: 9px 18px;
+  background: transparent;
+  border: 1px solid #2a2a2a;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.trigger:hover {
+  border-color: #525252;
+  background: #0a0a0a;
+}
+
+.trigger:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 260px;
+  max-width: min(420px, calc(100vw - 40px));
+  max-height: min(320px, 60vh);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: #080808;
+  border: 1px solid #2e2e2e;
+  border-radius: 16px;
+  padding: 6px;
+  z-index: 50;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.dropdown::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover,
+.item[data-active="true"] {
+  background: #1a1a1a;
+}
+
+.item:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+.itemText {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.check {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  color: #a3a3a3;
+}
+
+.skRow {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+}
+
+.sk {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    #1f1f1f 25%,
+    #2b2b2b 50%,
+    #1f1f1f 75%
+  );
+  background-size: 200% 100%;
+  border-radius: 6px;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skLine {
+  width: 45%;
+  height: 14px;
+}
+
+.noResults {
+  padding: 12px;
+  color: #a3a3a3;
+  font-size: 14px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

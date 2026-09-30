@@ -1,0 +1,177 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import Reveal from "@/components/Reveal/Reveal";
+import Footer from "@/components/Footer/Footer";import {
+  getNewsPostBySlug,
+  getNewsPosts,
+  getNewsPostsByTag,
+} from "@/features/news/api";
+import type { NewsPost, NewsPostSummary } from "@/features/news/types";
+import { ApiError } from "@/lib/api-client";
+import styles from "./page.module.css";
+
+const REVALIDATE = 60;
+
+type Params = { slug: string };
+
+/**
+ * Resolve a `/news/[slug]` param to a full post.
+ * The public API looks posts up by slug, but existing links
+ * (grids, hero, navbar) use the post ID — so fall back to
+ * matching the ID through the paginated list, then load by slug.
+ */
+async function resolvePost(ref: string): Promise<NewsPost | null> {
+  try {
+    return await getNewsPostBySlug(ref, {}, { next: { revalidate: REVALIDATE } });
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 404) throw e;
+  }
+  const list = await getNewsPosts(
+    { per_page: 100 },
+    { next: { revalidate: REVALIDATE } }
+  );
+  const match = list.posts.find((p) => p.id === ref);
+  if (!match) return null;
+  try {
+    return await getNewsPostBySlug(match.slug, {}, { next: { revalidate: REVALIDATE } });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+async function relatedPosts(post: NewsPost): Promise<NewsPostSummary[]> {
+  const opts = { next: { revalidate: REVALIDATE } } as const;
+  try {
+    const res = post.tag
+      ? await getNewsPostsByTag(post.tag.slug, { per_page: 4 }, opts)
+      : await getNewsPosts({ per_page: 4 }, opts);
+    return res.posts.filter((p) => p.id !== post.id).slice(0, 3);
+  } catch {
+    return [];
+  }
+}
+
+function formatDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await resolvePost(slug).catch(() => null);
+  if (!post) return { title: "Post not found" };
+  const title = post.seo_title || post.title;
+  const description = post.seo_description || post.excerpt || undefined;
+  const images = post.og_image || post.cover_image ? [post.og_image ?? post.cover_image!] : undefined;
+  return {
+    title,
+    description,
+    openGraph: { title, description, images },
+  };
+}
+
+export default async function NewsPostPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
+  const { slug } = await params;
+  const post = await resolvePost(slug).catch(() => null);
+  if (!post) notFound();
+
+  const published = formatDate(post.published_at);
+  const meta = [published, `${post.read_time_minutes} min read`].filter(
+    (v): v is string => Boolean(v)
+  );
+  const related = await relatedPosts(post);
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.hero}>
+        <Link href="/news" className={styles.back}>
+          ← All news
+        </Link>
+        <Reveal>
+          {post.tag?.name && (
+            <span className={styles.tag}>{post.tag.name}</span>
+          )}
+          <h1 className={styles.title}>{post.title}</h1>
+          {post.excerpt && <p className={styles.lede}>{post.excerpt}</p>}
+          <p className={styles.meta}>{meta.join(" · ")}</p>
+        </Reveal>
+        {post.cover_image && (
+          <Reveal delay={0.15} className={styles.coverWrap}>
+            <img className={styles.cover} src={post.cover_image} alt="" />
+          </Reveal>
+        )}
+      </div>
+
+      <article className={styles.body}>
+        <Markdown remarkPlugins={[remarkGfm]}>{post.content}</Markdown>
+      </article>
+
+      {related.length > 0 && (
+        <section className={styles.related}>
+          <h2 className={styles.relatedTitle}>
+            More{post.tag?.name ? ` in ${post.tag.name}` : " stories"}
+          </h2>
+          <div className={styles.grid}>
+            {related.map((rel) => (
+              <Link
+                key={rel.id}
+                href={`/news/${rel.id}`}
+                className={styles.card}
+              >
+                <div className={styles.thumbWrapper}>
+                  {rel.cover_image ? (
+                    <img
+                      className={styles.thumbImg}
+                      src={rel.cover_image}
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className={styles.thumbFallback} aria-hidden="true" />
+                  )}
+                  {rel.tag?.name && (
+                    <span className={styles.cardTag}>{rel.tag.name}</span>
+                  )}
+                </div>
+                <div className={styles.cardBody}>
+                  <h3>{rel.title}</h3>
+                  <p className={styles.cardMeta}>
+                    {rel.read_time_minutes} min read
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {post.structured_data && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(post.structured_data),
+          }}
+        />
+      )}
+      <Footer />
+    </main>
+  );
+}

@@ -1,0 +1,266 @@
+.section {
+  max-width: 1332px;
+  margin: 0 auto;
+  padding: 48px 20px 100px;
+  background: #000;
+  color: #fff;
+  font-family: "Nunito", "Helvetica Neue", Arial, sans-serif;
+}
+
+.head {
+  margin-bottom: 40px;
+}
+
+.head h2 {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  background: linear-gradient(135deg, #fff 0%, #a3a3a3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 2.4fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Feature panel — sticky while the cards scroll past. Clears the 61px
+   fixed navbar plus the reference 20px offset. */
+.main {
+  position: sticky;
+  top: 81px;
+  height: calc(100vh - 162px);
+  min-height: 420px;
+  background: #080808;
+  container-type: size;
+  border: 1px solid #1f1f1f;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.main h2 {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 48px;
+  color: #fff;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(2rem, 4.5vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Flying balls — each drifts on X and Y with different timings, so
+   paths are smooth curves that never stop or jerk. Pure CSS. */
+.balls {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ball {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  animation: sway-x var(--t1) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  animation-delay: var(--p1);
+  will-change: transform;
+}
+
+.ball i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.35), transparent 42%),
+    var(--c);
+  animation: sway-y var(--t2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  animation-delay: var(--p2);
+  will-change: transform;
+}
+
+@keyframes sway-x {
+  from {
+    transform: translate3d(calc(var(--ax) * -1), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--ax), 0, 0);
+  }
+}
+
+@keyframes sway-y {
+  from {
+    transform: translate3d(0, calc(var(--ay) * -1), 0);
+  }
+  to {
+    transform: translate3d(0, var(--ay), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ball,
+  .ball i {
+    animation: none;
+  }
+}
+
+/* Cards — enhanced design with tag overlay, better hierarchy. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.card {
+  color: inherit;
+  text-decoration: none;
+  display: block;
+  background: #0a0a0a;
+  border: 1px solid #1f1f1f;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  border-color: #333;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.thumbWrapper {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.thumb,
+.thumbImg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.card:hover .thumb,
+.card:hover .thumbImg {
+  transform: scale(1.03);
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 2.6rem;
+}
+
+.tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+
+.content {
+  padding: 16px 16px 20px;
+}
+
+.card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.meta {
+  font-size: 0.85rem;
+  margin-top: 8px;
+  color: #737373;
+}
+
+.card:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Loading skeletons */
+.skCard {
+  display: flex;
+  flex-direction: column;
+  background: #0a0a0a;
+  border: 1px solid #1f1f1f;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.skThumb,
+.skTitle,
+.skLine {
+  display: block;
+  background: linear-gradient(90deg, #1f1f1f 25%, #2b2b2b 50%, #1f1f1f 75%);
+  background-size: 200% 100%;
+  border-radius: 6px;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skThumb {
+  aspect-ratio: 16 / 9;
+}
+
+.skTitle {
+  width: 70%;
+  height: 16px;
+  margin: 16px 16px 8px;
+}
+
+.skLine {
+  width: 40%;
+  height: 12px;
+  margin: 0 16px 16px;
+}
+
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .main {
+    position: relative;
+    top: 0;
+    height: 320px;
+    min-height: 0;
+  }
+
+  .side {
+    gap: 16px;
+  }
+}

@@ -162,7 +162,7 @@
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  background: #131315;
+  background: #080808;
   border: 1px solid #2e2e2e;
   border-radius: 16px;
   padding: 6px;
@@ -191,7 +191,7 @@
 }
 
 .resultItem[data-active="true"] {
-  background: #1f1f1f;
+  background: #1a1a1a;
 }
 
 .resultThumb {
@@ -419,8 +419,9 @@
   top: 12px;
   width: 133px;
   height: 38px;
+  border: 1px solid #2e2e2e;
   border-radius: 7px;
-  background: #1f1f1f;
+  background: #080808;
   color: #fff;
   text-align: center;
   line-height: 38px;

@@ -4,16 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { getNewsPosts, getNewsPostsByTag, searchNewsPosts } from "@/features/news/api";
 import type { NewsPostSummary } from "@/features/news/types";
 import { readSession } from "@/features/auth/session";
 import styles from "./Navbar.module.css";
 
 const TABS = [
-  { label: "Home", type: "photo", className: styles.t1 },
-  { label: "Company", type: "illustration", className: styles.t2 },
-  { label: "News", type: "3d", className: styles.t3 },
+  { label: "Home", href: "/", className: styles.t1 },
+  { label: "Products", href: "/products", className: styles.t2 },
+  { label: "News", href: "/news", className: styles.t3 },
 ] as const;
 
 const MODES = [
@@ -94,8 +94,8 @@ function SkeletonRows({ count = 3 }: { count?: number }) {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [active, setActive] = useState(0);
-  const [activeTab, setActiveTab] = useState(0);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
@@ -210,10 +210,10 @@ export default function Navbar() {
     };
   }, []);
 
-  function choose(title: string) {
-    setQuery(title);
+  function choose(row: PreviewRow) {
     setOpen(false);
     inputRef.current?.blur();
+    router.push(`/news/${row.id}`);
   }
 
   function onInputKeyDown(e: React.KeyboardEvent) {
@@ -227,7 +227,7 @@ export default function Navbar() {
         displayed.length ? (h - 1 + displayed.length) % displayed.length : 0
       );
     } else if (e.key === "Enter") {
-      if (open && displayed[highlight]) choose(displayed[highlight].title);
+      if (open && displayed[highlight]) choose(displayed[highlight]);
     } else if (e.key === "Escape") {
       setOpen(false);
       inputRef.current?.blur();
@@ -239,7 +239,7 @@ export default function Navbar() {
   return (
     <>
       <header className={styles.nav}>
-      <a className={styles.logo} href="#" aria-label="Nexxupp home">
+      <Link className={styles.logo} href="/" aria-label="Nexxupp home">
         <Image
           src="/nexxupp-logo.png"
           alt="Nexxupp logo"
@@ -247,29 +247,24 @@ export default function Navbar() {
           height={87}
           priority
         />
-      </a>
+      </Link>
 
       {TABS.map((tab, i) => (
-        <a
+        <Link
           key={tab.label}
-          className={`${styles.tab} ${tab.className} ${i === activeTab ? styles.active : ""}`}
-          href="#"
-          aria-current={i === activeTab ? "page" : undefined}
-          onClick={(e) => {
-            e.preventDefault();
-            setActiveTab(i);
-            setHighlight(0);
-          }}
+          href={tab.href}
+          className={`${styles.tab} ${tab.className} ${pathname === tab.href ? styles.active : ""}`}
+          aria-current={pathname === tab.href ? "page" : undefined}
         >
           {tab.label}
-          {i === activeTab && (
+          {pathname === tab.href && (
             <motion.span
               layoutId="tab-underline"
               className={styles.underline}
               transition={{ type: "spring", stiffness: 400, damping: 40 }}
             />
           )}
-        </a>
+        </Link>
       ))}
 
       <div className={styles.search} ref={searchRef}>
@@ -373,7 +368,7 @@ export default function Navbar() {
                     data-active={i === highlight}
                     onMouseEnter={() => setHighlight(i)}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => choose(row.title)}
+                    onClick={() => choose(row)}
                   >
                     {row.cover ? (
                       <Image
@@ -421,7 +416,7 @@ export default function Navbar() {
                             className={styles.railCard}
                             onMouseEnter={() => setHighlight(-1)}
                             onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => choose(row.title)}
+                            onClick={() => choose(row)}
                           >
                             {row.cover ? (
                               <Image
