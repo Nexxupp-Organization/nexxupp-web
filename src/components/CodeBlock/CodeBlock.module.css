@@ -1,0 +1,174 @@
+.block {
+  width: 100%;
+  margin: 1.6em 0;
+  overflow: hidden;
+  background: #0d0d0d;
+  border: 1px solid #242424;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.header {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+  background: #111;
+  border-bottom: 1px solid #242424;
+}
+
+.language {
+  color: #8b8b8b;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.copy {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #888;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.expand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #888;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.expand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.expand svg {
+  width: 14px;
+  height: 14px;
+}
+
+.copy:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+.container {
+  display: flex;
+  overflow-x: auto;
+}
+
+.gutter {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 18px 18px;
+  color: #444;
+  text-align: right;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  user-select: none;
+  border-right: 1px solid #181818;
+}
+
+/* Plain (diagram) blocks — beats `.body pre` / `.body code` specificity. */
+.block .code {
+  margin: 0;
+  padding: 18px 20px;
+  min-width: max-content;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  color: #d4d4d4;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.block .codeInner {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+
+/* Enlarged code inside the zoom popup. */
+.zoomBody {
+  min-width: max-content;
+}
+
+.zoomCode {
+  margin: 0;
+  color: #d4d4d4;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre;
+}
+
+.zoomCode code {
+  font-family: inherit;
+}
+
+.container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.container::-webkit-scrollbar-track {
+  background: #0d0d0d;
+}
+
+.container::-webkit-scrollbar-thumb {
+  background: #292929;
+  border-radius: 999px;
+}
+
+.container::-webkit-scrollbar-thumb:hover {
+  background: #3a3a3a;
+}
+
+@media (max-width: 600px) {
+  .block {
+    border-radius: 9px;
+  }
+
+  .block .code,
+  .gutter {
+    font-size: 12px;
+  }
+}

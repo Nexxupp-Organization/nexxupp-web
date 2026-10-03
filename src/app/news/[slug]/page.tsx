@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Markdown from "react-markdown";
+import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import CodeBlock from "@/components/CodeBlock/CodeBlock";
+import { normalizeLang } from "@/components/CodeBlock/code-lang";
+import Mermaid from "@/components/Mermaid/Mermaid";
 import Reveal from "@/components/Reveal/Reveal";
-import Footer from "@/components/Footer/Footer";import {
+import Footer from "@/components/Footer/Footer";
+import {
   getNewsPostBySlug,
   getNewsPosts,
   getNewsPostsByTag,
@@ -14,6 +18,25 @@ import { ApiError } from "@/lib/api-client";
 import styles from "./page.module.css";
 
 const REVALIDATE = 60;
+
+const mdComponents: Components = {
+  // Drop the plain <pre> wrapper — CodeBlock renders its own chrome.
+  pre: ({ children }) => <>{children}</>,
+  code: ({ className, children }) => {
+    const text = String(children ?? "").replace(/\n$/, "");
+    const match = /language-(\w+)/.exec(className || "");
+    const lang = normalizeLang(match ? match[1] : null);
+    // True inline code (no fence language) keeps the pill style from CSS.
+    if (!lang) {
+      return <code className={className}>{children}</code>;
+    }
+    // Mermaid diagrams render as SVG.
+    if (lang === "mermaid") {
+      return <Mermaid chart={text} />;
+    }
+    return <CodeBlock language={lang} code={text} />;
+  },
+};
 
 type Params = { slug: string };
 
@@ -94,7 +117,7 @@ export default async function NewsPostPage({
   if (!post) notFound();
 
   const published = formatDate(post.published_at);
-  const meta = [published, `${post.read_time_minutes} min read`].filter(
+  const meta = [published, `${post.read_time_minutes} min read`, post.tag?.name].filter(
     (v): v is string => Boolean(v)
   );
   const related = await relatedPosts(post);
@@ -102,16 +125,14 @@ export default async function NewsPostPage({
   return (
     <main className={styles.page}>
       <div className={styles.hero}>
-        <Link href="/news" className={styles.back}>
-          ← All news
-        </Link>
         <Reveal>
-          {post.tag?.name && (
-            <span className={styles.tag}>{post.tag.name}</span>
-          )}
           <h1 className={styles.title}>{post.title}</h1>
           {post.excerpt && <p className={styles.lede}>{post.excerpt}</p>}
-          <p className={styles.meta}>{meta.join(" · ")}</p>
+          <p className={styles.meta}>
+            {meta.map((item, i) => (
+              <span key={i}>{item}</span>
+            ))}
+          </p>
         </Reveal>
         {post.cover_image && (
           <Reveal delay={0.15} className={styles.coverWrap}>
@@ -121,7 +142,9 @@ export default async function NewsPostPage({
       </div>
 
       <article className={styles.body}>
-        <Markdown remarkPlugins={[remarkGfm]}>{post.content}</Markdown>
+        <Markdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+          {post.content}
+        </Markdown>
       </article>
 
       {related.length > 0 && (

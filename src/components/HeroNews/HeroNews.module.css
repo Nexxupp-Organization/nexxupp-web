@@ -1,0 +1,39 @@
+.hero {
+  width: 100%;
+  padding: 80px 20px 60px;
+  background: #000;
+}
+
+.inner {
+  max-width: 1332px;
+  margin: 0 auto;
+}
+
+.content {
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  color: #a3a3a3;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 60px 16px 40px;
+  }
+}

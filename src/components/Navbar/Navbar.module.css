@@ -33,7 +33,7 @@
 .tab {
   top: 21px;
   line-height: 20px;
-  color: #a3a3a3;
+  color: #fff;
   text-decoration: none;
 }
 
@@ -41,11 +41,10 @@
   color: #fff;
 }
 
-.underline {
+.underlineBar {
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: -8px;
+  top: 49px;
   height: 1px;
   background: #fff;
 }
@@ -88,12 +87,13 @@
 
 .circle {
   position: absolute;
-  top: 1px;
-  left: 1px;
+  top: 3px;
+  left: 0;
   width: 30px;
   height: 30px;
   border-radius: 50%;
   background: #000;
+  pointer-events: none;
 }
 
 .modeBtn {
@@ -446,9 +446,16 @@
   text-decoration: none;
 }
 
-.avatar {
+.profileLink {
   left: 1228px;
   top: 15px;
+  width: 32px;
+  height: 32px;
+  display: block;
+  border-radius: 50%;
+}
+
+.avatar {
   width: 32px;
   height: 32px;
   display: grid;
@@ -460,6 +467,16 @@
   font-size: 14px;
   font-weight: 600;
   user-select: none;
+}
+
+.avatarImg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #2e2e2e;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #1f1f1f;
 }
 
 .burger {

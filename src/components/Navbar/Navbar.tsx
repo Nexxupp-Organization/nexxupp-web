@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getNewsPosts, getNewsPostsByTag, searchNewsPosts } from "@/features/news/api";
 import type { NewsPostSummary } from "@/features/news/types";
+import { getMyProfile } from "@/features/auth/api";
 import { readSession } from "@/features/auth/session";
 import styles from "./Navbar.module.css";
 
@@ -112,16 +113,64 @@ export default function Navbar() {
   const [sessionLogin, setSessionLogin] = useState<string | null>(() =>
     typeof window === "undefined" ? null : (readSession()?.login ?? null)
   );
+  // Real profile (avatar_url) fetched once per login hint — falls back to
+  // the initial letter when unset or unreachable.
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [myId, setMyId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  // Tab underline geometry, measured from the active tab. The underline is
+  // mounted once and moved with an explicit spring so it can never animate
+  // in from a stale snapshot origin.
+  const [bar, setBar] = useState<{ x: number; width: number } | null>(null);
+  // A tab stays active inside its section (e.g. News on /news/[id]).
+  // Home only matches exactly — every path starts with "/".
+  function isActive(href: string): boolean {
+    if (pathname === href) return true;
+    return href !== "/" && pathname.startsWith(`${href}/`);
+  }
+  const activeTab = TABS.findIndex((t) => isActive(t.href));
+
+  useLayoutEffect(() => {
+    function measure() {
+      const el = activeTab >= 0 ? tabRefs.current[activeTab] : null;
+      if (el) setBar({ x: el.offsetLeft, width: el.offsetWidth });
+      else setBar(null);
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => window.removeEventListener("resize", measure);
+  }, [pathname, activeTab]);
 
   useEffect(() => {
+    let cancelled = false;
     function sync() {
-      setSessionLogin(readSession()?.login ?? null);
+      const hint = readSession()?.login ?? null;
+      setSessionLogin(hint);
+      if (!hint) {
+        setAvatarUrl(null);
+        setMyId(null);
+        return;
+      }
+      getMyProfile()
+        .then((me) => {
+          if (cancelled) return;
+          setAvatarUrl(me.avatar_url);
+          setMyId(me.id);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setAvatarUrl(null);
+          setMyId(null);
+        });
     }
+    sync();
     window.addEventListener("nexxupp:session", sync);
     window.addEventListener("storage", sync);
     return () => {
+      cancelled = true;
       window.removeEventListener("nexxupp:session", sync);
       window.removeEventListener("storage", sync);
     };
@@ -252,20 +301,25 @@ export default function Navbar() {
       {TABS.map((tab, i) => (
         <Link
           key={tab.label}
+          ref={(el) => {
+            tabRefs.current[i] = el;
+          }}
           href={tab.href}
-          className={`${styles.tab} ${tab.className} ${pathname === tab.href ? styles.active : ""}`}
-          aria-current={pathname === tab.href ? "page" : undefined}
+          className={`${styles.tab} ${tab.className} ${isActive(tab.href) ? styles.active : ""}`}
+          aria-current={isActive(tab.href) ? "page" : undefined}
         >
           {tab.label}
-          {pathname === tab.href && (
-            <motion.span
-              layoutId="tab-underline"
-              className={styles.underline}
-              transition={{ type: "spring", stiffness: 400, damping: 40 }}
-            />
-          )}
         </Link>
       ))}
+      {bar !== null && (
+        <motion.span
+          className={styles.underlineBar}
+          aria-hidden="true"
+          initial={false}
+          animate={{ x: bar.x, width: bar.width }}
+          transition={{ type: "spring", stiffness: 400, damping: 40 }}
+        />
+      )}
 
       <div className={styles.search} ref={searchRef}>
         <div className={styles.pill} role="group" aria-label="Search type">
@@ -285,16 +339,19 @@ export default function Navbar() {
               animate={{ color: i === active ? "#fff" : "#b5b5b5" }}
               transition={{ duration: 0.15 }}
             >
-              {i === active && (
-                <motion.span
-                  layoutId="mode-disc"
-                  className={styles.circle}
-                  transition={{ type: "spring", stiffness: 400, damping: 40 }}
-                />
-              )}
               <svg viewBox="0 0 16 16">{mode.icon}</svg>
             </motion.button>
           ))}
+          {/* Single always-mounted disc gliding on explicit x. Pill geometry
+              is fixed (3px side padding, 32px buttons, 2px gap → 34px pitch,
+              disc sits 1px inside the button): no snapshot to go stale. */}
+          <motion.span
+            className={styles.circle}
+            aria-hidden="true"
+            initial={false}
+            animate={{ x: 4 + active * 34 }}
+            transition={{ type: "spring", stiffness: 400, damping: 40 }}
+          />
         </div>
         <input
           ref={inputRef}
@@ -453,14 +510,31 @@ export default function Navbar() {
         Explore <b>Cortex</b>
       </a>
           {sessionLogin ? (
-            <span
-              className={styles.avatar}
-              role="img"
-              aria-label={`Signed in as ${sessionLogin}`}
-              title={`Signed in as ${sessionLogin}`}
+            <Link
+              className={styles.profileLink}
+              href={myId ? `/user/${myId}` : "/profile"}
+              aria-label="Your profile"
             >
-              {sessionLogin.trim().charAt(0).toUpperCase()}
-            </span>
+              {avatarUrl ? (
+                <Image
+                  className={styles.avatarImg}
+                  src={avatarUrl}
+                  alt={`Profile picture of ${sessionLogin}`}
+                  title={`Signed in as ${sessionLogin}`}
+                  width={32}
+                  height={32}
+                />
+              ) : (
+                <span
+                  className={styles.avatar}
+                  role="img"
+                  aria-label={`Signed in as ${sessionLogin}`}
+                  title={`Signed in as ${sessionLogin}`}
+                >
+                  {sessionLogin.trim().charAt(0).toUpperCase()}
+                </span>
+              )}
+            </Link>
           ) : (
             <Link className={styles.login} href="/login">
               Log in

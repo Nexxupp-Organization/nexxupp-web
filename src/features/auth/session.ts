@@ -1,13 +1,13 @@
 /**
  * Client-side session hint.
  *
- * The backend keeps tokens in HttpOnly cookies and exposes no `/me`
- * endpoint, so the navbar cannot ask who is logged in. Instead the auth
- * flow writes a tiny localStorage marker on completed login, which the
- * navbar reads to swap the "Log in" link for an account avatar.
+ * The backend keeps tokens in HttpOnly cookies; the navbar confirms the
+ * session and loads the profile (avatar) via GET /me. This localStorage
+ * marker only tells the navbar *when* to attempt that fetch (lazy init
+ * covers hard loads; events cover login + cross-tab changes).
  *
  * This is a hint, not proof: cookies can expire while the marker remains.
- * It resolves to a real session check once the backend offers one.
+ * A failed /me fetch falls back to the logged-out state.
  */
 
 const KEY = "nexxupp.session.v1";
@@ -68,4 +68,9 @@ function notify(): void {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event("nexxupp:session"));
   }
+}
+
+/** Ping navbar + session listeners (e.g. after a profile/avatar change). */
+export function pingSession(): void {
+  notify();
 }
