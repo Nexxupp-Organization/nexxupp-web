@@ -35,6 +35,75 @@ export interface NewsPost extends NewsPostSummary {
   seo_description: string | null;
   /** Computed JSON-LD structured data (Article / NewsArticle). */
   structured_data: Record<string, unknown> | null;
+  /** Rich-article blocks (tables, charts, tabs, …). Absent on old API. */
+  content_blocks?: ContentBlock[];
+  /** Locale the blocks were resolved in (`en` when falling back). */
+  content_blocks_locale?: string;
+  /** True when blocks fell back to English for the requested locale. */
+  content_blocks_fallback?: boolean;
+}
+
+/* ---------- Rich-article content blocks (mirrors backend blocks.rs) ---------- */
+
+export type ContentBlockType =
+  | "rich_text"
+  | "heading"
+  | "table"
+  | "chart"
+  | "tabs"
+  | "quote"
+  | "comparison"
+  | "image"
+  | "video"
+  | "embed"
+  | "cta"
+  | "divider";
+
+export interface ContentBlock {
+  idx: number;
+  block_type: string;
+  data: Record<string, unknown>;
+}
+
+export interface ChartPoint {
+  x: number | null;
+  y: number;
+  label?: string | null;
+  x_label?: string | null;
+}
+
+export interface ChartSeries {
+  name: string;
+  color?: string | null;
+  points: ChartPoint[];
+}
+
+export interface ChartBlockData {
+  chart_type: "scatter" | "bar" | "line";
+  title: string;
+  x_label?: string | null;
+  y_label?: string | null;
+  x_log: boolean;
+  y_log: boolean;
+  series: ChartSeries[];
+}
+
+export interface TableBlockData {
+  caption?: string | null;
+  headers: string[];
+  rows: string[][];
+  footnotes: string[];
+}
+
+export interface TabsBlockData {
+  tabs: { id: string; title: string; content_html: string }[];
+}
+
+export interface PostBlocksResponse {
+  post_id: string;
+  locale: string;
+  locale_fallback: boolean;
+  blocks: ContentBlock[];
 }
 
 export interface PaginatedNewsPosts {

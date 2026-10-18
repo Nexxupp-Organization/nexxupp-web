@@ -101,7 +101,7 @@ function PostCard({ post }: { post: NewsPostSummary }) {
           <img
             className={styles.thumbImg}
             src={post.cover_image}
-            alt=""
+            alt={post.title}
             loading="lazy"
           />
         ) : (
@@ -116,6 +116,7 @@ function PostCard({ post }: { post: NewsPostSummary }) {
       </div>
       <div className={styles.content}>
         <h3>{post.title}</h3>
+        {post.excerpt && <p className={styles.excerpt}>{post.excerpt}</p>}
         <p className={styles.meta}>
           {readTime(post)}
         </p>

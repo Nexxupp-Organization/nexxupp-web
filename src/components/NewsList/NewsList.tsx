@@ -77,7 +77,7 @@ export default function NewsList() {
                       <img
                         className={styles.thumbImg}
                         src={post.cover_image}
-                        alt=""
+                        alt={post.title}
                         loading="lazy"
                       />
                     ) : (
@@ -94,6 +94,9 @@ export default function NewsList() {
                   </div>
                   <div className={styles.content}>
                     <h3>{post.title}</h3>
+                    {post.excerpt && (
+                      <p className={styles.excerpt}>{post.excerpt}</p>
+                    )}
                     <p className={styles.meta}>
                       {post.read_time_minutes} min read
                     </p>

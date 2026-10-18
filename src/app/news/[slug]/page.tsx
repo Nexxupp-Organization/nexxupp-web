@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown, { type Components } from "react-markdown";
+import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import CodeBlock from "@/components/CodeBlock/CodeBlock";
 import { normalizeLang } from "@/components/CodeBlock/code-lang";
+import ContentBlocks from "@/components/ContentBlocks/ContentBlocks";
 import Mermaid from "@/components/Mermaid/Mermaid";
 import Reveal from "@/components/Reveal/Reveal";
 import Footer from "@/components/Footer/Footer";
@@ -142,10 +144,25 @@ export default async function NewsPostPage({
       </div>
 
       <article className={styles.body}>
-        <Markdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+        <Markdown
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[rehypeRaw]}
+          components={mdComponents}
+        >
           {post.content}
         </Markdown>
       </article>
+
+      {post.content_blocks && post.content_blocks.length > 0 && (
+        <section className={styles.blocksSection} aria-label="Charts and data">
+          {post.content_blocks_fallback && (
+            <p className={styles.blocksFallback}>
+              Charts and tables below are shown in English.
+            </p>
+          )}
+          <ContentBlocks blocks={post.content_blocks} />
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className={styles.related}>
@@ -164,7 +181,7 @@ export default async function NewsPostPage({
                     <img
                       className={styles.thumbImg}
                       src={rel.cover_image}
-                      alt=""
+                      alt={rel.title}
                       loading="lazy"
                     />
                   ) : (
@@ -176,6 +193,9 @@ export default async function NewsPostPage({
                 </div>
                 <div className={styles.cardBody}>
                   <h3>{rel.title}</h3>
+                  {rel.excerpt && (
+                    <p className={styles.cardExcerpt}>{rel.excerpt}</p>
+                  )}
                   <p className={styles.cardMeta}>
                     {rel.read_time_minutes} min read
                   </p>

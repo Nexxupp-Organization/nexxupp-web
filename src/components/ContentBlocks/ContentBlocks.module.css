@@ -1,0 +1,494 @@
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: 40px 0 8px;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #ededed;
+}
+
+/* Text blocks share the section measure — one width for everything. */
+.narrow {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.blocks a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.blocks a:hover {
+  text-decoration-thickness: 3px;
+}
+
+.blocks a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Shared prose treatment for backend HTML fragments (rich_text, tabs,
+   comparison) — identical to the article body element styles. */
+.prose p {
+  margin: 1em 0;
+}
+
+.prose p:first-child {
+  margin-top: 0;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+.prose ul,
+.prose ol {
+  margin: 1.1em 0;
+  padding-left: 1.4em;
+}
+
+.prose li {
+  margin: 0.5em 0;
+  padding-left: 0.2em;
+}
+
+.prose li::marker {
+  color: #fff;
+}
+
+.prose code {
+  padding: 3px 7px;
+  background: #141414;
+  border: 1px solid #2e2e2e;
+  border-radius: 7px;
+  font-size: 0.86em;
+  font-weight: 600;
+  color: #fff;
+}
+
+.prose pre {
+  margin: 1.6em 0;
+  padding: 22px 24px;
+  background: #080808;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  overflow-x: auto;
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.prose pre code {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.prose strong {
+  color: #fff;
+}
+
+.prose blockquote {
+  margin: 1.6em 0;
+  padding: 4px 0 4px 20px;
+  border-left: 2px solid #525252;
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.7;
+  color: #e5e5e5;
+}
+
+.prose h3 {
+  margin: 1.7em 0 0.5em;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.heading {
+  margin: 8px 0 0;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #fff;
+  scroll-margin-top: 90px;
+}
+
+h2.heading {
+  font-size: 1.4rem;
+}
+
+h3.heading {
+  font-size: 1.15rem;
+}
+
+h4.heading {
+  font-size: 1.05rem;
+}
+
+.richText p {
+  margin: 1em 0;
+}
+
+.richText p:first-child {
+  margin-top: 0;
+}
+
+.richText p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Tables ---------- */
+
+.tableWrap {
+  margin: 0;
+}
+
+.tableScroll {
+  overflow-x: auto;
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 14px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.table th,
+.table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #262626;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  background: #0a0a0a;
+  border-bottom: 1px solid #333;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.caption {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #a1a1a1;
+}
+
+.footnotes {
+  margin: 12px 0 0;
+  padding-left: 1.4em;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #a1a1a1;
+}
+
+.footnotes li {
+  margin: 0.3em 0;
+}
+
+/* ---------- Charts ---------- */
+
+.chart {
+  margin: 0;
+  padding: 20px 16px 8px;
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 16px;
+}
+
+.chartTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.chartSubtitle {
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+  color: #a1a1a1;
+}
+
+.tooltip {
+  padding: 10px 12px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  color: #fff;
+}
+
+.tooltipTitle {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.tooltipRow {
+  margin: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tooltipDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* ---------- Tabs ---------- */
+
+.tabs {
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.tabList {
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid #262626;
+}
+
+.tab,
+.tabActive {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #a1a1a1;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: #fff;
+}
+
+.tab:focus-visible,
+.tabActive:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.tabActive {
+  background: #fff;
+  color: #000;
+}
+
+.tabPanel {
+  padding: 20px 22px;
+}
+
+/* Long lines kill readability — tab prose stays at reading measure. */
+.tabPanel > * {
+  max-width: 68ch;
+  margin-inline: auto;
+}
+
+.tabPanel p {
+  margin: 1em 0;
+}
+
+.tabPanel p:first-child {
+  margin-top: 0;
+}
+
+.tabPanel p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Quotes / comparison ---------- */
+
+.quote {
+  margin: 0;
+  padding: 26px 28px;
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-left: 3px solid #fff;
+  border-radius: 0 16px 16px 0;
+}
+
+.quoteText {
+  margin: 0;
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.65;
+  color: #fff;
+}
+
+.quoteBy {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: #a1a1a1;
+}
+
+.quoteBy cite {
+  font-style: normal;
+  font-weight: 700;
+  color: #fff;
+}
+
+.quoteCompany {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.compareCol {
+  padding: 22px;
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 16px;
+  font-size: 0.95rem;
+}
+
+.compareCol pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  background: #080808;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.compareCol p {
+  margin: 1em 0;
+}
+
+.compareCol p:first-child,
+.compareCol h3:first-child {
+  margin-top: 0;
+}
+
+.compareTitle {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ---------- Media / CTA / divider ---------- */
+
+.figure {
+  margin: 0;
+}
+
+.figure img,
+.figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #1f1f1f;
+  border-radius: 14px;
+  background: #080808;
+}
+
+.figure iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background: #080808;
+}
+
+.figure .caption {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.ctaWrap {
+  margin: 0;
+}
+
+.ctaPrimary,
+.ctaSecondary {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ctaPrimary {
+  background: #fff;
+  color: #000;
+}
+
+.ctaPrimary:hover {
+  background: #e5e5e5;
+  text-decoration: none;
+}
+
+.ctaSecondary {
+  background: transparent;
+  border: 1px solid #525252;
+  color: #fff;
+}
+
+.ctaSecondary:hover {
+  border-color: #fff;
+  text-decoration: none;
+}
+
+.ctaGhost {
+  font-weight: 700;
+}
+
+.divider {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid #262626;
+}
+
+@media (max-width: 800px) {
+  .blocks {
+    gap: 32px;
+  }
+
+  .comparison {
+    grid-template-columns: 1fr;
+  }
+
+  .chart {
+    padding: 18px 10px 8px;
+  }
+
+  .quote {
+    padding: 20px;
+  }
+}

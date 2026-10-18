@@ -6,6 +6,7 @@ import type {
   NewsSearchParams,
   NewsTag,
   PaginatedNewsPosts,
+  PostBlocksResponse,
 } from "./types";
 
 interface QueryParams {
@@ -42,6 +43,18 @@ export function getNewsPostBySlug(
 ): Promise<NewsPost> {
   return apiFetch<NewsPost>(
     `/news/posts/${encodeURIComponent(slug)}${toQuery(params)}`,
+    init
+  );
+}
+
+/** GET /news/posts/{slug}/blocks — structured blocks with locale fallback. */
+export function getNewsPostBlocks(
+  slug: string,
+  params: Pick<NewsListParams, "locale"> = {},
+  init?: RequestInit
+): Promise<PostBlocksResponse> {
+  return apiFetch<PostBlocksResponse>(
+    `/news/posts/${encodeURIComponent(slug)}/blocks${toQuery(params)}`,
     init
   );
 }
