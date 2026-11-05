@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import styles from "./Hero.module.css";
 
 // Soft, slow silvery ribbons that drift across the dark panel.
-// Ported 1:1 from the reference (raw canvas — per-frame path drawing
+// Ported from the reference (raw canvas — per-frame path drawing
 // provably can't be expressed with Framer Motion).
 const LINES = 28;
 
@@ -15,13 +16,26 @@ function draw(
   t: number
 ) {
   ctx.clearRect(0, 0, w, h);
-  ctx.lineWidth = 1;
+  ctx.lineCap = "round";
+
+  // One horizontal fade reused by every ribbon: the lines dissolve into
+  // the panel edges instead of being cut off by a hard stroke.
+  const fade = ctx.createLinearGradient(0, 0, w, 0);
+  fade.addColorStop(0, "rgba(215,220,232,0)");
+  fade.addColorStop(0.16, "rgba(215,220,232,1)");
+  fade.addColorStop(0.84, "rgba(215,220,232,1)");
+  fade.addColorStop(1, "rgba(215,220,232,0)");
+  ctx.strokeStyle = fade;
+
   for (let i = 0; i < LINES; i++) {
     const p = i / LINES;
-    const alpha = 0.03 + 0.09 * Math.sin(p * Math.PI);
-    ctx.strokeStyle = `rgba(210,215,225,${alpha})`;
+    // Brighter and slightly thicker in the middle of the stack, so the
+    // ribbons read as depth rather than a flat set of parallel lines.
+    const edge = Math.sin(p * Math.PI);
+    ctx.globalAlpha = 0.03 + 0.1 * edge;
+    ctx.lineWidth = 0.6 + 0.8 * edge;
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 12) {
+    for (let x = 0; x <= w; x += 8) {
       const nx = x / w;
       const y =
         h * (0.55 + p * 0.22) -
@@ -33,6 +47,8 @@ function draw(
     }
     ctx.stroke();
   }
+
+  ctx.globalAlpha = 1;
 }
 
 interface HeroProps {
@@ -40,15 +56,17 @@ interface HeroProps {
   subtitle?: React.ReactNode;
   media?: React.ReactNode;
   belowHeader?: React.ReactNode;
+  /** Render only the headline/subtitle, without the media panel. */
+  showPanel?: boolean;
 }
 
 export default function Hero({
   titleLines = [
-    <a key="1" href="#research">Researching</a>,
+    <Link key="1" href="/news?tag=research">Researching</Link>,
     " and ",
-    <a key="2" href="#products">building</a>,
+    <Link key="2" href="/news?tag=build">building</Link>,
     " AI",
-    <br />,
+    <br key="break" />,
     "for a more dependable future",
   ],
   subtitle = (
@@ -59,11 +77,12 @@ export default function Hero({
   ),
   media,
   belowHeader,
+  showPanel = true,
 }: HeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (media) return;
+    if (media || !showPanel) return;
     // Asserted once after the guards: closures below capture these, so
     // they need non-null declared types (control-flow narrowing alone
     // does not persist into nested function scopes here).
@@ -107,7 +126,7 @@ export default function Hero({
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
-  }, [media]);
+  }, [media, showPanel]);
 
   return (
     <section className={styles.hero}>
@@ -117,9 +136,15 @@ export default function Hero({
         <p>{subtitle}</p>
         </div>
         {belowHeader}
-        <div className={styles.panel}>
-          {media ?? <canvas ref={canvasRef} aria-hidden="true" />}
-        </div>
+        {showPanel && (
+          <div
+            className={`${styles.panel} ${
+              belowHeader ? styles.panelAfterFilter : ""
+            }`}
+          >
+            {media ?? <canvas ref={canvasRef} aria-hidden="true" />}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+:root {
+  /* One type system for the marketing pages. */
+  --site-font: "Nunito", "Helvetica Neue", Arial, sans-serif;
+  --site-text-sm: 0.875rem; /* 14px */
+  --site-text-base: 1rem; /* 16px */
+  --site-text-section: clamp(1.75rem, 3vw, 2.25rem);
+  --site-text-display: clamp(2.4rem, 5vw, 2.85rem);
+}
+
 html,
 body {
   overflow-x: hidden;

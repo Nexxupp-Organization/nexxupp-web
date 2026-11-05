@@ -442,25 +442,6 @@
   background: #1a1a1a;
 }
 
-.cardTag {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  display: inline-flex;
-  align-items: center;
-  line-height: 1;
-  padding: 5px 10px;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #fff;
-}
-
 .cardBody {
   padding: 16px 16px 20px;
 }
@@ -488,9 +469,14 @@
 }
 
 .cardMeta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 10px;
   margin: 8px 0 0;
-  font-size: 0.85rem;
-  color: #a1a1a1;
+  font-size: var(--site-text-sm);
+  line-height: 1.4;
+  color: #8d8d95;
 }
 
 @media (max-width: 800px) {

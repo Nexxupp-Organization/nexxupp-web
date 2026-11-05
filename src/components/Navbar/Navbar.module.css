@@ -6,8 +6,8 @@
   width: 1332px;
   height: 61px;
   background: #000;
-  font-family: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 14px;
+  font-family: var(--site-font);
+  font-size: var(--site-text-sm);
   font-weight: 500;
   color: #fff;
 }
@@ -142,7 +142,7 @@
   border: 0;
   outline: 0;
   color: #fff;
-  font-size: 14.5px;
+  font-size: var(--site-text-sm);
 }
 
 .query::placeholder {

@@ -1,0 +1,11 @@
+.page {
+  min-height: calc(100vh - 61px);
+  background: #000;
+}
+
+/* Backdrop for the contained artwork. */
+.imageStage {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+}

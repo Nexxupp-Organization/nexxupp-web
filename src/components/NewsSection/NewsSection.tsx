@@ -1,0 +1,55 @@
+"use client";
+
+import { useId } from "react";
+import Link from "next/link";
+import type { NewsPostSummary } from "@/features/news/types";
+import NewsCard, { NewsCardSkeleton } from "@/components/NewsCard/NewsCard";
+import styles from "./NewsSection.module.css";
+
+interface NewsSectionProps {
+  /** Section heading, e.g. "Product updates". */
+  title: string;
+  /** Null while loading (renders skeletons). */
+  posts: NewsPostSummary[] | null;
+  /** Renders a "View all" link when set. */
+  viewAllHref?: string;
+  /** Skeleton cards to show while loading. Defaults to 3. */
+  skeletonCount?: number;
+  /** Drop the top padding when the section follows another one. */
+  flushTop?: boolean;
+}
+
+/** Title + 3-column grid of news cards. */
+export default function NewsSection({
+  title,
+  posts,
+  viewAllHref,
+  skeletonCount = 3,
+  flushTop = false,
+}: NewsSectionProps) {
+  const headingId = useId();
+  return (
+    <section
+      className={`${styles.section} ${flushTop ? styles.flushTop : ""}`}
+      aria-labelledby={headingId}
+    >
+      <header className={styles.head}>
+        <h2 id={headingId} className={styles.heading}>
+          {title}
+        </h2>
+        {viewAllHref && (
+          <Link href={viewAllHref} className={styles.viewAll}>
+            View all
+          </Link>
+        )}
+      </header>
+      <div className={styles.grid}>
+        {posts === null
+          ? Array.from({ length: skeletonCount }).map((_, i) => (
+              <NewsCardSkeleton key={i} />
+            ))
+          : posts.map((post) => <NewsCard key={post.id} post={post} />)}
+      </div>
+    </section>
+  );
+}

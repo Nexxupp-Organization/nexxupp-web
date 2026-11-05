@@ -1,0 +1,68 @@
+.section {
+  max-width: 1332px;
+  margin: 0 auto;
+  padding: 48px 20px 72px;
+  background: #000;
+  color: #fff;
+  font-family: var(--site-font);
+}
+
+/* Sits directly under another section, whose bottom padding already
+   supplies the gap. */
+.flushTop {
+  padding-top: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.heading {
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--site-text-section);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.viewAll {
+  font-size: var(--site-text-sm);
+  line-height: 1.4;
+  color: #f5f5f5;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.viewAll:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.viewAll:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

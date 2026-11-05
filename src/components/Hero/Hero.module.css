@@ -1,7 +1,7 @@
 .hero {
   background: #000;
   color: #fff;
-  font-family: "Nunito", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--site-font);
 }
 
 .heroInner {
@@ -20,12 +20,11 @@
 }
 
 .heroTop h1 {
-  font-family: "Nunito", "Helvetica Neue", Arial, sans-serif;
   font-weight: 800;
   /* Capped so the manual break holds as exactly two lines: line 2 is
      the longer line, and anything larger wraps it a second time. */
-  font-size: clamp(2.4rem, 5vw, 2.85rem);
-  line-height: 1.08;
+  font-size: var(--site-text-display);
+  line-height: 1.1;
   letter-spacing: -0.01em;
   max-width: 680px;
 }
@@ -42,7 +41,7 @@
 }
 
 .heroTop p {
-  font-size: 1rem;
+  font-size: var(--site-text-base);
   line-height: 1.55;
   max-width: 680px;
 }
@@ -50,9 +49,10 @@
 .panel {
   margin-top: 48px;
   height: 460px;
-  border: 1px solid #1f1f1f;
-  border-radius: 22px;
-  background: #080808;
+  /* Same tile language as the cards and the ball panel:
+     borderless, 6px corners. */
+  border-radius: 6px;
+  background: #0a0a0a;
   overflow: hidden;
   position: relative;
 }
@@ -61,6 +61,12 @@
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* News page only: the filter row sits between the copy and the panel, so
+   the panel keeps a slightly tighter top gap than the default. */
+.panelAfterFilter {
+  margin-top: 20px;
 }
 
 @media (max-width: 800px) {

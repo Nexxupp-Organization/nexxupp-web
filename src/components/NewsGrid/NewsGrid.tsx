@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { getHomeNews } from "@/features/news/api";
 import type { HomeNewsShelf, NewsPostSummary } from "@/features/news/types";
+import NewsCard, { NewsCardSkeleton } from "@/components/NewsCard/NewsCard";
 import styles from "./NewsGrid.module.css";
 
 /**
@@ -54,75 +55,8 @@ function ballStyle(b: BallDef): CSSProperties {
   } as CSSProperties;
 }
 
-// Fallback thumb colors (reference palette) when a post has no cover.
-const THUMB_COLORS = [
-  "#1a1233",
-  "#0c1a2e",
-  "#12261a",
-  "#2b1608",
-  "#2a0f24",
-  "#1c1c1c",
-];
-
-function thumbColor(id: string): string {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return THUMB_COLORS[h % THUMB_COLORS.length];
-}
-
 function bySlot(shelf: HomeNewsShelf | null, slot: number): NewsPostSummary | null {
   return shelf?.slots.find((s) => s.slot === slot)?.post ?? null;
-}
-
-function readTime(post: NewsPostSummary): string {
-  return `${post.read_time_minutes} min read`;
-}
-
-function tagName(post: NewsPostSummary): string {
-  return post.tag?.name ?? "News";
-}
-
-function SkeletonCard() {
-  return (
-    <div className={styles.skCard} aria-hidden="true">
-      <span className={styles.skThumb} />
-      <span className={styles.skTitle} />
-      <span className={styles.skLine} />
-    </div>
-  );
-}
-
-function PostCard({ post }: { post: NewsPostSummary }) {
-  const fallbackLabel = tagName(post).slice(0, 8);
-  return (
-    <a className={styles.card} href={`/news/${post.id}`}>
-      <div className={styles.thumbWrapper}>
-        {post.cover_image ? (
-          <img
-            className={styles.thumbImg}
-            src={post.cover_image}
-            alt={post.title}
-            loading="lazy"
-          />
-        ) : (
-          <span
-            className={styles.thumb}
-            style={{ background: thumbColor(post.id) }}
-          >
-            {fallbackLabel}
-          </span>
-        )}
-        <span className={styles.tag}>{tagName(post)}</span>
-      </div>
-      <div className={styles.content}>
-        <h3>{post.title}</h3>
-        {post.excerpt && <p className={styles.excerpt}>{post.excerpt}</p>}
-        <p className={styles.meta}>
-          {readTime(post)}
-        </p>
-      </div>
-    </a>
-  );
 }
 
 export default function NewsGrid() {
@@ -171,8 +105,10 @@ export default function NewsGrid() {
 
         <div className={styles.side}>
           {shelf === null
-            ? Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)
-            : rest.map((post) => <PostCard key={post.id} post={post} />)}
+            ? Array.from({ length: 5 }).map((_, i) => (
+                <NewsCardSkeleton key={i} />
+              ))
+            : rest.map((post) => <NewsCard key={post.id} post={post} />)}
         </div>
       </div>
     </section>

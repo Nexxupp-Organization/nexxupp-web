@@ -1,3 +1,8 @@
+"use client";
+
+import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
 import styles from "./Footer.module.css";
 
 interface LinkDef {
@@ -139,32 +144,81 @@ function ExtArrow() {
   );
 }
 
+function FooterLink({ label, external }: LinkDef) {
+  return (
+    <motion.a
+      href="#"
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener" : undefined}
+      whileHover={{ color: "#ffffff" }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
+    >
+      {label}
+      {external && <ExtArrow />}
+    </motion.a>
+  );
+}
+
 export default function Footer() {
   return (
-    <nav className={styles.footer} aria-label="Site map">
-      {COLUMNS.map((groups, ci) => (
-        <div key={ci} className={styles.col}>
-          {groups.map((group) => (
-            <section key={group.title} className={styles.group}>
-              <h3>{group.title}</h3>
-              <ul>
-                {group.links.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href="#"
-                      target={link.external ? "_blank" : undefined}
-                      rel={link.external ? "noopener" : undefined}
-                    >
-                      {link.label}
-                      {link.external && <ExtArrow />}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+    <footer className={styles.footer} id="site-footer">
+      <div className={styles.inner}>
+        <div className={styles.brandRow}>
+          <Link className={styles.brand} href="/" aria-label="Nexxupp home">
+            <Image
+              src="/nexxupp-logo.png"
+              alt="Nexxupp logo"
+              width={364}
+              height={87}
+            />
+          </Link>
+          <p className={styles.tagline}>
+            One account for the tools your team uses every day.
+          </p>
         </div>
-      ))}
-    </nav>
+
+        <nav className={styles.sitemap} aria-label="Site map">
+          {COLUMNS.map((groups, ci) => (
+            <div key={ci} className={styles.col}>
+              {groups.map((group) => (
+                <section key={group.title} className={styles.group}>
+                  <h3>{group.title}</h3>
+                  <ul>
+                    {group.links.map((link) => (
+                      <li key={link.label}>
+                        <FooterLink {...link} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className={styles.bottom}>
+          <p suppressHydrationWarning>
+            © {new Date().getFullYear()} Nexxupp. All rights reserved.
+          </p>
+          <motion.a
+            className={styles.top}
+            href="#"
+            whileHover={{ color: "#ffffff" }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+          >
+            Back to top
+            <svg
+              viewBox="0 0 12 12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              aria-hidden="true"
+            >
+              <path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" />
+            </svg>
+          </motion.a>
+        </div>
+      </div>
+    </footer>
   );
 }

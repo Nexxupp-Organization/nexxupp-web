@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { getNewsTags } from "@/features/news/api";
 import type { NewsTag } from "@/features/news/types";
+import { useNewsPage } from "@/features/news/NewsPageContext";
 import styles from "./NewsFilter.module.css";
 
 export default function NewsFilter() {
   const [tags, setTags] = useState<NewsTag[] | null>(null);
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<NewsTag | null>(null);
+  const { selected, select } = useNewsPage();
   const wrapRef = useRef<HTMLDivElement>(null);
+  const appliedInitial = useRef(false);
+  const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
@@ -44,9 +48,24 @@ export default function NewsFilter() {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (appliedInitial.current || !tags) return;
+    appliedInitial.current = true;
+    // Deep link: /news?tag=<slug> preselects that tag once tags load.
+    const slug = new URLSearchParams(window.location.search).get("tag");
+    if (!slug) return;
+    const match = tags.find((tag) => tag.slug === slug);
+    if (match) select(match);
+  }, [tags, select]);
+
   function pick(tag: NewsTag | null) {
-    setSelected(tag);
+    select(tag);
     setOpen(false);
+    // Keep the URL shareable: /news?tag=<slug>, or /news for "All".
+    router.replace(
+      tag ? `/news?tag=${encodeURIComponent(tag.slug)}` : "/news",
+      { scroll: false }
+    );
   }
 
   return (
@@ -73,7 +92,11 @@ export default function NewsFilter() {
           <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3" />
           <path d="M1 14h6M9 8h6M17 16h6" />
         </svg>
-        {selected ? selected.name : "Filter"}
+        {selected ? (
+          <span className={styles.triggerName}>{selected.name}</span>
+        ) : (
+          "Filter"
+        )}
       </button>
 
       <AnimatePresence>

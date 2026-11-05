@@ -1,11 +1,14 @@
-import { apiFetch } from "@/lib/api-client";
 import { authedFetch } from "@/features/auth/api";
 import type { UserSettings } from "@/features/auth/types";
+import { getProductBySlug, getProducts } from "@/features/products/api";
+import type {
+  PublicProductDetail,
+  PublicProductsListResponse,
+} from "@/features/products/types";
 import type {
   CheckoutRequest,
   CheckoutResponse,
   CortexKeyResponse,
-  PublicProductSummary,
   UpdateSettingsRequest,
   UsageResponse,
   UserProductsResponse,
@@ -30,19 +33,18 @@ function authedJson<T>(
 }
 
 /** GET /products — public product catalog. */
-export function listProducts(init?: RequestInit): Promise<PublicProductSummary[]> {
-  return apiFetch<PublicProductSummary[]>("/products", init);
+export function listProducts(
+  init?: RequestInit
+): Promise<PublicProductsListResponse> {
+  return getProducts(init);
 }
 
 /** GET /products/{slug} — one public product. */
 export function getProduct(
   slug: string,
   init?: RequestInit
-): Promise<PublicProductSummary> {
-  return apiFetch<PublicProductSummary>(
-    `/products/${encodeURIComponent(slug)}`,
-    init
-  );
+): Promise<PublicProductDetail> {
+  return getProductBySlug(slug, init);
 }
 
 /** GET /me/products — catalog annotated with this account's status. */

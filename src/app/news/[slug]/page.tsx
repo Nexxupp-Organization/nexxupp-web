@@ -91,6 +91,11 @@ function formatDate(iso: string | null): string | null {
   });
 }
 
+/** Uppercase the first character only (tag names arrive lowercase). */
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -119,9 +124,11 @@ export default async function NewsPostPage({
   if (!post) notFound();
 
   const published = formatDate(post.published_at);
-  const meta = [published, `${post.read_time_minutes} min read`, post.tag?.name].filter(
-    (v): v is string => Boolean(v)
-  );
+  const meta = [
+    published,
+    post.tag ? capitalize(post.tag.name) : null,
+    `${post.read_time_minutes} min read`,
+  ].filter((v): v is string => Boolean(v));
   const related = await relatedPosts(post);
 
   return (
@@ -167,41 +174,45 @@ export default async function NewsPostPage({
       {related.length > 0 && (
         <section className={styles.related}>
           <h2 className={styles.relatedTitle}>
-            More{post.tag?.name ? ` in ${post.tag.name}` : " stories"}
+            More{post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}
           </h2>
           <div className={styles.grid}>
-            {related.map((rel) => (
-              <Link
-                key={rel.id}
-                href={`/news/${rel.id}`}
-                className={styles.card}
-              >
-                <div className={styles.thumbWrapper}>
-                  {rel.cover_image ? (
-                    <img
-                      className={styles.thumbImg}
-                      src={rel.cover_image}
-                      alt={rel.title}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className={styles.thumbFallback} aria-hidden="true" />
-                  )}
-                  {rel.tag?.name && (
-                    <span className={styles.cardTag}>{rel.tag.name}</span>
-                  )}
-                </div>
-                <div className={styles.cardBody}>
-                  <h3>{rel.title}</h3>
-                  {rel.excerpt && (
-                    <p className={styles.cardExcerpt}>{rel.excerpt}</p>
-                  )}
-                  <p className={styles.cardMeta}>
-                    {rel.read_time_minutes} min read
-                  </p>
-                </div>
-              </Link>
-            ))}
+            {related.map((rel) => {
+              const date = formatDate(rel.published_at ?? rel.created_at);
+              return (
+                <Link
+                  key={rel.id}
+                  href={`/news/${rel.id}`}
+                  className={styles.card}
+                >
+                  <div className={styles.thumbWrapper}>
+                    {rel.cover_image ? (
+                      <img
+                        className={styles.thumbImg}
+                        src={rel.cover_image}
+                        alt={rel.title}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className={styles.thumbFallback} aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className={styles.cardBody}>
+                    <h3>{rel.title}</h3>
+                    {rel.excerpt && (
+                      <p className={styles.cardExcerpt}>{rel.excerpt}</p>
+                    )}
+                    <p className={styles.cardMeta}>
+                      {date && <span>{date}</span>}
+                      {rel.tag?.name && (
+                        <span>{capitalize(rel.tag.name)}</span>
+                      )}
+                      <span>{rel.read_time_minutes} min read</span>
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}

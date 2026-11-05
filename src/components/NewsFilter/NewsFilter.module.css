@@ -1,7 +1,8 @@
 .wrap {
   position: relative;
-  display: inline-block;
-  margin: 28px 0 0;
+  display: flex;
+  justify-content: flex-start;
+  margin: 40px 0 0;
 }
 
 .trigger {
@@ -32,6 +33,12 @@
 
 .icon {
   flex-shrink: 0;
+}
+
+/* Tag names come back lowercase from the API. */
+.triggerName,
+.itemText {
+  text-transform: capitalize;
 }
 
 .dropdown {

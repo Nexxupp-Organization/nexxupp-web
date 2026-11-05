@@ -23,19 +23,9 @@ export interface UserProductsResponse {
   products: ProductCatalogItem[];
 }
 
-export interface PublicProductSummary {
-  slug: string;
-  name: string;
-  tag: string | null;
-  tagline: string | null;
-  description: string | null;
-  hero_image: string | null;
-  card_image: string | null;
-  is_live: boolean;
-  sort_order: number;
-  locale: string;
-  locale_fallback: boolean;
-}
+// The public catalog DTO now lives in `features/products`; re-exported here
+// so existing account-module imports keep working.
+export type { PublicProductSummary } from "@/features/products/types";
 
 export interface UpdateSettingsRequest {
   locale?: string;

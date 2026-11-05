@@ -3,7 +3,7 @@
   margin: 0 auto;
   padding: 40px 20px 80px;
   background: #000;
-  font-family: "Nunito", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--site-font);
 }
 
 .cta {
@@ -23,8 +23,8 @@
 
 .cta h2 {
   margin: 0;
-  font-weight: 700;
-  font-size: clamp(2rem, 4.2vw, 3.3rem);
+  font-weight: 800;
+  font-size: var(--site-text-display);
   line-height: 1.1;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -37,7 +37,8 @@
   background: #1a1a1a;
   color: #fff;
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: var(--site-text-sm);
+  font-weight: 600;
   transition: background 0.2s ease;
 }
 
