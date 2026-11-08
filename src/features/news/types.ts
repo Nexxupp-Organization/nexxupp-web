@@ -41,6 +41,15 @@ export interface NewsPost extends NewsPostSummary {
   content_blocks_locale?: string;
   /** True when blocks fell back to English for the requested locale. */
   content_blocks_fallback?: boolean;
+  /** Post-level narration ("listen to this article"). Absent on old API. */
+  audio?: NewsPostAudio | null;
+}
+
+/** Mirrors the backend's additive `audio` field on `GET /news/posts/{slug}`. */
+export interface NewsPostAudio {
+  url: string;
+  title: string | null;
+  duration_seconds: number | null;
 }
 
 /* ---------- Rich-article content blocks (mirrors backend blocks.rs) ---------- */

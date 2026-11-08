@@ -49,11 +49,11 @@ const COLUMNS: GroupDef[][] = [
     {
       title: "Products",
       links: [
-        { label: "ChatGPT", external: true },
+        { label: "Cortex", external: true },
         { label: "ChatGPT Business", external: true },
         { label: "ChatGPT Enterprise", external: true },
         { label: "ChatGPT for Education", external: true },
-        { label: "Codex" },
+        { label: "Luna" },
         { label: "Dots", external: true },
         { label: "Release Notes" },
       ],

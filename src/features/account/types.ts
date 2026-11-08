@@ -1,31 +1,7 @@
 /**
  * Account feature types — mirrors the backend `/me/*` DTOs 1:1
- * (settings, product catalog + membership, billing wallet, developer keys).
+ * (settings, billing wallet, developer keys).
  */
-
-export type ProductUserStatus = "available" | "enabled" | "deleted";
-
-export interface ProductCatalogItem {
-  slug: string;
-  name: string;
-  description: string | null;
-  tag?: string | null;
-  card_image?: string | null;
-  status: ProductUserStatus;
-  enabled_at?: string | null;
-  deleted_at?: string | null;
-}
-
-export interface UserProductsResponse {
-  /** True when nothing is enabled yet (show the enable screen). */
-  needs_setup: boolean;
-  enabled_count: number;
-  products: ProductCatalogItem[];
-}
-
-// The public catalog DTO now lives in `features/products`; re-exported here
-// so existing account-module imports keep working.
-export type { PublicProductSummary } from "@/features/products/types";
 
 export interface UpdateSettingsRequest {
   locale?: string;

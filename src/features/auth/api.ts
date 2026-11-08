@@ -64,7 +64,7 @@ export function verifyEmail(
 /**
  * POST /auth/login — log in. Cookies are set by the server on success.
  * Inspect the response: `device_otp_required` → `verifyDeviceOtp`,
- * `mfa_required` → MFA flow (not implemented in this app yet).
+ * `mfa_required` → `mfaVerify` (authenticator or backup code).
  */
 export function loginUser(
   body: LoginRequest,

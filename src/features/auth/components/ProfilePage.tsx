@@ -20,7 +20,6 @@ import {
   DangerSection,
   DeveloperSection,
   PreferencesSection,
-  ProductsSection,
   SecuritySection,
 } from "./AccountSections";
 import styles from "./ProfilePage.module.css";
@@ -30,7 +29,6 @@ const AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 type Panel =
   | "profile"
-  | "products"
   | "billing"
   | "preferences"
   | "security"
@@ -47,11 +45,6 @@ const PANELS = [
         <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
       </>
     ),
-  },
-  {
-    id: "products",
-    label: "Products",
-    icon: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   },
   {
     id: "billing",
@@ -465,7 +458,7 @@ export default function ProfilePage({
                             accept={AVATAR_TYPES.join(",")}
                             hidden
                             aria-label="Choose a profile picture"
-                            onChange={(e) => void onFile(e.target.files?.[0])}
+                            onChange={(e) => stageAvatar(e.target.files?.[0])}
                           />
                           <div className={styles.avatarActions}>
                             <button
@@ -563,7 +556,6 @@ export default function ProfilePage({
                 </div>
               </div>
             )}
-            {panel === "products" && <ProductsSection />}
             {panel === "billing" && <BillingSection />}
             {panel === "preferences" && <PreferencesSection />}
             {panel === "security" && <SecuritySection />}

@@ -2,9 +2,16 @@
   position: fixed;
   top: 0;
   left: 0;
+  right: 0;
   z-index: 50;
-  width: 1332px;
+  width: 100%;
+  max-width: 1332px;
   height: 61px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
   background: #000;
   font-family: var(--site-font);
   font-size: var(--site-text-sm);
@@ -12,14 +19,8 @@
   color: #fff;
 }
 
-.nav > * {
-  position: absolute;
-}
-
 .logo {
-  left: 20px;
-  top: 17px;
-  margin-top: 2px;
+  flex: none;
   line-height: 0;
 }
 
@@ -31,7 +32,6 @@
 }
 
 .tab {
-  top: 21px;
   line-height: 20px;
   color: #fff;
   text-decoration: none;
@@ -44,27 +44,24 @@
 .underlineBar {
   position: absolute;
   left: 0;
-  top: 49px;
+  top: 28px;
   height: 1px;
   background: #fff;
 }
 
-.t1 {
-  left: 168px;
-}
-
-.t2 {
-  left: 228px;
-}
-
-.t3 {
-  left: 312px;
+.tabs {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .search {
-  left: 371px;
-  top: 6px;
-  width: 684px;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 684px;
   height: 48px;
   border: 1px solid #2e2e2e;
   border-radius: 24px;
@@ -396,16 +393,16 @@
 }
 
 .k1 {
-  left: 577px;
+  right: 84px;
 }
 
 .k2 {
-  left: 605px;
+  right: 56px;
 }
 
 .toggle {
   position: absolute;
-  left: 644px;
+  right: 24px;
   top: 15px;
   width: 16px;
   height: 16px;
@@ -415,8 +412,7 @@
 }
 
 .try {
-  left: 1071px;
-  top: 12px;
+  flex: none;
   width: 133px;
   height: 38px;
   border: 1px solid #2e2e2e;
@@ -439,16 +435,14 @@
 }
 
 .login {
-  left: 1228px;
-  top: 21px;
+  flex: none;
   line-height: 20px;
   color: #fff;
   text-decoration: none;
 }
 
 .profileLink {
-  left: 1228px;
-  top: 15px;
+  flex: none;
   width: 32px;
   height: 32px;
   display: block;
@@ -480,33 +474,215 @@
 }
 
 .burger {
-  left: 1290px;
-  top: 25px;
-  width: 16px;
-  height: 12px;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
 }
 
-.burger i {
+.burger:hover {
+  background: #1f1f22;
+}
+
+.burger:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.burger span {
   position: absolute;
-  left: 0;
-  width: 16px;
-  height: 1.5px;
+  left: 11px;
+  top: 19px;
+  width: 18px;
+  height: 2px;
   background: #b5b5b5;
-  border-radius: 1px;
+  border-radius: 2px;
 }
 
-.burger i:nth-child(1) {
-  top: 0;
+/* Dropdown site menu, opened by the burger. Anchored to the viewport so it
+   stays inside the gutter at every width. */
+.menuDropdown {
+  position: fixed;
+  top: 57px;
+  /* Align with the burger's right edge. The nav canvas is capped at 1332px
+     and centered, so the gutter grows on wider viewports. */
+  right: max(20px, calc(50vw - 646px));
+  z-index: 45;
+  width: min(760px, calc(100vw - 40px));
+  max-height: calc(100vh - 77px);
+  max-height: calc(100dvh - 77px);
+  overflow-y: auto;
+  background: #080808;
+  border: 1px solid #2e2e2e;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  color: #fafafa;
+  font-family: var(--site-font);
+  font-size: var(--site-text-sm);
 }
 
-.burger i:nth-child(2) {
-  top: 5px;
+.menuColumns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 28px 24px 24px;
 }
 
-.burger i:nth-child(3) {
-  top: 10px;
+.menuCol {
+  min-width: 0;
+}
+
+.menuColTitle {
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fafafa;
+}
+
+.menuColList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+.menuLink {
+  color: #a1a1a6;
+  font-size: 14.5px;
+  text-decoration: none;
+}
+
+.menuLinkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menuIcon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.menuSocials {
+  display: flex;
+  gap: 14px;
+  margin-top: 18px;
+  color: #a1a1a6;
+}
+
+.menuSocial {
+  display: grid;
+  place-items: center;
+  color: inherit;
+}
+
+.menuFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-top: 1px solid #2e2e2e;
+  flex-wrap: wrap;
+}
+
+.menuFootNav {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.menuFootLink {
+  color: #a1a1a6;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.menuCopyright {
+  color: #5d5d5a;
+  font-size: 13px;
 }
 
 .spacer {
   height: 61px;
+}
+
+@media (max-width: 1100px) {
+  .try {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .tabs {
+    display: none;
+  }
+
+  /* Reclaim the shortcut-hint space for the query. */
+  .kbd,
+  .toggle {
+    display: none;
+  }
+
+  .query {
+    right: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Two rows: brand + account + burger, then a full-width search. */
+  .nav {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    row-gap: 8px;
+  }
+
+  .logo {
+    order: 1;
+  }
+
+  .login,
+  .profileLink {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .burger {
+    order: 3;
+  }
+
+  .search {
+    order: 4;
+    flex: 0 0 100%;
+    max-width: none;
+  }
+
+  .menuColumns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .menuDropdown {
+    top: 108px;
+    right: 10px;
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 128px);
+  }
+
+  .spacer {
+    height: 112px;
+  }
 }

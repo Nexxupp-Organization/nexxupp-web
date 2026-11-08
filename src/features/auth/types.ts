@@ -40,7 +40,6 @@ export interface UserSettings {
   date_format: string;
   time_format: string;
   email_notifications: boolean;
-  default_product_slug?: string;
 }
 
 export interface LoginResponse {

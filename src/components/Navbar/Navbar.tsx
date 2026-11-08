@@ -12,9 +12,9 @@ import { readSession } from "@/features/auth/session";
 import styles from "./Navbar.module.css";
 
 const TABS = [
-  { label: "Home", href: "/", className: styles.t1 },
-  { label: "Products", href: "/products", className: styles.t2 },
-  { label: "News", href: "/news", className: styles.t3 },
+  { label: "News", href: "/news" },
+  { label: "Business", href: "#" },
+  { label: "Developer", href: "#" },
 ] as const;
 
 const MODES = [
@@ -52,6 +52,86 @@ interface PreviewRow {
   excerpt: string | null;
   cover: string | null;
   meta: string;
+}
+
+interface MenuLink {
+  label: string;
+  href: string;
+  icon?: { letter: string; color: string };
+}
+
+interface MenuGroup {
+  label: string;
+  links: MenuLink[];
+}
+
+const MENU_PANEL_VARIANTS = {
+  hidden: { opacity: 0, y: -8 },
+  visible: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -8 },
+};
+
+const LEGAL_LINKS = [
+  { label: "Privacy Policy", href: "#" },
+  { label: "Terms of Use", href: "#" },
+  { label: "Other Policies", href: "#" },
+] as const;
+
+function buildMenu(login: string | null, userId: string | null): MenuGroup[] {
+  return [
+    {
+      label: "Product",
+      links: [
+        {
+          label: "Overview",
+          href: "/",
+          icon: { letter: "H", color: "#7b3fe4" },
+        },
+        {
+          label: "News",
+          href: "/news",
+          icon: { letter: "N", color: "#146ef5" },
+        },
+        {
+          label: "Cortex",
+          href: "/products/cortex",
+          icon: { letter: "C", color: "#f5b301" },
+        },
+      ],
+    },
+    {
+      label: "Resources",
+      links: [
+        { label: "All news", href: "/news" },
+        { label: "Business", href: "#" },
+        { label: "Developer", href: "#" },
+        { label: "Help docs", href: "#" },
+      ],
+    },
+    {
+      label: "Account",
+      links: login
+        ? [
+            {
+              label: "Your profile",
+              href: userId ? `/user/${userId}` : "/profile",
+            },
+          ]
+        : [
+            { label: "Log in", href: "/login" },
+            { label: "Create account", href: "/register" },
+          ],
+    },
+    {
+      label: "Company",
+      links: [
+        { label: "About", href: "#" },
+        { label: "Support", href: "#" },
+        { label: "Advertise with us", href: "#" },
+        { label: "Wall of love", href: "#" },
+      ],
+    },
+  ];
 }
 
 function toNewsRow(post: NewsPostSummary): PreviewRow {
@@ -117,9 +197,15 @@ export default function Navbar() {
   // the initial letter when unset or unreachable.
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [myId, setMyId] = useState<string | null>(null);
+  // Dropdown site menu opened from the burger.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const menu = buildMenu(sessionLogin, myId);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
   // Tab underline geometry, measured from the active tab. The underline is
   // mounted once and moved with an explicit spring so it can never animate
   // in from a stale snapshot origin.
@@ -265,6 +351,39 @@ export default function Navbar() {
     router.push(`/news/${row.id}`);
   }
 
+  function openMenu() {
+    setMenuOpen(true);
+  }
+
+  function closeMenu() {
+    setMenuOpen(false);
+    burgerRef.current?.focus();
+  }
+
+  // Esc closes and returns focus to the trigger; outside clicks dismiss.
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onMenuKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setMenuOpen(false);
+        burgerRef.current?.focus();
+      }
+    }
+    function onPointerDown(e: MouseEvent) {
+      const target = e.target as Node;
+      if (menuRef.current?.contains(target)) return;
+      if (burgerRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    }
+    document.addEventListener("keydown", onMenuKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onMenuKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [menuOpen]);
+
   function onInputKeyDown(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -288,7 +407,12 @@ export default function Navbar() {
   return (
     <>
       <header className={styles.nav}>
-      <Link className={styles.logo} href="/" aria-label="Nexxupp home">
+      <Link
+        className={styles.logo}
+        href="/"
+        aria-label="Nexxupp home"
+        onClick={() => setMenuOpen(false)}
+      >
         <Image
           src="/nexxupp-logo.png"
           alt="Nexxupp logo"
@@ -298,28 +422,31 @@ export default function Navbar() {
         />
       </Link>
 
-      {TABS.map((tab, i) => (
-        <Link
-          key={tab.label}
-          ref={(el) => {
-            tabRefs.current[i] = el;
-          }}
-          href={tab.href}
-          className={`${styles.tab} ${tab.className} ${isActive(tab.href) ? styles.active : ""}`}
-          aria-current={isActive(tab.href) ? "page" : undefined}
-        >
-          {tab.label}
-        </Link>
-      ))}
-      {bar !== null && (
-        <motion.span
-          className={styles.underlineBar}
-          aria-hidden="true"
-          initial={false}
-          animate={{ x: bar.x, width: bar.width }}
-          transition={{ type: "spring", stiffness: 400, damping: 40 }}
-        />
-      )}
+      <div className={styles.tabs}>
+        {TABS.map((tab, i) => (
+          <Link
+            key={tab.label}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            href={tab.href}
+            className={`${styles.tab} ${isActive(tab.href) ? styles.active : ""}`}
+            aria-current={isActive(tab.href) ? "page" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
+            {tab.label}
+          </Link>
+        ))}
+        {bar !== null && (
+          <motion.span
+            className={styles.underlineBar}
+            aria-hidden="true"
+            initial={false}
+            animate={{ x: bar.x, width: bar.width }}
+            transition={{ type: "spring", stiffness: 400, damping: 40 }}
+          />
+        )}
+      </div>
 
       <div className={styles.search} ref={searchRef}>
         <div className={styles.pill} role="group" aria-label="Search type">
@@ -506,7 +633,7 @@ export default function Navbar() {
         <div className={styles.toggle} />
       </div>
 
-      <a className={styles.try} href="#">
+      <a className={styles.try} href="#" onClick={() => setMenuOpen(false)}>
         Explore <b>Cortex</b>
       </a>
           {sessionLogin ? (
@@ -514,6 +641,7 @@ export default function Navbar() {
               className={styles.profileLink}
               href={myId ? `/user/${myId}` : "/profile"}
               aria-label="Your profile"
+              onClick={() => setMenuOpen(false)}
             >
               {avatarUrl ? (
                 <Image
@@ -536,16 +664,163 @@ export default function Navbar() {
               )}
             </Link>
           ) : (
-            <Link className={styles.login} href="/login">
+            <Link
+              className={styles.login}
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+            >
               Log in
             </Link>
           )}
-      <div className={styles.burger}>
-        <i />
-        <i />
-        <i />
-      </div>
+      <motion.button
+        ref={burgerRef}
+        type="button"
+        className={styles.burger}
+        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        aria-expanded={menuOpen}
+        aria-controls="site-menu"
+        aria-haspopup="true"
+        onClick={menuOpen ? closeMenu : openMenu}
+      >
+        {[0, 1, 2].map((i) => (
+          <motion.span
+            key={i}
+            aria-hidden="true"
+            initial={false}
+            animate={
+              menuOpen
+                ? {
+                    y: 0,
+                    rotate: i === 0 ? 45 : i === 2 ? -45 : 0,
+                    opacity: i === 1 ? 0 : 1,
+                  }
+                : { y: (i - 1) * 6, rotate: 0, opacity: 1 }
+            }
+            transition={{ duration: 0.3 }}
+          />
+        ))}
+      </motion.button>
       </header>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            id="site-menu"
+            ref={menuRef}
+            className={styles.menuDropdown}
+            aria-label="Site menu"
+            variants={reduceMotion ? undefined : MENU_PANEL_VARIANTS}
+            initial={reduceMotion ? false : "hidden"}
+            animate={reduceMotion ? undefined : "visible"}
+            exit={reduceMotion ? undefined : "exit"}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            <div className={styles.menuColumns}>
+              {menu.map((group) => (
+                <div key={group.label} className={styles.menuCol}>
+                  <h3 className={styles.menuColTitle}>{group.label}</h3>
+                  <ul className={styles.menuColList}>
+                    {group.links.map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          className={styles.menuLink}
+                          href={link.href}
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          <motion.span
+                            className={styles.menuLinkRow}
+                            whileHover={
+                              reduceMotion ? undefined : { color: "#fff" }
+                            }
+                            transition={{ duration: 0.15 }}
+                          >
+                            {link.icon && (
+                              <span
+                                className={styles.menuIcon}
+                                style={{ background: link.icon.color }}
+                                aria-hidden="true"
+                              >
+                                {link.icon.letter}
+                              </span>
+                            )}
+                            {link.label}
+                          </motion.span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  {group.label === "Company" && (
+                    <div className={styles.menuSocials}>
+                      <motion.a
+                        className={styles.menuSocial}
+                        href="#"
+                        aria-label="Nexxupp on Instagram"
+                        whileHover={
+                          reduceMotion ? undefined : { color: "#fff" }
+                        }
+                        transition={{ duration: 0.15 }}
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          aria-hidden="true"
+                        >
+                          <rect x="3" y="3" width="18" height="18" rx="5" />
+                          <circle cx="12" cy="12" r="4" />
+                          <circle cx="17.5" cy="6.5" r="1" />
+                        </svg>
+                      </motion.a>
+                      <motion.a
+                        className={styles.menuSocial}
+                        href="#"
+                        aria-label="Nexxupp on X"
+                        whileHover={
+                          reduceMotion ? undefined : { color: "#fff" }
+                        }
+                        transition={{ duration: 0.15 }}
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path d="M18.9 2H22l-6.8 7.8L23 22h-6.3l-4.9-6.4L6.2 22H3l7.3-8.3L1.5 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L7.3 3.8H5.5L17.8 20Z" />
+                        </svg>
+                      </motion.a>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.menuFoot}>
+              <nav className={styles.menuFootNav} aria-label="Legal">
+                {LEGAL_LINKS.map((link) => (
+                  <motion.a
+                    key={link.label}
+                    className={styles.menuFootLink}
+                    href={link.href}
+                    whileHover={reduceMotion ? undefined : { color: "#fff" }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    {link.label}
+                  </motion.a>
+                ))}
+              </nav>
+              <span className={styles.menuCopyright}>
+                &copy; {new Date().getFullYear()} Nexxupp
+              </span>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+
       <div className={styles.spacer} aria-hidden="true" />
     </>
   );

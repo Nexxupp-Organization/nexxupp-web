@@ -16,18 +16,12 @@ import {
 import type { MfaSetupResponse, SessionInfo } from "../types";
 import {
   createCheckout,
-  deleteProduct,
-  enableProduct,
   getSettings,
   getUsage,
-  listMyProducts,
   provisionCortexKey,
   updateSettings,
 } from "@/features/account/api";
-import type {
-  UsageResponse,
-  UserProductsResponse,
-} from "@/features/account/types";
+import type { UsageResponse } from "@/features/account/types";
 import type { UserSettings } from "../types";
 import styles from "./ProfilePage.module.css";
 
@@ -54,100 +48,12 @@ function Section({
 export default function AccountSections() {
   return (
     <>
-      <ProductsSection />
       <BillingSection />
       <PreferencesSection />
       <SecuritySection />
       <DeveloperSection />
       <DangerSection />
     </>
-  );
-}
-
-export function ProductsSection() {
-  const [data, setData] = useState<UserProductsResponse | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    listMyProducts()
-      .then((res) => {
-        if (!cancelled) setData(res);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function enable(slug: string) {
-    setBusy(true);
-    setNotice(null);
-    try {
-      setData(await enableProduct(slug));
-    } catch (err: unknown) {
-      setNotice(errMsg(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function remove(slug: string) {
-    const password = window.prompt("Confirm with your password:");
-    if (!password) return;
-    setBusy(true);
-    setNotice(null);
-    try {
-      setData(await deleteProduct(slug, password));
-    } catch (err: unknown) {
-      setNotice(errMsg(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!data) return null;
-  return (
-    <Section title="My products">
-      {data.needs_setup && (
-        <p className={styles.muted}>Nothing enabled yet — pick one below.</p>
-      )}
-      {data.products.map((p) => (
-        <div key={p.slug} className={styles.listRow}>
-          <span className={styles.value}>
-            {p.name}{" "}
-            <span className={styles.badge}>
-              {p.status === "enabled"
-                ? "Enabled"
-                : p.status === "deleted"
-                  ? "Removed"
-                  : "Available"}
-            </span>
-          </span>
-          {p.status === "enabled" ? (
-            <button
-              type="button"
-              className={styles.ghost}
-              disabled={busy}
-              onClick={() => void remove(p.slug)}
-            >
-              Remove
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={styles.secondary}
-              disabled={busy}
-              onClick={() => void enable(p.slug)}
-            >
-              Enable
-            </button>
-          )}
-        </div>
-      ))}
-      {notice && <p className={styles.notice}>{notice}</p>}
-    </Section>
   );
 }
 

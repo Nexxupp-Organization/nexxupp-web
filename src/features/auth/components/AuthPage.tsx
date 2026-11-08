@@ -10,6 +10,7 @@ import {
   forgotPassword,
   getCaptchaConfig,
   loginUser,
+  mfaVerify,
   registerUser,
   resendDeviceOtp,
   verifyDeviceOtp,
@@ -19,7 +20,13 @@ import { markSession } from "../session";
 import styles from "./AuthPage.module.css";
 
 export type AuthMode = "login" | "register";
-type Step = "form" | "otp" | "registered" | "forgot" | "forgot-sent";
+type Step =
+  | "form"
+  | "otp"
+  | "mfa"
+  | "registered"
+  | "forgot"
+  | "forgot-sent";
 
 function serverMessage(err: unknown): string {
   if (err instanceof ApiError) {
@@ -176,9 +183,15 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
       if (res.device_otp_required && res.challenge_token) {
         setChallenge(res.challenge_token);
         setStep("otp");
+      } else if (res.mfa_required && res.challenge_token) {
+        setChallenge(res.challenge_token);
+        setCode("");
+        setErrors({});
+        setInfo(null);
+        setStep("mfa");
       } else if (res.mfa_required) {
         setFormError(
-          "This account needs an authenticator code (MFA), which isn't supported here yet."
+          "This account needs a two-factor code, but no challenge was returned. Try again."
         );
       } else {
         markSession(identifier.trim());
@@ -252,6 +265,39 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function onMfa(e: React.FormEvent) {
+    e.preventDefault();
+    const value = code.trim();
+    if (!/^\d{6}$/.test(value) && !/^[A-Za-z0-9]{8}$/.test(value)) {
+      setErrors({
+        code: "Enter the 6-digit authenticator code or an 8-character backup code.",
+      });
+      return;
+    }
+    if (!challenge) return;
+    setErrors({});
+    setBusy(true);
+    setFormError(null);
+    try {
+      await mfaVerify({ challenge_token: challenge, code: value });
+      markSession(identifier.trim());
+      router.push("/");
+    } catch (err) {
+      setFormError(serverMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function backToLogin() {
+    setChallenge(null);
+    setCode("");
+    setErrors({});
+    setFormError(null);
+    setInfo(null);
+    setStep("form");
   }
 
   async function onResend() {
@@ -364,7 +410,56 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
           )}
 
           <AnimatePresence mode="wait" initial={false}>
-            {step === "otp" ? (
+            {step === "mfa" ? (
+              <motion.form
+                key="mfa"
+                onSubmit={onMfa}
+                noValidate
+                {...stepAnim}
+                transition={stepTransition}
+              >
+                <h1 className={styles.title}>Two-factor authentication</h1>
+                <p className={styles.sub}>
+                  Enter the 6-digit code from your authenticator app, or one of
+                  your backup codes.
+                </p>
+
+                <div className={styles.field}>
+                  <label htmlFor="auth-mfa-code">Authentication code</label>
+                  <input
+                    id="auth-mfa-code"
+                    type="text"
+                    inputMode="text"
+                    placeholder="123456 or backup code"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    aria-invalid={!!errors.code}
+                    className={`${errors.code ? styles.err : ""} ${styles.otp}`}
+                  />
+                </div>
+                {errors.code && <p className={styles.msg}>{errors.code}</p>}
+
+                <FormError message={formError} />
+
+                <button className={styles.signin} type="submit" disabled={busy}>
+                  {busy && <BusySpinner />}
+                  {busy ? "Verifying…" : "Verify"}
+                </button>
+                <p className={styles.foot}>
+                  Lost your device?
+                  <button
+                    type="button"
+                    className={styles.textBtn}
+                    onClick={backToLogin}
+                    disabled={busy}
+                  >
+                    Back to log in
+                  </button>
+                </p>
+              </motion.form>
+            ) : step === "otp" ? (
               <motion.form
                 key="otp"
                 onSubmit={onOtp}
@@ -611,7 +706,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
                 transition={stepTransition}
               >
                 <h1 className={styles.title}>Sign up</h1>
-                <p className={styles.sub}>One account for news, products and keys.</p>
+                <p className={styles.sub}>One account for news and keys.</p>
 
                 <div className={styles.field}>
                   <label htmlFor="auth-email">Email address</label>

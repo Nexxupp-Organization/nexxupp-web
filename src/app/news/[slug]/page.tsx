@@ -96,6 +96,14 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+/** `214` → `"3:34"`. Returns null when the duration is unknown. */
+function formatDuration(totalSeconds: number | null | undefined): string | null {
+  if (!totalSeconds || totalSeconds <= 0) return null;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = Math.floor(totalSeconds % 60);
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -129,6 +137,7 @@ export default async function NewsPostPage({
     post.tag ? capitalize(post.tag.name) : null,
     `${post.read_time_minutes} min read`,
   ].filter((v): v is string => Boolean(v));
+  const audioDuration = formatDuration(post.audio?.duration_seconds);
   const related = await relatedPosts(post);
 
   return (
@@ -143,6 +152,26 @@ export default async function NewsPostPage({
             ))}
           </p>
         </Reveal>
+        {post.audio && (
+          <Reveal delay={0.1} className={styles.audioWrap}>
+            <div className={styles.audioCard}>
+              <div className={styles.audioHead}>
+                <span className={styles.audioTitle}>
+                  {post.audio.title || "Listen to this article"}
+                </span>
+                {audioDuration && (
+                  <span className={styles.audioDuration}>{audioDuration}</span>
+                )}
+              </div>
+              <audio
+                className={styles.audioPlayer}
+                src={post.audio.url}
+                controls
+                preload="metadata"
+              />
+            </div>
+          </Reveal>
+        )}
         {post.cover_image && (
           <Reveal delay={0.15} className={styles.coverWrap}>
             <img className={styles.cover} src={post.cover_image} alt="" />
