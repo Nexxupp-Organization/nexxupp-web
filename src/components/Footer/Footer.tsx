@@ -27,7 +27,7 @@ const GROUPS: GroupDef[] = [
     links: [
       { label: "Overview", href: "/" },
       { label: "News", href: "/news" },
-      { label: "Cortex", href: "/products/cortex" },
+      { label: "Cortex", href: "/cortex" },
       { label: "Image search" },
       { label: "Video search" },
     ],

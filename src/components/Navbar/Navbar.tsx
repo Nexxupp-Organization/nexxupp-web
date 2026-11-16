@@ -11,11 +11,43 @@ import { getMyProfile } from "@/features/auth/api";
 import { readSession } from "@/features/auth/session";
 import styles from "./Navbar.module.css";
 
-const TABS = [
+const MotionLink = motion.create(Link);
+
+interface TabDef {
+  label: string;
+  href: string;
+  /** Opens a dropdown instead of navigating. */
+  menu?: boolean;
+}
+
+const TABS: TabDef[] = [
+  { label: "Home", href: "/" },
   { label: "News", href: "/news" },
-  { label: "Business", href: "#" },
-  { label: "Developer", href: "#" },
-] as const;
+  { label: "Products", href: "/cortex", menu: true },
+];
+
+interface ProductDef {
+  label: string;
+  description: string;
+  href: string;
+  /** Preview artwork; products without art fall back to an empty panel. */
+  image?: string;
+}
+
+const PRODUCTS: ProductDef[] = [
+  {
+    label: "Cortex",
+    description: "The AI layer for your entire workspace",
+    href: "/cortex",
+    image:
+      "https://res.cloudinary.com/du4spgezw/image/upload/v1794828808/Braided_Steel_Brain_Sculpture_hgfhhg.png",
+  },
+  {
+    label: "Luna",
+    description: "Coming soon",
+    href: "/luna",
+  },
+];
 
 const MODES = [
   {
@@ -97,7 +129,7 @@ function buildMenu(login: string | null, userId: string | null): MenuGroup[] {
         },
         {
           label: "Cortex",
-          href: "/products/cortex",
+          href: "/cortex",
           icon: { letter: "C", color: "#f5b301" },
         },
       ],
@@ -247,12 +279,19 @@ export default function Navbar() {
   const [myId, setMyId] = useState<string | null>(null);
   // Dropdown site menu opened from the burger.
   const [menuOpen, setMenuOpen] = useState(false);
+  // Products tab dropdown.
+  const [productsOpen, setProductsOpen] = useState(false);
+  // Which product's artwork is previewed on the right of the dropdown.
+  const [activeProduct, setActiveProduct] = useState(0);
   const reduceMotion = useReducedMotion();
   const railDrag = useDragScroll();
   const menu = buildMenu(sessionLogin, myId);
+  const activeProductDef = PRODUCTS[activeProduct];
   const inputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const productsMenuRef = useRef<HTMLDivElement>(null);
+  const productsCloseTimer = useRef<number | null>(null);
+  const tabRefs = useRef<(HTMLElement | null)[]>([]);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   // Tab underline geometry, measured from the active tab. The underline is
@@ -409,6 +448,36 @@ export default function Navbar() {
     burgerRef.current?.focus();
   }
 
+  // Products tab: opens on hover, closes shortly after the pointer leaves so
+  // the pointer can cross the gap into the panel without flickering.
+  function openProducts() {
+    if (productsCloseTimer.current !== null) {
+      window.clearTimeout(productsCloseTimer.current);
+      productsCloseTimer.current = null;
+    }
+    setActiveProduct(0);
+    setProductsOpen(true);
+  }
+
+  function closeProductsSoon() {
+    if (productsCloseTimer.current !== null) {
+      window.clearTimeout(productsCloseTimer.current);
+    }
+    productsCloseTimer.current = window.setTimeout(() => {
+      setProductsOpen(false);
+      productsCloseTimer.current = null;
+    }, 150);
+  }
+
+  useEffect(
+    () => () => {
+      if (productsCloseTimer.current !== null) {
+        window.clearTimeout(productsCloseTimer.current);
+      }
+    },
+    []
+  );
+
   // Esc closes and returns focus to the trigger; outside clicks dismiss.
   useEffect(() => {
     if (!menuOpen) return;
@@ -432,6 +501,24 @@ export default function Navbar() {
       document.removeEventListener("mousedown", onPointerDown);
     };
   }, [menuOpen]);
+
+  // Products tab dropdown: Esc closes, outside clicks dismiss.
+  useEffect(() => {
+    if (!productsOpen) return;
+    function onProductsKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setProductsOpen(false);
+    }
+    function onProductsPointerDown(e: MouseEvent) {
+      if (productsMenuRef.current?.contains(e.target as Node)) return;
+      setProductsOpen(false);
+    }
+    document.addEventListener("keydown", onProductsKeyDown);
+    document.addEventListener("mousedown", onProductsPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onProductsKeyDown);
+      document.removeEventListener("mousedown", onProductsPointerDown);
+    };
+  }, [productsOpen]);
 
   function onInputKeyDown(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") {
@@ -472,20 +559,126 @@ export default function Navbar() {
       </Link>
 
       <div className={styles.tabs}>
-        {TABS.map((tab, i) => (
-          <Link
-            key={tab.label}
-            ref={(el) => {
-              tabRefs.current[i] = el;
-            }}
-            href={tab.href}
-            className={`${styles.tab} ${isActive(tab.href) ? styles.active : ""}`}
-            aria-current={isActive(tab.href) ? "page" : undefined}
-            onClick={() => setMenuOpen(false)}
-          >
-            {tab.label}
-          </Link>
-        ))}
+        {TABS.map((tab, i) => {
+          if (tab.menu) {
+            return (
+              <div
+                key={tab.label}
+                className={styles.menuWrap}
+                ref={(el) => {
+                  productsMenuRef.current = el;
+                  if (el) tabRefs.current[i] = el;
+                }}
+                onMouseEnter={openProducts}
+                onMouseLeave={closeProductsSoon}
+              >
+                <button
+                  type="button"
+                  className={`${styles.tab} ${styles.tabButton} ${
+                    isActive(tab.href) ? styles.active : ""
+                  }`}
+                  aria-haspopup="menu"
+                  aria-expanded={productsOpen}
+                  onClick={openProducts}
+                >
+                  {tab.label}
+                </button>
+                <AnimatePresence>
+                  {productsOpen && (
+                    <motion.div
+                      className={styles.menuPanel}
+                      role="menu"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <div className={styles.menuInner}>
+                        <div className={styles.menuLeft}>
+                          {PRODUCTS.map((product, i) => (
+                            <MotionLink
+                              key={product.label}
+                              href={product.href}
+                              role="menuitem"
+                              className={styles.menuItem}
+                              onClick={() => setProductsOpen(false)}
+                              onPointerEnter={() => setActiveProduct(i)}
+                              onFocus={() => setActiveProduct(i)}
+                              animate={{
+                                backgroundColor:
+                                  activeProduct === i
+                                    ? "#111111"
+                                    : "rgba(0, 0, 0, 0)",
+                              }}
+                              whileHover={{ backgroundColor: "#151515" }}
+                              transition={{ duration: 0.15 }}
+                            >
+                              <span className={styles.menuTitle}>
+                                {product.label}
+                              </span>
+                              <span className={styles.menuDesc}>
+                                {product.description}
+                              </span>
+                            </MotionLink>
+                          ))}
+                        </div>
+
+                        <div className={styles.menuPreview} aria-hidden="true">
+                          <AnimatePresence initial={false}>
+                            {activeProductDef.image ? (
+                              <motion.div
+                                key={activeProductDef.label}
+                                className={styles.menuPreviewMedia}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <Image
+                                  className={styles.menuPreviewImage}
+                                  src={activeProductDef.image}
+                                  alt=""
+                                  fill
+                                  sizes="280px"
+                                />
+                              </motion.div>
+                            ) : (
+                              <motion.div
+                                key={activeProductDef.label}
+                                className={styles.menuPreviewEmpty}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                              />
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          }
+          return (
+            <Link
+              key={tab.label}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              href={tab.href}
+              className={`${styles.tab} ${isActive(tab.href) ? styles.active : ""}`}
+              aria-current={isActive(tab.href) ? "page" : undefined}
+              onClick={() => {
+                setMenuOpen(false);
+                setProductsOpen(false);
+              }}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
         {bar !== null && (
           <motion.span
             className={styles.underlineBar}
