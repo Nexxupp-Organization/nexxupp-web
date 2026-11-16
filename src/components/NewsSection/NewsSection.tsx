@@ -15,6 +15,8 @@ interface NewsSectionProps {
   viewAllHref?: string;
   /** Skeleton cards to show while loading. Defaults to 3. */
   skeletonCount?: number;
+  /** Pulse the skeletons while loading. Defaults to true. */
+  skeletonPulse?: boolean;
   /** Drop the top padding when the section follows another one. */
   flushTop?: boolean;
 }
@@ -25,6 +27,7 @@ export default function NewsSection({
   posts,
   viewAllHref,
   skeletonCount = 3,
+  skeletonPulse = true,
   flushTop = false,
 }: NewsSectionProps) {
   const headingId = useId();
@@ -46,7 +49,7 @@ export default function NewsSection({
       <div className={styles.grid}>
         {posts === null
           ? Array.from({ length: skeletonCount }).map((_, i) => (
-              <NewsCardSkeleton key={i} />
+              <NewsCardSkeleton key={i} pulse={skeletonPulse} />
             ))
           : posts.map((post) => <NewsCard key={post.id} post={post} />)}
       </div>

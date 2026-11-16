@@ -74,14 +74,14 @@ export default function NewsCard({ post }: { post: NewsPostSummary }) {
 }
 
 /** Matching loading placeholder. */
-export function NewsCardSkeleton() {
+export function NewsCardSkeleton({ pulse = true }: { pulse?: boolean }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
       className={styles.skCard}
       aria-hidden="true"
       initial={false}
-      animate={reduce ? undefined : { opacity: [0.45, 0.9, 0.45] }}
+      animate={pulse && !reduce ? { opacity: [0.45, 0.9, 0.45] } : undefined}
       transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity }}
     >
       <span className={styles.skThumb} />

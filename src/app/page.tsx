@@ -9,8 +9,18 @@ export default function Home() {
     <main>
       <Hero />
       <NewsGrid />
-      <TaggedNews tag="products" title="Product updates" flushTop />
-      <TaggedNews tag="startups" title="Startups" flushTop />
+      <TaggedNews
+        tag="products"
+        title="Product updates"
+        viewAllHref="/news?tag=product"
+        flushTop
+      />
+      <TaggedNews
+        tag="startups"
+        title="Startups"
+        viewAllHref="/news?tag=startups"
+        flushTop
+      />
       <Cta />
       <Footer />
     </main>

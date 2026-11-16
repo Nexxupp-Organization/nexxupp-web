@@ -61,7 +61,6 @@ function bySlot(shelf: HomeNewsShelf | null, slot: number): NewsPostSummary | nu
 
 export default function NewsGrid() {
   const [shelf, setShelf] = useState<HomeNewsShelf | null>(null);
-  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,19 +69,17 @@ export default function NewsGrid() {
         if (!cancelled) setShelf(res);
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        // Keep the skeletons visible instead of hiding the section.
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (failed) return null;
   const feature = bySlot(shelf, 1);
   const rest = [2, 3, 4, 5, 6]
     .map((slot) => bySlot(shelf, slot))
     .filter((p): p is NewsPostSummary => p !== null);
-  if (shelf && !feature && rest.length === 0) return null;
 
   return (
     <section className={styles.section}>
@@ -104,9 +101,9 @@ export default function NewsGrid() {
         </div>
 
         <div className={styles.side}>
-          {shelf === null
+          {rest.length === 0
             ? Array.from({ length: 5 }).map((_, i) => (
-                <NewsCardSkeleton key={i} />
+                <NewsCardSkeleton key={i} pulse={false} />
               ))
             : rest.map((post) => <NewsCard key={post.id} post={post} />)}
         </div>

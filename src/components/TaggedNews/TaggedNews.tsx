@@ -14,6 +14,8 @@ interface TaggedNewsProps {
   perPage?: number;
   /** Drop the top padding when the section follows another one. */
   flushTop?: boolean;
+  /** "View all" destination. Defaults to the full news list. */
+  viewAllHref?: string;
 }
 
 /** Home section that shows the newest posts for one tag. */
@@ -22,6 +24,7 @@ export default function TaggedNews({
   title,
   perPage = 3,
   flushTop = false,
+  viewAllHref = "/news",
 }: TaggedNewsProps) {
   const [posts, setPosts] = useState<NewsPostSummary[] | null>(null);
 
@@ -39,14 +42,16 @@ export default function TaggedNews({
     };
   }, [tag, perPage]);
 
-  // No posts for this tag yet — keep the homepage free of an empty block.
-  if (posts !== null && posts.length === 0) return null;
+  // Never render an empty homepage block: when the tag has no posts (or the
+  // request fails), keep showing the loading skeletons.
+  const visiblePosts = posts && posts.length > 0 ? posts : null;
 
   return (
     <NewsSection
       title={title}
-      viewAllHref="/news"
-      posts={posts}
+      viewAllHref={viewAllHref}
+      posts={visiblePosts}
+      skeletonPulse={false}
       flushTop={flushTop}
     />
   );
