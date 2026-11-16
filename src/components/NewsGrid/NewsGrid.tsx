@@ -95,9 +95,16 @@ export default function NewsGrid() {
               </span>
             ))}
           </div>
-          <h2>
-            <span>{feature ? feature.title : "Latest stories"}</span>
-          </h2>
+          {feature ? (
+            <h2>
+              <span>{feature.title}</span>
+            </h2>
+          ) : (
+            <div className={styles.mainLoading} aria-hidden="true">
+              <span className={styles.skHeadline} />
+              <span className={styles.skHeadlineShort} />
+            </div>
+          )}
         </div>
 
         <div className={styles.side}>

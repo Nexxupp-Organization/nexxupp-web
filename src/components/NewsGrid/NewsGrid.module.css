@@ -62,6 +62,35 @@
   pointer-events: none;
 }
 
+/* Static headline placeholders shown while the feature post is loading. */
+.mainLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 48px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.skHeadline,
+.skHeadlineShort {
+  display: block;
+  height: 34px;
+  border-radius: 6px;
+  background: #1a1a1a;
+}
+
+.skHeadline {
+  width: min(70%, 520px);
+}
+
+.skHeadlineShort {
+  width: min(45%, 320px);
+}
+
 /* Flying balls — each drifts on X and Y with different timings, so
    paths are smooth curves that never stop or jerk. Pure CSS. */
 .balls {
