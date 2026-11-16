@@ -20,6 +20,7 @@ const TABS = [
 const MODES = [
   {
     label: "Search",
+    placeholder: "Search news, research, and stories",
     className: `${styles.modeBtn} ${styles.icSearch}`,
     icon: (
       <>
@@ -30,6 +31,7 @@ const MODES = [
   },
   {
     label: "Search by image",
+    placeholder: "Upload or describe an image to search",
     className: `${styles.modeBtn} ${styles.icImage}`,
     icon: (
       <>
@@ -41,6 +43,7 @@ const MODES = [
   },
   {
     label: "Search videos",
+    placeholder: "Search videos, explainers, and clips",
     className: `${styles.modeBtn} ${styles.icVideo}`,
     icon: <path d="M3.5 2.5v11l9.5-5.5z" />,
   },
@@ -144,17 +147,62 @@ function toNewsRow(post: NewsPostSummary): PreviewRow {
   };
 }
 
-function Shimmer({ className }: { className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.span
-      className={`${styles.sk} ${className ?? ""}`}
-      aria-hidden="true"
-      initial={false}
-      animate={reduce ? undefined : { backgroundPositionX: ["200%", "-200%"] }}
-      transition={{ duration: 1.4, ease: "linear", repeat: Infinity }}
-    />
-  );
+function Skeleton({ className }: { className?: string }) {
+  return <span className={`${styles.sk} ${className ?? ""}`} aria-hidden="true" />;
+}
+
+// Mouse-drag scrolling for the horizontal rail: touch already swipes
+// natively, but desktop users would otherwise need Shift+wheel. A short
+// movement threshold keeps plain clicks on the cards working.
+function useDragScroll() {
+  const drag = useRef({
+    startX: 0,
+    startLeft: 0,
+    active: false,
+    moved: false,
+  });
+
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    drag.current = {
+      startX: e.clientX,
+      startLeft: e.currentTarget.scrollLeft,
+      active: true,
+      moved: false,
+    };
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    if (!d.active) return;
+    const dx = e.clientX - d.startX;
+    if (!d.moved && Math.abs(dx) < 5) return;
+    if (!d.moved) {
+      d.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    e.currentTarget.scrollLeft = d.startLeft - dx;
+  }
+
+  function onPointerUp() {
+    drag.current.active = false;
+  }
+
+  function onClickCapture(e: React.MouseEvent<HTMLDivElement>) {
+    if (!drag.current.moved) return;
+    // The pointer moved, so this was a drag, not a tap on a card.
+    drag.current.moved = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  return {
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel: onPointerUp,
+    onClickCapture,
+  };
 }
 
 function SkeletonRows({ count = 3 }: { count?: number }) {
@@ -162,10 +210,10 @@ function SkeletonRows({ count = 3 }: { count?: number }) {
     <>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className={styles.skRow} aria-hidden="true">
-          <Shimmer className={styles.skThumb} />
+          <Skeleton className={styles.skThumb} />
           <div className={styles.skBody}>
-            <Shimmer className={styles.skTitle} />
-            <Shimmer className={styles.skLine} />
+            <Skeleton className={styles.skTitle} />
+            <Skeleton className={styles.skLine} />
           </div>
         </div>
       ))}
@@ -200,6 +248,7 @@ export default function Navbar() {
   // Dropdown site menu opened from the burger.
   const [menuOpen, setMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const railDrag = useDragScroll();
   const menu = buildMenu(sessionLogin, myId);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -485,7 +534,7 @@ export default function Navbar() {
           className={styles.query}
           type="search"
           value={query}
-          placeholder="Search or create anything!"
+          placeholder={MODES[active].placeholder}
           aria-label="Search"
           autoComplete="off"
           onChange={(e) => {
@@ -522,11 +571,7 @@ export default function Navbar() {
                     : "Video search isn\u2019t available yet."}
                 </div>
               ) : trimmedQuery === "" ? (
-                latestLoading ? (
-                  <SkeletonRows count={4} />
-                ) : displayed.length === 0 ? (
-                  <div className={styles.noResults}>No news yet.</div>
-                ) : null
+                displayed.length === 0 ? <SkeletonRows count={4} /> : null
               ) : failed ? (
                 <div className={styles.noResults}>
                   Search is unavailable right now. Try again.
@@ -583,16 +628,16 @@ export default function Navbar() {
                   <div className={styles.railSection}>
                     <div className={styles.railTitle}>Products</div>
                     {products.length === 0 ? (
-                      <div className={styles.rail} aria-hidden="true">
+                      <div className={styles.rail} aria-hidden="true" {...railDrag}>
                         {Array.from({ length: 4 }).map((_, i) => (
                           <div key={i} className={styles.railSkeletonCard}>
-                            <Shimmer className={styles.skRailCover} />
-                            <Shimmer className={styles.skRailTitle} />
+                            <Skeleton className={styles.skRailCover} />
+                            <Skeleton className={styles.skRailTitle} />
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div className={styles.rail}>
+                      <div className={styles.rail} {...railDrag}>
                         {products.map((row) => (
                           <button
                             key={row.id}
@@ -608,6 +653,7 @@ export default function Navbar() {
                                 alt=""
                                 width={400}
                                 height={224}
+                                draggable={false}
                                 className={styles.railCover}
                               />
                             ) : (
