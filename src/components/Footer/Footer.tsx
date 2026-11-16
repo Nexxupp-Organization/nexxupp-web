@@ -7,6 +7,8 @@ import styles from "./Footer.module.css";
 
 interface LinkDef {
   label: string;
+  /** Internal route (starts with "/") or an external/placeholder URL. */
+  href?: string;
   external?: boolean;
 }
 
@@ -15,118 +17,107 @@ interface GroupDef {
   links: LinkDef[];
 }
 
-// Sitemap data — same groups, links, and external flags as the reference.
-const COLUMNS: GroupDef[][] = [
-  [
-    {
-      title: "Research",
-      links: [
-        { label: "Research Index" },
-        { label: "Research Overview" },
-        { label: "Economic Research" },
-      ],
-    },
-    {
-      title: "Latest Advancements",
-      links: [
-        { label: "GPT-6.1" },
-        { label: "GPT-6" },
-        { label: "GPT-5.6" },
-        { label: "GPT-5.5" },
-      ],
-    },
-    {
-      title: "Safety",
-      links: [
-        { label: "Safety Approach" },
-        { label: "Deployment Safety", external: true },
-        { label: "Security & Privacy" },
-        { label: "Trust & Transparency" },
-      ],
-    },
-  ],
-  [
-    {
-      title: "Products",
-      links: [
-        { label: "Cortex", external: true },
-        { label: "ChatGPT Business", external: true },
-        { label: "ChatGPT Enterprise", external: true },
-        { label: "ChatGPT for Education", external: true },
-        { label: "Luna" },
-        { label: "Dots", external: true },
-        { label: "Release Notes" },
-      ],
-    },
-    {
-      title: "API Platform",
-      links: [
-        { label: "Overview" },
-        { label: "API Log In", external: true },
-        { label: "Docs", external: true },
-      ],
-    },
-  ],
-  [
-    {
-      title: "Business",
-      links: [
-        { label: "Overview" },
-        { label: "Solutions" },
-        { label: "Resources" },
-        { label: "Plugins" },
-        { label: "Customer Stories" },
-        { label: "Partner Network" },
-        { label: "Contact Sales" },
-      ],
-    },
-    {
-      title: "Developers",
-      links: [
-        { label: "Apps SDK", external: true },
-        { label: "Open Models" },
-        { label: "Docs", external: true },
-        { label: "Resources", external: true },
-        { label: "Developer Forum", external: true },
-      ],
-    },
-  ],
-  [
-    {
-      title: "Company",
-      links: [
-        { label: "About Us" },
-        { label: "Our Charter" },
-        { label: "Careers" },
-        { label: "News" },
-      ],
-    },
-    {
-      title: "Support",
-      links: [{ label: "Help Center", external: true }],
-    },
-  ],
-  [
-    {
-      title: "More",
-      links: [
-        { label: "Stories" },
-        { label: "Academy" },
-        { label: "Supply Co." },
-        { label: "Livestreams" },
-        { label: "Podcast" },
-        { label: "RSS" },
-      ],
-    },
-    {
-      title: "Terms & Policies",
-      links: [
-        { label: "Terms of Use" },
-        { label: "Privacy Policy" },
-        { label: "Other Policies" },
-      ],
-    },
-  ],
+const MotionLink = motion.create(Link);
+
+// Ten groups shown in two rows of five, mirroring the footer grid.
+// Routes that exist on the site are linked; the rest are placeholders.
+const GROUPS: GroupDef[] = [
+  {
+    title: "Products",
+    links: [
+      { label: "Overview", href: "/" },
+      { label: "News", href: "/news" },
+      { label: "Cortex", href: "/products/cortex" },
+      { label: "Image search" },
+      { label: "Video search" },
+    ],
+  },
+  {
+    title: "Solutions",
+    links: [
+      { label: "Business" },
+      { label: "Startups" },
+      { label: "Research" },
+      { label: "Education" },
+      { label: "Government" },
+    ],
+  },
+  {
+    title: "Developers",
+    links: [
+      { label: "API overview" },
+      { label: "Documentation" },
+      { label: "Console" },
+      { label: "Changelog" },
+      { label: "Status" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About" },
+      { label: "Careers" },
+      { label: "News", href: "/news" },
+      { label: "Partners" },
+      { label: "Contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Terms of use" },
+      { label: "Privacy policy" },
+      { label: "Other policies" },
+      { label: "Cookies" },
+      { label: "Acceptable use" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "All news", href: "/news" },
+      { label: "Research", href: "/news?tag=research" },
+      { label: "Building", href: "/news?tag=build" },
+      { label: "Product updates", href: "/news?tag=product" },
+      { label: "Startups", href: "/news?tag=startups" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { label: "Log in", href: "/login" },
+      { label: "Create account", href: "/register" },
+      { label: "Your profile", href: "/profile" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { label: "Help center" },
+      { label: "Contact support" },
+      { label: "FAQs" },
+      { label: "Community" },
+    ],
+  },
+  {
+    title: "Social",
+    links: [
+      { label: "X", href: "https://x.com", external: true },
+      { label: "LinkedIn", href: "https://www.linkedin.com", external: true },
+      { label: "YouTube", href: "https://www.youtube.com", external: true },
+      { label: "GitHub", href: "https://github.com", external: true },
+    ],
+  },
+  {
+    title: "More",
+    links: [
+      { label: "Stories" },
+      { label: "Academy" },
+      { label: "Podcast" },
+      { label: "RSS" },
+      { label: "Brand" },
+    ],
+  },
 ];
 
 function ExtArrow() {
@@ -144,17 +135,39 @@ function ExtArrow() {
   );
 }
 
-function FooterLink({ label, external }: LinkDef) {
-  return (
-    <motion.a
-      href="#"
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener" : undefined}
-      whileHover={{ color: "#ffffff" }}
-      transition={{ duration: 0.15, ease: "easeOut" }}
-    >
+function FooterLink({ label, href = "#", external }: LinkDef) {
+  const content = (
+    <>
       {label}
       {external && <ExtArrow />}
+    </>
+  );
+  const hover = { color: "#ffffff" };
+  const transition = { duration: 0.15, ease: "easeOut" } as const;
+
+  if (href.startsWith("/")) {
+    return (
+      <MotionLink
+        href={href}
+        className={styles.link}
+        whileHover={hover}
+        transition={transition}
+      >
+        {content}
+      </MotionLink>
+    );
+  }
+
+  return (
+    <motion.a
+      href={href}
+      className={styles.link}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      whileHover={hover}
+      transition={transition}
+    >
+      {content}
     </motion.a>
   );
 }
@@ -163,61 +176,58 @@ export default function Footer() {
   return (
     <footer className={styles.footer} id="site-footer">
       <div className={styles.inner}>
-        <div className={styles.brandRow}>
-          <Link className={styles.brand} href="/" aria-label="Nexxupp home">
-            <Image
-              src="/nexxupp-logo.png"
-              alt="Nexxupp logo"
-              width={364}
-              height={87}
-            />
-          </Link>
-          <p className={styles.tagline}>
-            One account for the tools your team uses every day.
-          </p>
+        <div className={styles.brand}>
+          <div className={styles.brandTop}>
+            <Link className={styles.logo} href="/" aria-label="Nexxupp home">
+              <Image
+                src="/nexxupp-logo.png"
+                alt="Nexxupp"
+                width={364}
+                height={87}
+              />
+            </Link>
+            <p className={styles.tagline}>
+              One account for the tools your team uses every day.
+            </p>
+            <small className={styles.copyright} suppressHydrationWarning>
+              © {new Date().getFullYear()} Nexxupp. All rights reserved.
+            </small>
+          </div>
+
+          <div className={styles.brandTools}>
+            <motion.a
+              className={styles.iconBtn}
+              href="#"
+              aria-label="Back to top"
+              whileHover={{ color: "#ffffff", backgroundColor: "#1f1f1f" }}
+            >
+              <svg
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                aria-hidden="true"
+              >
+                <path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" />
+              </svg>
+            </motion.a>
+          </div>
         </div>
 
-        <nav className={styles.sitemap} aria-label="Site map">
-          {COLUMNS.map((groups, ci) => (
-            <div key={ci} className={styles.col}>
-              {groups.map((group) => (
-                <section key={group.title} className={styles.group}>
-                  <h3>{group.title}</h3>
-                  <ul>
-                    {group.links.map((link) => (
-                      <li key={link.label}>
-                        <FooterLink {...link} />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
+        <nav className={styles.columns} aria-label="Footer">
+          {GROUPS.map((group) => (
+            <section key={group.title} className={styles.col}>
+              <h3>{group.title}</h3>
+              <ul>
+                {group.links.map((link) => (
+                  <li key={link.label}>
+                    <FooterLink {...link} />
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </nav>
-
-        <div className={styles.bottom}>
-          <p suppressHydrationWarning>
-            © {new Date().getFullYear()} Nexxupp. All rights reserved.
-          </p>
-          <motion.a
-            className={styles.top}
-            href="#"
-            whileHover={{ color: "#ffffff" }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-          >
-            Back to top
-            <svg
-              viewBox="0 0 12 12"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              aria-hidden="true"
-            >
-              <path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" />
-            </svg>
-          </motion.a>
-        </div>
       </div>
     </footer>
   );
