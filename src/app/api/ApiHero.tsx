@@ -1,0 +1,274 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import Hero from "@/components/Hero/Hero";
+import ModeSelector from "@/components/ModeSelector/ModeSelector";
+import { SyntaxHighlighter, vscDarkPlus } from "@/components/CodeBlock/prism";
+import styles from "./ApiHero.module.css";
+
+const MODES = ["Cortex", "Luna"];
+
+const COPY = [
+  {
+    headline: (
+      <span key="cortex-headline">
+        Build with <Link href="/cortex">Cortex</Link>, a persistent learning
+        system
+      </span>
+    ),
+    subtitle:
+      "Memory that learns as you work and retrieves exactly what you need, when you need it.",
+  },
+  {
+    headline: <span key="luna-headline">Build with Luna</span>,
+    subtitle: "Luna is on the way.",
+  },
+];
+
+const SDKS = [
+  {
+    id: "typescript",
+    lang: "typescript",
+    name: "TypeScript",
+    registry: "npm",
+    file: "quickstart.ts",
+    manager: "npm i",
+    pkg: "@nexxupp/cortex-sdk",
+    code: `import { Cortex } from "@nexxupp/cortex-sdk"
+
+const cortex = new Cortex()
+
+await cortex.messages.create({
+  userId: "acme",
+  message: "Maya prefers oat-milk lattes.",
+})
+
+const hits = await cortex.messages.search({
+  userId: "acme",
+  query: "What does Maya like?",
+})
+
+console.log(hits.snippets[0]?.text)`,
+  },
+  {
+    id: "python",
+    lang: "python",
+    name: "Python",
+    registry: "PyPI",
+    file: "quickstart.py",
+    manager: "pip install",
+    pkg: "cortex-sdk",
+    code: `from cortex_sdk import Cortex
+
+client = Cortex()
+
+client.messages.create(
+    user_id="acme",
+    message="Maya prefers oat-milk lattes.",
+)
+
+hits = client.messages.search(
+    user_id="acme",
+    query="What does Maya like?",
+)
+
+print(hits.snippets[0].text)`,
+  },
+  {
+    id: "rust",
+    lang: "rust",
+    name: "Rust",
+    registry: "crates.io",
+    file: "main.rs",
+    manager: "cargo add",
+    pkg: "cortex-rust",
+    code: `use cortex_rust::CortexClient;
+
+#[tokio::main]
+async fn main() -> Result<(), cortex_rust::CortexError> {
+    let cortex = CortexClient::from_env()?;
+
+    cortex.create_message("acme", "Maya prefers oat-milk lattes.").await?;
+    let hits = cortex.search_messages("acme", "What does Maya like?").await?;
+
+    println!("{:?}", hits.snippets.first().map(|s| &s.text));
+    Ok(())
+}`,
+  },
+  {
+    id: "go",
+    lang: "go",
+    name: "Go",
+    registry: "Go modules",
+    file: "main.go",
+    manager: "go get",
+    pkg: "github.com/Nexxupp-Organization/cortex-sdks/go",
+    code: `package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/Nexxupp-Organization/cortex-sdks/go"
+)
+
+func main() {
+	cortex, err := cortex.NewFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	cortex.CreateMessage("acme", "Maya prefers oat-milk lattes.")
+	hits, _ := cortex.SearchMessages("acme", "What does Maya like?")
+
+	fmt.Println(hits.Snippets[0].Text)
+}`,
+  },
+];
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+
+  return (
+    <motion.button
+      type="button"
+      className={styles.copy}
+      aria-label={copied ? "Copied" : label}
+      whileTap={{ scale: 0.95 }}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1400);
+        } catch {
+          // Clipboard access can be blocked; leave the label unchanged.
+        }
+      }}
+    >
+      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+    </motion.button>
+  );
+}
+
+function SdkPanel() {
+  const [active, setActive] = useState(0);
+  const sdk = SDKS[active];
+
+  return (
+    <div className={styles.panel}>
+      <div
+        className={styles.rail}
+        role="tablist"
+        aria-label="SDK language"
+        aria-orientation="vertical"
+      >
+        <p className={styles.railTitle}>SDKs</p>
+        {SDKS.map((item, i) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            className={`${styles.railItem} ${
+              i === active ? styles.railItemActive : ""
+            }`}
+            aria-selected={i === active}
+            aria-controls="sdk-example"
+            onClick={() => setActive(i)}
+          >
+            {i === active && (
+              <motion.span
+                className={styles.railDisc}
+                layoutId="sdk-rail-disc"
+                transition={{ type: "spring", stiffness: 420, damping: 38 }}
+              />
+            )}
+            <span className={styles.railName}>{item.name}</span>
+            <span className={styles.railMeta}>{item.registry}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.stage} id="sdk-example" role="tabpanel">
+        <div className={styles.install}>
+          <span className={styles.prompt} aria-hidden="true">
+            $
+          </span>
+          <code className={styles.installCode}>
+            <span className={styles.installRunner}>{sdk.manager}</span>{" "}
+            <span className={styles.installPkg}>{sdk.pkg}</span>
+          </code>
+          <CopyButton
+            value={`${sdk.manager} ${sdk.pkg}`}
+            label="Copy install command"
+          />
+        </div>
+
+        <div className={styles.codeBox}>
+          <div className={styles.codeHead}>
+            <span>{sdk.file}</span>
+            <CopyButton value={sdk.code} label="Copy example code" />
+          </div>
+          <div className={styles.code}>
+            <SyntaxHighlighter
+              language={sdk.lang}
+              style={vscDarkPlus}
+              showLineNumbers
+              lineNumberStyle={{
+                color: "#4b4b4b",
+                minWidth: "2ch",
+                paddingRight: "14px",
+                userSelect: "none",
+              }}
+              customStyle={{
+                margin: 0,
+                padding: "14px 16px",
+                background: "transparent",
+                border: 0,
+                borderRadius: 0,
+                minWidth: "max-content",
+                fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                fontSize: 12.5,
+                lineHeight: 1.65,
+                tabSize: 2,
+              }}
+              codeTagProps={{
+                style: { background: "transparent", fontFamily: "inherit" },
+              }}
+            >
+              {sdk.code}
+            </SyntaxHighlighter>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ApiHero() {
+  const [active, setActive] = useState(0);
+  const copy = COPY[active];
+
+  return (
+    <Hero
+      aboveHeader={
+        <ModeSelector modes={MODES} value={active} onChange={setActive} />
+      }
+      titleLines={[copy.headline]}
+      subtitle={copy.subtitle}
+      media={active === 0 ? <SdkPanel /> : <LunaPanel />}
+    />
+  );
+}
+
+function LunaPanel() {
+  return (
+    <div className={styles.luna}>
+      <p className={styles.lunaTitle}>Luna SDKs are on the way.</p>
+      <p className={styles.lunaBody}>
+        Cortex is available today in four languages.
+      </p>
+    </div>
+  );
+}

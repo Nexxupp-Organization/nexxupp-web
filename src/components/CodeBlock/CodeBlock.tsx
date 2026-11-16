@@ -2,22 +2,10 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
-import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
-import tsLang from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
-import pythonLang from "react-syntax-highlighter/dist/esm/languages/prism/python";
-import goLang from "react-syntax-highlighter/dist/esm/languages/prism/go";
-import rustLang from "react-syntax-highlighter/dist/esm/languages/prism/rust";
-import bashLang from "react-syntax-highlighter/dist/esm/languages/prism/bash";
+import { SyntaxHighlighter, vscDarkPlus } from "./prism";
 import styles from "./CodeBlock.module.css";
 import ZoomModal from "../ZoomModal/ZoomModal";
 import { PLAIN_LANGS, isHighlightLang } from "./code-lang";
-
-SyntaxHighlighter.registerLanguage("typescript", tsLang);
-SyntaxHighlighter.registerLanguage("python", pythonLang);
-SyntaxHighlighter.registerLanguage("go", goLang);
-SyntaxHighlighter.registerLanguage("rust", rustLang);
-SyntaxHighlighter.registerLanguage("bash", bashLang);
 
 interface CodeBlockProps {
   language: string;

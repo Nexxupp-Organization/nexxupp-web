@@ -56,6 +56,8 @@ interface HeroProps {
   subtitle?: React.ReactNode;
   media?: React.ReactNode;
   belowHeader?: React.ReactNode;
+  /** Rendered above the headline/subtitle row. */
+  aboveHeader?: React.ReactNode;
   /** Render only the headline/subtitle, without the media panel. */
   showPanel?: boolean;
 }
@@ -77,12 +79,13 @@ export default function Hero({
   ),
   media,
   belowHeader,
+  aboveHeader,
   showPanel = true,
 }: HeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (media || !showPanel) return;
+    if (media !== undefined || !showPanel) return;
     // Asserted once after the guards: closures below capture these, so
     // they need non-null declared types (control-flow narrowing alone
     // does not persist into nested function scopes here).
@@ -131,6 +134,9 @@ export default function Hero({
   return (
     <section className={styles.hero}>
       <div className={styles.heroInner}>
+        {aboveHeader && (
+          <div className={styles.aboveHeader}>{aboveHeader}</div>
+        )}
         <div className={styles.heroTop}>
           <h1>{titleLines}</h1>
         <p>{subtitle}</p>
@@ -142,7 +148,11 @@ export default function Hero({
               belowHeader ? styles.panelAfterFilter : ""
             }`}
           >
-            {media ?? <canvas ref={canvasRef} aria-hidden="true" />}
+            {media === undefined ? (
+              <canvas ref={canvasRef} aria-hidden="true" />
+            ) : (
+              media
+            )}
           </div>
         )}
       </div>

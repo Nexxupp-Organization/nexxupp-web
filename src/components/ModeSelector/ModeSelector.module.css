@@ -1,0 +1,39 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #1a1a1a;
+}
+
+.modeBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  color: #b5b5b5;
+}
+
+.circle {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #000;
+}
+
+.modeLabel {
+  position: relative;
+  z-index: 1;
+}

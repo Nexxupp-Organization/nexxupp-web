@@ -19,6 +19,10 @@
   align-items: end;
 }
 
+.aboveHeader {
+  margin-bottom: 26px;
+}
+
 .heroTop h1 {
   font-weight: 800;
   /* Capped so the manual break holds as exactly two lines: line 2 is

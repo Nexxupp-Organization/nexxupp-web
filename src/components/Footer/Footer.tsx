@@ -45,7 +45,7 @@ const GROUPS: GroupDef[] = [
   {
     title: "Developers",
     links: [
-      { label: "API overview" },
+      { label: "API overview", href: "/api" },
       { label: "Documentation" },
       { label: "Console" },
       { label: "Changelog" },
