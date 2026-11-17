@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ApiHero from "./ApiHero";
+import Footer from "@/components/Footer/Footer";
 
 export const metadata: Metadata = {
   title: "API — Nexxupp",
@@ -11,6 +12,7 @@ export default function ApiPage() {
   return (
     <main>
       <ApiHero />
+      <Footer />
     </main>
   );
 }

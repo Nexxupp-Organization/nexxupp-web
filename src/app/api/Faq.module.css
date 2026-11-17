@@ -1,0 +1,128 @@
+.section {
+  max-width: 1332px;
+  margin: 0 auto;
+  /* The Console section above already contributes the 64px gap. */
+  padding: 0 20px 64px;
+  background: #000;
+  color: #fff;
+  font-family: var(--site-font);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.head {
+  position: sticky;
+  /* Clears the 61px fixed navbar with breathing room. */
+  top: 96px;
+  max-width: 420px;
+}
+
+.head h2 {
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--site-text-section);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  border-bottom: 1px solid #171717;
+}
+
+.question {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  margin: 0;
+  padding: 18px 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.question:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.question:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.sign {
+  flex: none;
+  color: #fff;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.panel {
+  overflow: hidden;
+}
+
+.answer {
+  max-width: 640px;
+  margin: 0;
+  padding: 0 40px 20px 0;
+  color: #fff;
+  font-size: 14.5px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.answer code {
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+}
+
+.answer a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.answer a:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .head {
+    position: static;
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .answer {
+    padding-right: 0;
+  }
+}
