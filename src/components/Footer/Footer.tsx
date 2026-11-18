@@ -142,8 +142,10 @@ function FooterLink({ label, href = "#", external }: LinkDef) {
       {external && <ExtArrow />}
     </>
   );
-  const hover = { color: "#ffffff" };
-  const transition = { duration: 0.15, ease: "easeOut" } as const;
+  // Hover affordance: an underline that grows left-to-right. It's animated as
+  // background-size so the change stays a Framer Motion tween.
+  const hover = { backgroundSize: "100% 1px" };
+  const transition = { duration: 0.18, ease: "easeOut" } as const;
 
   if (href.startsWith("/")) {
     return (

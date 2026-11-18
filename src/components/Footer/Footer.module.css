@@ -1,6 +1,6 @@
 .footer {
   background: #000;
-  color: #f2f2f2;
+  color: #ffffff;
   font-family: var(--site-font);
   font-size: var(--site-text-sm);
   -webkit-font-smoothing: antialiased;
@@ -70,7 +70,7 @@
   height: 34px;
   flex: none;
   border-radius: 50%;
-  color: #b4b4b4;
+  color: #ffffff;
 }
 
 .iconBtn svg {
@@ -94,7 +94,7 @@
 
 .col h3 {
   margin: 0 0 12px;
-  color: #f2f2f2;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
@@ -112,10 +112,16 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #b4b4b4;
+  color: #ffffff;
   font-size: 13px;
   line-height: 1.45;
   text-decoration: none;
+  /* Underline is drawn with a background gradient so Framer Motion can tween
+     its width on hover (see hover prop in Footer.tsx). */
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
 }
 
 .link:focus-visible,
