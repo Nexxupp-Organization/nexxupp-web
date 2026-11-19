@@ -610,44 +610,56 @@
   border-radius: 2px;
 }
 
-/* Dropdown site menu, opened by the burger. Anchored to the viewport so it
-   stays inside the gutter at every width. */
+/* Dropdown site menu, opened by the burger. Mirrors the search results
+   dropdown (.results): same surface, border, radius, padding, shadow and item
+   styling. Absolute inside the fixed header so it always clears the nav —
+   including the two-row mobile layout, where the nav is taller. */
 .menuDropdown {
-  position: fixed;
-  top: 57px;
-  /* Align with the burger's right edge. The nav canvas is capped at 1332px
-     and centered, so the gutter grows on wider viewports. */
-  right: max(20px, calc(50vw - 646px));
+  position: absolute;
+  /* Same visual offset from the nav as the search results dropdown. */
+  top: calc(100% + 2px);
+  right: 20px;
   z-index: 45;
-  width: min(760px, calc(100vw - 40px));
-  max-height: calc(100vh - 77px);
-  max-height: calc(100dvh - 77px);
+  width: min(820px, calc(100vw - 40px));
+  max-height: min(520px, 70vh);
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 6px;
   background: #080808;
   border: 1px solid #2e2e2e;
-  border-radius: 10px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-  color: #fafafa;
+  border-radius: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  color: #fff;
   font-family: var(--site-font);
   font-size: var(--site-text-sm);
 }
 
+.menuDropdown::-webkit-scrollbar {
+  display: none;
+}
+
 .menuColumns {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  padding: 28px 24px 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .menuCol {
   min-width: 0;
+  padding-bottom: 4px;
+}
+
+.menuCol + .menuCol {
+  border-left: 1px solid #1f1f1f;
 }
 
 .menuColTitle {
-  margin: 0 0 18px;
-  font-size: 16px;
+  margin: 0;
+  padding: 8px 12px 6px;
+  color: #a3a3a3;
+  font-size: 12px;
   font-weight: 600;
-  color: #fafafa;
+  letter-spacing: 0.06em;
 }
 
 .menuColList {
@@ -655,13 +667,22 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 14px;
 }
 
+/* Same metrics and hover surface as .resultItem in the search dropdown. */
 .menuLink {
-  color: #a1a1a6;
-  font-size: 14.5px;
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px;
   text-decoration: none;
+}
+
+.menuLink:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
 }
 
 .menuLinkRow {
@@ -671,12 +692,12 @@
 }
 
 .menuIcon {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 4px;
+  border-radius: 6px;
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -685,7 +706,7 @@
 .menuSocials {
   display: flex;
   gap: 14px;
-  margin-top: 18px;
+  padding: 10px 12px 6px;
   color: #a1a1a6;
 }
 
@@ -700,8 +721,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 24px;
-  border-top: 1px solid #2e2e2e;
+  margin-top: 6px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid #1f1f1f;
   flex-wrap: wrap;
 }
 
@@ -712,14 +734,14 @@
 }
 
 .menuFootLink {
-  color: #a1a1a6;
-  font-size: 14px;
+  color: #a3a3a3;
+  font-size: 13px;
   text-decoration: none;
 }
 
 .menuCopyright {
   color: #5d5d5a;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .spacer {
@@ -745,6 +767,26 @@
 
   .query {
     right: 16px;
+  }
+}
+
+@media (max-width: 780px) {
+  .menuColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Re-draw the grid rules for two columns: vertical between pairs,
+     horizontal between rows. */
+  .menuCol + .menuCol {
+    border-left: 0;
+  }
+
+  .menuCol:nth-child(even) {
+    border-left: 1px solid #1f1f1f;
+  }
+
+  .menuCol:nth-child(n + 3) {
+    border-top: 1px solid #1f1f1f;
   }
 }
 
@@ -777,18 +819,26 @@
     max-width: none;
   }
 
-  .menuColumns {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .menuDropdown {
-    top: 108px;
-    right: 10px;
-    width: calc(100vw - 20px);
-    max-height: calc(100dvh - 128px);
+    right: 16px;
+    width: calc(100vw - 32px);
   }
 
   .spacer {
     height: 112px;
+  }
+}
+
+@media (max-width: 420px) {
+  .menuColumns {
+    grid-template-columns: 1fr;
+  }
+
+  .menuCol:nth-child(even) {
+    border-left: 0;
+  }
+
+  .menuCol + .menuCol {
+    border-top: 1px solid #1f1f1f;
   }
 }

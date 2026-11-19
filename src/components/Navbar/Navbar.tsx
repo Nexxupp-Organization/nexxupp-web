@@ -100,10 +100,16 @@ interface MenuGroup {
   links: MenuLink[];
 }
 
+// Matches the search results dropdown (.results in Navbar.module.css).
 const MENU_PANEL_VARIANTS = {
-  hidden: { opacity: 0, y: -8 },
+  hidden: { opacity: 0, y: -4 },
   visible: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8 },
+  exit: { opacity: 0, y: -4 },
+};
+
+const MENU_LINK_VARIANTS = {
+  rest: { backgroundColor: "rgba(0, 0, 0, 0)" },
+  hover: { backgroundColor: "#1a1a1a" },
 };
 
 const LEGAL_LINKS = [
@@ -939,8 +945,6 @@ export default function Navbar() {
           />
         ))}
       </motion.button>
-      </header>
-
       <AnimatePresence>
         {menuOpen && (
           <motion.nav
@@ -961,18 +965,18 @@ export default function Navbar() {
                   <ul className={styles.menuColList}>
                     {group.links.map((link) => (
                       <li key={link.label}>
-                        <Link
+                        <MotionLink
                           className={styles.menuLink}
                           href={link.href}
                           onClick={() => setMenuOpen(false)}
+                          variants={reduceMotion ? undefined : MENU_LINK_VARIANTS}
+                          initial={reduceMotion ? false : "rest"}
+                          animate={reduceMotion ? undefined : "rest"}
+                          whileHover={reduceMotion ? undefined : "hover"}
+                          whileFocus={reduceMotion ? undefined : "hover"}
+                          transition={{ duration: 0.15 }}
                         >
-                          <motion.span
-                            className={styles.menuLinkRow}
-                            whileHover={
-                              reduceMotion ? undefined : { color: "#fff" }
-                            }
-                            transition={{ duration: 0.15 }}
-                          >
+                          <span className={styles.menuLinkRow}>
                             {link.icon && (
                               <span
                                 className={styles.menuIcon}
@@ -983,8 +987,8 @@ export default function Navbar() {
                               </span>
                             )}
                             {link.label}
-                          </motion.span>
-                        </Link>
+                          </span>
+                        </MotionLink>
                       </li>
                     ))}
                   </ul>
@@ -994,9 +998,7 @@ export default function Navbar() {
                         className={styles.menuSocial}
                         href="#"
                         aria-label="Nexxupp on Instagram"
-                        whileHover={
-                          reduceMotion ? undefined : { color: "#fff" }
-                        }
+                        whileHover={reduceMotion ? undefined : { color: "#fff" }}
                         transition={{ duration: 0.15 }}
                       >
                         <svg
@@ -1017,9 +1019,7 @@ export default function Navbar() {
                         className={styles.menuSocial}
                         href="#"
                         aria-label="Nexxupp on X"
-                        whileHover={
-                          reduceMotion ? undefined : { color: "#fff" }
-                        }
+                        whileHover={reduceMotion ? undefined : { color: "#fff" }}
                         transition={{ duration: 0.15 }}
                       >
                         <svg
@@ -1059,6 +1059,7 @@ export default function Navbar() {
           </motion.nav>
         )}
       </AnimatePresence>
+      </header>
 
       <div className={styles.spacer} aria-hidden="true" />
     </>
