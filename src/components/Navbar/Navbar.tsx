@@ -7,8 +7,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getNewsPosts, getNewsPostsByTag, searchNewsPosts } from "@/features/news/api";
 import type { NewsPostSummary } from "@/features/news/types";
-import { getMyProfile } from "@/features/auth/api";
-import { readSession } from "@/features/auth/session";
 import styles from "./Navbar.module.css";
 
 const MotionLink = motion.create(Link);
@@ -118,7 +116,7 @@ const LEGAL_LINKS = [
   { label: "Other Policies", href: "#" },
 ] as const;
 
-function buildMenu(login: string | null, userId: string | null): MenuGroup[] {
+function buildMenu(): MenuGroup[] {
   return [
     {
       label: "Product",
@@ -148,20 +146,6 @@ function buildMenu(login: string | null, userId: string | null): MenuGroup[] {
         { label: "Developer", href: "#" },
         { label: "Help docs", href: "#" },
       ],
-    },
-    {
-      label: "Account",
-      links: login
-        ? [
-            {
-              label: "Your profile",
-              href: userId ? `/user/${userId}` : "/profile",
-            },
-          ]
-        : [
-            { label: "Log in", href: "/login" },
-            { label: "Create account", href: "/register" },
-          ],
     },
     {
       label: "Company",
@@ -273,16 +257,6 @@ export default function Navbar() {
   const [latest, setLatest] = useState<PreviewRow[] | null>(null);
   const [products, setProducts] = useState<PreviewRow[] | null>(null);
   const [latestLoading, setLatestLoading] = useState(false);
-  // Account slot: the backend exposes no session endpoint, so this mirrors
-  // the localStorage hint written on completed login (lazy init covers
-  // hard loads; events cover login + cross-tab changes without remount).
-  const [sessionLogin, setSessionLogin] = useState<string | null>(() =>
-    typeof window === "undefined" ? null : (readSession()?.login ?? null)
-  );
-  // Real profile (avatar_url) fetched once per login hint — falls back to
-  // the initial letter when unset or unreachable.
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [myId, setMyId] = useState<string | null>(null);
   // Dropdown site menu opened from the burger.
   const [menuOpen, setMenuOpen] = useState(false);
   // Products tab dropdown.
@@ -291,7 +265,7 @@ export default function Navbar() {
   const [activeProduct, setActiveProduct] = useState(0);
   const reduceMotion = useReducedMotion();
   const railDrag = useDragScroll();
-  const menu = buildMenu(sessionLogin, myId);
+  const menu = buildMenu();
   const activeProductDef = PRODUCTS[activeProduct];
   const inputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -323,38 +297,6 @@ export default function Navbar() {
     document.fonts?.ready.then(measure).catch(() => {});
     return () => window.removeEventListener("resize", measure);
   }, [pathname, activeTab]);
-
-  useEffect(() => {
-    let cancelled = false;
-    function sync() {
-      const hint = readSession()?.login ?? null;
-      setSessionLogin(hint);
-      if (!hint) {
-        setAvatarUrl(null);
-        setMyId(null);
-        return;
-      }
-      getMyProfile()
-        .then((me) => {
-          if (cancelled) return;
-          setAvatarUrl(me.avatar_url);
-          setMyId(me.id);
-        })
-        .catch(() => {
-          if (cancelled) return;
-          setAvatarUrl(null);
-          setMyId(null);
-        });
-    }
-    sync();
-    window.addEventListener("nexxupp:session", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      cancelled = true;
-      window.removeEventListener("nexxupp:session", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
 
   // Live backend search (debounced, Search mode only).
   useEffect(() => {
@@ -543,9 +485,6 @@ export default function Navbar() {
       inputRef.current?.blur();
     }
   }
-  // Auth pages render their own full-screen layout — no navbar there.
-  if (pathname === "/login" || pathname === "/register") return null;
-
   return (
     <>
       <header className={styles.nav}>
@@ -958,42 +897,6 @@ export default function Navbar() {
       <a className={styles.try} href="#" onClick={() => setMenuOpen(false)}>
         Explore <b>Cortex</b>
       </a>
-          {sessionLogin ? (
-            <Link
-              className={styles.profileLink}
-              href={myId ? `/user/${myId}` : "/profile"}
-              aria-label="Your profile"
-              onClick={() => setMenuOpen(false)}
-            >
-              {avatarUrl ? (
-                <Image
-                  className={styles.avatarImg}
-                  src={avatarUrl}
-                  alt={`Profile picture of ${sessionLogin}`}
-                  title={`Signed in as ${sessionLogin}`}
-                  width={32}
-                  height={32}
-                />
-              ) : (
-                <span
-                  className={styles.avatar}
-                  role="img"
-                  aria-label={`Signed in as ${sessionLogin}`}
-                  title={`Signed in as ${sessionLogin}`}
-                >
-                  {sessionLogin.trim().charAt(0).toUpperCase()}
-                </span>
-              )}
-            </Link>
-          ) : (
-            <Link
-              className={styles.login}
-              href="/login"
-              onClick={() => setMenuOpen(false)}
-            >
-              Log in
-            </Link>
-          )}
       <motion.button
         ref={burgerRef}
         type="button"

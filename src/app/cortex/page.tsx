@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Cta from "@/components/Cta/Cta";
 import Footer from "@/components/Footer/Footer";
 import styles from "./page.module.css";
@@ -45,12 +44,6 @@ export default function CortexPage() {
             context — so you can ask, plan, and act without switching between
             apps.
           </p>
-
-          <div className={styles.actions}>
-            <Link href="/register" className={styles.primary}>
-              Create your account
-            </Link>
-          </div>
         </div>
       </div>
 

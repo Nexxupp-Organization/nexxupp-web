@@ -266,7 +266,7 @@ export function SecuritySection() {
     setBusy(true);
     try {
       await logoutAllSessions({ password });
-      window.location.href = "/login";
+      window.location.href = "/";
     } catch (err: unknown) {
       setNotice(errMsg(err));
       setBusy(false);

@@ -10,7 +10,7 @@ export default function Home() {
       <Hero />
       <NewsGrid />
       <TaggedNews
-        tag="products"
+        tag="product"
         title="Product updates"
         viewAllHref="/news?tag=product"
         flushTop

@@ -7,13 +7,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   getMyProfile,
-  logoutUser,
   updateMyProfile,
   uploadMyAvatar,
 } from "../api";
 import type { UserProfile } from "../types";
-import { clearSession, pingSession, readSession } from "../session";
-import { ApiError } from "@/lib/api-client";
 import Sidebar from "@/components/Sidebar/Sidebar";
 import {
   BillingSection,
@@ -104,9 +101,7 @@ export default function ProfilePage({
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [status, setStatus] = useState<"checking" | "guest" | "ready">(() =>
-    typeof window === "undefined" || !readSession() ? "guest" : "checking"
-  );
+  const [status, setStatus] = useState<"checking" | "ready">("checking");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [username, setUsername] = useState("");
   const [saving, setSaving] = useState(false);
@@ -135,17 +130,8 @@ export default function ProfilePage({
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        if (err instanceof ApiError && err.status === 401) {
-          // Refresh token is gone too (revoked, expired, or never issued
-          // here) — drop the stale hint so the navbar agrees and send the
-          // user straight to login instead of an expired-session notice.
-          clearSession();
-          pingSession();
-          router.replace("/login");
-          return;
-        }
         setLoadError(errMsg(err));
-        setStatus("guest");
+        setStatus("ready");
       });
     return () => {
       cancelled = true;
@@ -185,7 +171,6 @@ export default function ProfilePage({
       const me = await updateMyProfile({ username: value || undefined });
       setProfile(me);
       setUsername(me.username ?? "");
-      pingSession();
       setNotice("Profile updated.");
       setIsEditing(false);
     } catch (err: unknown) {
@@ -227,7 +212,6 @@ export default function ProfilePage({
     try {
       const me = await uploadMyAvatar(pendingAvatar.file);
       setProfile(me);
-      pingSession();
       clearPendingAvatar();
       setNotice("Profile picture updated.");
     } catch (err: unknown) {
@@ -253,23 +237,12 @@ export default function ProfilePage({
     try {
       const me = await updateMyProfile({ remove_avatar: true });
       setProfile(me);
-      pingSession();
       setNotice("Profile picture removed.");
     } catch (err: unknown) {
       setNotice(errMsg(err));
     } finally {
       setAvatarBusy(false);
     }
-  }
-
-  async function logout() {
-    try {
-      await logoutUser();
-    } catch {
-      // Server revocation failing shouldn't trap the user here.
-    }
-    clearSession();
-    router.push("/");
   }
 
   if (status === "checking") {
@@ -280,16 +253,11 @@ export default function ProfilePage({
     );
   }
 
-  if (status === "guest") {
+  if (loadError) {
     return (
       <div className={styles.wrap}>
         <h1 className={styles.title}>Your profile</h1>
-        <p className={styles.muted}>
-          {loadError ?? "You need to be signed in to see this page."}
-        </p>
-        <Link className={styles.primary} href="/login">
-          Log in
-        </Link>
+        <p className={styles.muted}>{loadError}</p>
       </div>
     );
   }
@@ -544,16 +512,6 @@ export default function ProfilePage({
                     {notice}
                   </p>
                 )}
-
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className={styles.ghost}
-                    onClick={() => void logout()}
-                  >
-                    Log out
-                  </button>
-                </div>
               </div>
             )}
             {panel === "billing" && <BillingSection />}

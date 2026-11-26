@@ -1,145 +1,85 @@
 .wrap {
-  position: relative;
-  display: flex;
-  justify-content: flex-start;
   margin: 40px 0 0;
 }
 
-.trigger {
-  display: inline-flex;
+/* Horizontal bar: the Filter toggle sits first, tag pills fan out
+   from behind it when the bar is opened. */
+.bar {
+  display: flex;
   align-items: center;
   gap: 8px;
-  line-height: 1;
-  padding: 9px 18px;
-  background: transparent;
-  border: 1px solid #2a2a2a;
-  border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #fff;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.trigger:hover {
-  border-color: #525252;
-  background: #0a0a0a;
-}
-
-.trigger:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
-}
-
-.icon {
-  flex-shrink: 0;
-}
-
-/* Tag names come back lowercase from the API. */
-.triggerName,
-.itemText {
-  text-transform: capitalize;
-}
-
-.dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 260px;
-  max-width: min(420px, calc(100vw - 40px));
-  max-height: min(320px, 60vh);
-  overflow-y: auto;
+  max-width: 100%;
+  overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  background: #080808;
-  border: 1px solid #2e2e2e;
-  border-radius: 16px;
-  padding: 6px;
-  z-index: 50;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  overscroll-behavior-x: contain;
 }
 
-.dropdown::-webkit-scrollbar {
+.bar::-webkit-scrollbar {
   display: none;
 }
 
-.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 12px;
-  background: transparent;
-  border: 0;
-  border-radius: 10px;
-  color: #fff;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.item:hover,
-.item[data-active="true"] {
-  background: #1a1a1a;
-}
-
-.item:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: -3px;
-}
-
-.itemText {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.check {
-  margin-left: auto;
+.pill {
+  position: relative;
   flex: none;
-  font-size: 12px;
-  color: #a3a3a3;
-}
-
-.skRow {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  padding: 10px 12px;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid #262626;
+  background: #000;
+  color: #a3a3a3;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.sk {
-  display: block;
-  background: linear-gradient(
-    90deg,
-    #1f1f1f 25%,
-    #2b2b2b 50%,
-    #1f1f1f 75%
-  );
-  background-size: 200% 100%;
-  border-radius: 6px;
-  animation: shimmer 1.4s ease-in-out infinite;
+.pill:hover {
+  color: #fff;
+  border-color: #3a3a3a;
 }
 
-.skLine {
-  width: 45%;
-  height: 14px;
+.pill:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Tag names come back lowercase from the API. */
+.pillText {
+  text-transform: capitalize;
+}
+
+/* Filter button stays on top of the stacked pills. */
+.toggle {
+  z-index: 20;
+}
+
+.toggle[aria-expanded="true"] {
+  background: #1c1c1c;
+  border-color: #2e2e2e;
+  color: #fff;
+}
+
+/* Pills animate via Framer Motion (transform/opacity). */
+.tag {
+  will-change: transform, opacity;
+}
+
+.tag[data-active="true"] {
+  background: #1c1c1c;
+  border-color: #2e2e2e;
+  color: #fff;
 }
 
 .noResults {
-  padding: 12px;
+  padding: 4px 0;
   color: #a3a3a3;
   font-size: 14px;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
 }

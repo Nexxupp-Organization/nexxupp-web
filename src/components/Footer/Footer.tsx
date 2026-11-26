@@ -83,14 +83,6 @@ const GROUPS: GroupDef[] = [
     ],
   },
   {
-    title: "Account",
-    links: [
-      { label: "Log in", href: "/login" },
-      { label: "Create account", href: "/register" },
-      { label: "Your profile", href: "/profile" },
-    ],
-  },
-  {
     title: "Support",
     links: [
       { label: "Help center" },
