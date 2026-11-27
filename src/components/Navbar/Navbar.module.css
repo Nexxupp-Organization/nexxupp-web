@@ -73,8 +73,8 @@
 .menuPanel {
   position: absolute;
   top: calc(100% + 8px);
-  left: -24px;
-  width: min(500px, calc(100vw - 48px));
+  left: 0;
+  right: 0;
   max-height: min(520px, 70vh);
   overflow-y: auto;
   scrollbar-width: none;
