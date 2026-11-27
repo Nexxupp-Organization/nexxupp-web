@@ -2,11 +2,12 @@
 
 :root {
   /* One type system for the marketing pages. */
-  --site-font: "Nunito", "Helvetica Neue", Arial, sans-serif;
-  --site-text-sm: 0.875rem; /* 14px */
-  --site-text-base: 1rem; /* 16px */
-  --site-text-section: clamp(1.75rem, 3vw, 2.25rem);
-  --site-text-display: clamp(2.4rem, 5vw, 2.85rem);
+  --site-font: var(--font-inter), "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --site-text-sm: 0.8125rem; /* 13px */
+  --site-text-base: 0.9375rem; /* 15px */
+  --site-text-section: clamp(1.6rem, 2.7vw, 2.05rem);
+  --site-text-display: clamp(2.15rem, 4.5vw, 2.55rem);
 }
 
 html,
