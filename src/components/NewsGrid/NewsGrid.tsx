@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { getHomeNews } from "@/features/news/api";
+import { getHomeNews, getNewsPosts } from "@/features/news/api";
 import type { HomeNewsShelf, NewsPostSummary } from "@/features/news/types";
 import NewsCard, { NewsCardSkeleton } from "@/components/NewsCard/NewsCard";
 import styles from "./NewsGrid.module.css";
@@ -64,13 +64,46 @@ export default function NewsGrid() {
 
   useEffect(() => {
     let cancelled = false;
-    getHomeNews()
-      .then((res) => {
-        if (!cancelled) setShelf(res);
-      })
-      .catch(() => {
+
+    async function load() {
+      try {
+        const home = await getHomeNews();
+        if (cancelled) return;
+
+        const missing = home.slots.filter((s) => !s.post).length;
+        if (missing === 0) {
+          setShelf(home);
+          return;
+        }
+
+        // The home shelf only auto-fills posts that have a cover image. When
+        // there are fewer than six cover posts, fill the remaining slots with
+        // the latest published posts so the section is not left empty.
+        try {
+          const latest = await getNewsPosts({ per_page: 6 });
+          if (cancelled) return;
+          const used = new Set(
+            home.slots
+              .map((s) => s.post?.id)
+              .filter((id): id is string => Boolean(id))
+          );
+          const fillers = latest.posts
+            .filter((p) => !used.has(p.id))
+            .slice(0, missing);
+          let next = 0;
+          const slots = home.slots.map((s) =>
+            s.post ? s : { ...s, post: fillers[next++] ?? null }
+          );
+          setShelf({ ...home, slots });
+        } catch {
+          if (!cancelled) setShelf(home);
+        }
+      } catch {
         // Keep the skeletons visible instead of hiding the section.
-      });
+      }
+    }
+
+    void load();
     return () => {
       cancelled = true;
     };
