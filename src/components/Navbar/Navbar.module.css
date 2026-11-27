@@ -101,10 +101,6 @@
   text-decoration: none;
 }
 
-.menuItem:hover {
-  background: #1a1a1a;
-}
-
 .menuItem:focus-visible {
   outline: 2px solid #fff;
   outline-offset: -2px;
