@@ -68,19 +68,27 @@
   height: 24px;
 }
 
-/* x.ai-inspired surface: hairline border, soft 12px corners, restrained
-   shadow and a tiny uppercase section label. */
+/* Mirrors the search results dropdown (.results): same surface, border,
+   corners, shadow, offset, padding and scroll behavior. */
 .menuPanel {
   position: absolute;
-  top: calc(100% + 22px);
+  top: calc(100% + 8px);
   left: -24px;
   width: min(500px, calc(100vw - 48px));
-  padding: 8px;
+  max-height: min(520px, 70vh);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 6px;
   background: #080808;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
-  box-shadow: 0 16px 48px -8px rgba(0, 0, 0, 0.75);
-  z-index: 60;
+  border: 1px solid #2e2e2e;
+  border-radius: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  z-index: 50;
+}
+
+.menuPanel::-webkit-scrollbar {
+  display: none;
 }
 
 .menuHead {
@@ -111,10 +119,15 @@
 .menuItem {
   position: relative;
   display: block;
-  padding: 12px 8px;
-  border-radius: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
   color: #fff;
   text-decoration: none;
+}
+
+.menuItem:hover {
+  background: #1a1a1a;
 }
 
 .menuItem:focus-visible {
@@ -127,7 +140,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.05);
 }
 
@@ -135,7 +148,7 @@
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
 }
 
