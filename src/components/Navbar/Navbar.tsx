@@ -261,12 +261,10 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   // Products tab dropdown.
   const [productsOpen, setProductsOpen] = useState(false);
-  // Which product's artwork is previewed on the right of the dropdown.
   const [activeProduct, setActiveProduct] = useState(0);
   const reduceMotion = useReducedMotion();
   const railDrag = useDragScroll();
   const menu = buildMenu();
-  const activeProductDef = PRODUCTS[activeProduct];
   const inputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const productsMenuRef = useRef<HTMLDivElement>(null);
@@ -538,145 +536,44 @@ export default function Navbar() {
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.15 }}
                     >
-                      <div className={styles.menuHead}>
-                        <span className={styles.menuEyebrow}>Products</span>
-                      </div>
-                      <div className={styles.menuInner}>
-                        <div className={styles.menuLeft}>
-                          {PRODUCTS.map((product, i) => (
-                            <Link
-                              key={product.label}
-                              href={product.href}
-                              role="menuitem"
-                              className={styles.menuItem}
-                              onClick={() => setProductsOpen(false)}
-                              onPointerEnter={() => setActiveProduct(i)}
-                              onFocus={() => setActiveProduct(i)}
-                            >
-                              {activeProduct === i && (
-                                <motion.span
-                                  className={styles.menuItemBg}
-                                  aria-hidden="true"
-                                  layoutId="product-menu-active"
-                                  transition={
-                                    reduceMotion
-                                      ? { duration: 0 }
-                                      : {
-                                          type: "spring",
-                                          stiffness: 500,
-                                          damping: 45,
-                                        }
-                                  }
-                                />
-                              )}
-                              <span className={styles.menuItemContent}>
-                                <span className={styles.menuText}>
-                                  <span className={styles.menuTitle}>
-                                    {product.label}
-                                  </span>
-                                  <span className={styles.menuDesc}>
-                                    {product.description}
-                                  </span>
-                                </span>
-                                <motion.svg
-                                  className={styles.menuArrow}
-                                  viewBox="0 0 16 16"
-                                  fill="none"
-                                  aria-hidden="true"
-                                  initial={false}
-                                  animate={{
-                                    opacity: activeProduct === i ? 1 : 0,
-                                    x: reduceMotion
-                                      ? 0
-                                      : activeProduct === i
-                                        ? 0
-                                        : -3,
-                                  }}
-                                  transition={{ duration: 0.15 }}
-                                >
-                                  <path
-                                    d="M5 11 11 5M6 5h5v5"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                  />
-                                </motion.svg>
+                      {PRODUCTS.map((product, i) => (
+                        <Link
+                          key={product.label}
+                          href={product.href}
+                          role="menuitem"
+                          className={styles.menuItem}
+                          onClick={() => setProductsOpen(false)}
+                          onPointerEnter={() => setActiveProduct(i)}
+                          onFocus={() => setActiveProduct(i)}
+                        >
+                          {activeProduct === i && (
+                            <motion.span
+                              className={styles.menuItemBg}
+                              aria-hidden="true"
+                              layoutId="product-menu-active"
+                              transition={
+                                reduceMotion
+                                  ? { duration: 0 }
+                                  : {
+                                      type: "spring",
+                                      stiffness: 500,
+                                      damping: 45,
+                                    }
+                              }
+                            />
+                          )}
+                          <span className={styles.menuItemContent}>
+                            <span className={styles.menuText}>
+                              <span className={styles.menuTitle}>
+                                {product.label}
                               </span>
-                            </Link>
-                          ))}
-                        </div>
-
-                        <div className={styles.menuPreview} aria-hidden="true">
-                          <AnimatePresence initial={false}>
-                            {activeProductDef.image ? (
-                              <motion.div
-                                key={activeProductDef.label}
-                                className={styles.menuPreviewMedia}
-                                initial={
-                                  reduceMotion
-                                    ? { opacity: 0 }
-                                    : { opacity: 0, scale: 1.04 }
-                                }
-                                animate={
-                                  reduceMotion
-                                    ? { opacity: 1 }
-                                    : { opacity: 1, scale: 1 }
-                                }
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.25 }}
-                              >
-                                <Image
-                                  className={styles.menuPreviewImage}
-                                  src={activeProductDef.image}
-                                  alt=""
-                                  fill
-                                  sizes="200px"
-                                />
-                              </motion.div>
-                            ) : (
-                              <motion.div
-                                key={activeProductDef.label}
-                                className={styles.menuPreviewEmpty}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.2 }}
-                              >
-                                <span className={styles.menuPreviewEmptyText}>
-                                  Coming soon
-                                </span>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                          <span
-                            className={styles.menuPreviewShade}
-                            aria-hidden="true"
-                          />
-                          <div className={styles.menuPreviewFoot}>
-                            <span className={styles.menuPreviewLabel}>
-                              {activeProductDef.label}
+                              <span className={styles.menuDesc}>
+                                {product.description}
+                              </span>
                             </span>
-                            <span className={styles.menuPreviewArrow}>
-                              <svg
-                                width="12"
-                                height="12"
-                                viewBox="0 0 16 16"
-                                fill="none"
-                                aria-hidden="true"
-                              >
-                                <path
-                                  d="M5 11 11 5M6 5h5v5"
-                                  stroke="currentColor"
-                                  strokeWidth="1.6"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                          </span>
+                        </Link>
+                      ))}
                     </motion.div>
                   )}
                 </AnimatePresence>

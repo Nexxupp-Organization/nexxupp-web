@@ -91,31 +91,6 @@
   display: none;
 }
 
-.menuHead {
-  padding: 4px 8px 8px;
-}
-
-.menuEyebrow {
-  color: #6f6f6f;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.menuInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
-  gap: 8px;
-}
-
-.menuLeft {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .menuItem {
   position: relative;
   display: block;
@@ -171,95 +146,6 @@
   font-size: 12.5px;
   font-weight: 400;
   line-height: 1.45;
-}
-
-.menuArrow {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  margin-top: 4px;
-  color: #9a9a9a;
-  opacity: 0;
-}
-
-.menuPreview {
-  position: relative;
-  min-height: 132px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 8px;
-  overflow: hidden;
-  background: #0b0b0b;
-}
-
-.menuPreviewMedia,
-.menuPreviewEmpty {
-  position: absolute;
-  inset: 0;
-}
-
-.menuPreviewImage {
-  object-fit: cover;
-  object-position: center;
-}
-
-.menuPreviewEmpty {
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(
-      120% 90% at 50% 25%,
-      rgba(123, 63, 228, 0.24),
-      transparent 62%
-    ),
-    #0b0b0b;
-}
-
-.menuPreviewEmptyText {
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.menuPreviewShade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.78));
-}
-
-.menuPreviewFoot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px;
-}
-
-.menuPreviewLabel {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.menuPreviewArrow {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.35);
-  color: #fff;
 }
 
 .underlineBar {
