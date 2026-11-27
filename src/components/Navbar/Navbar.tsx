@@ -542,26 +542,11 @@ export default function Navbar() {
                           href={product.href}
                           role="menuitem"
                           className={styles.menuItem}
+                          data-active={activeProduct === i ? "true" : undefined}
                           onClick={() => setProductsOpen(false)}
                           onPointerEnter={() => setActiveProduct(i)}
                           onFocus={() => setActiveProduct(i)}
                         >
-                          {activeProduct === i && (
-                            <motion.span
-                              className={styles.menuItemBg}
-                              aria-hidden="true"
-                              layoutId="product-menu-active"
-                              transition={
-                                reduceMotion
-                                  ? { duration: 0 }
-                                  : {
-                                      type: "spring",
-                                      stiffness: 500,
-                                      damping: 45,
-                                    }
-                              }
-                            />
-                          )}
                           <span className={styles.menuItemContent}>
                             <span className={styles.menuText}>
                               <span className={styles.menuTitle}>
