@@ -351,7 +351,7 @@ export default function Navbar() {
       // Leave the dropdown closed; errors surface once the user types.
     }
     try {
-      const pres = await getNewsPostsByTag("products", { per_page: 8 });
+      const pres = await getNewsPostsByTag("product", { per_page: 8 });
       setProducts(pres.posts.map(toNewsRow));
     } catch {
       // Missing tag etc. — rail shows its empty state.
