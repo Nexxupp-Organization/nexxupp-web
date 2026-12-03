@@ -47,14 +47,14 @@
   gap: 24px;
   width: 100%;
   margin: 0;
-  padding: 18px 0;
+  padding: 20px 0;
   border: 0;
   background: none;
   color: #fff;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
   text-align: left;
   cursor: pointer;
 }

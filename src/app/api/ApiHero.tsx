@@ -139,7 +139,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   return (
     <motion.button
       type="button"
-      className={styles.copy}
+      className={`${styles.copy} ${copied ? styles.copyCopied : ""}`}
       aria-label={copied ? "Copied" : label}
       whileTap={{ scale: 0.95 }}
       onClick={async () => {
@@ -163,56 +163,62 @@ function SdkPanel() {
 
   return (
     <div className={styles.panel}>
-      <div
-        className={styles.rail}
-        role="tablist"
-        aria-label="SDK language"
-        aria-orientation="vertical"
-      >
-        <p className={styles.railTitle}>SDKs</p>
-        {SDKS.map((item, i) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            className={`${styles.railItem} ${
-              i === active ? styles.railItemActive : ""
-            }`}
-            aria-selected={i === active}
-            aria-controls="sdk-example"
-            onClick={() => setActive(i)}
-          >
-            {i === active && (
-              <motion.span
-                className={styles.railDisc}
-                layoutId="sdk-rail-disc"
-                transition={{ type: "spring", stiffness: 420, damping: 38 }}
-              />
-            )}
-            <span className={styles.railName}>{item.name}</span>
-            <span className={styles.railMeta}>{item.registry}</span>
-          </button>
-        ))}
+      <div className={styles.rail}>
+        <div
+          className={styles.railPill}
+          role="tablist"
+          aria-label="SDK language"
+          aria-orientation="vertical"
+        >
+          {SDKS.map((item, i) => (
+            <motion.button
+              key={item.id}
+              type="button"
+              role="tab"
+              className={styles.railItem}
+              aria-selected={i === active}
+              aria-controls="sdk-example"
+              onClick={() => setActive(i)}
+              animate={{ color: i === active ? "#fff" : "#b5b5b5" }}
+              transition={{ duration: 0.15 }}
+            >
+              {i === active && (
+                <motion.span
+                  className={styles.railDisc}
+                  layoutId="sdk-rail-disc"
+                  transition={{ type: "spring", stiffness: 400, damping: 40 }}
+                />
+              )}
+              <span className={styles.railName}>{item.name}</span>
+              <span className={styles.railMeta}>{item.registry}</span>
+            </motion.button>
+          ))}
+        </div>
       </div>
 
       <div className={styles.stage} id="sdk-example" role="tabpanel">
         <div className={styles.install}>
-          <span className={styles.prompt} aria-hidden="true">
-            $
-          </span>
-          <code className={styles.installCode}>
-            <span className={styles.installRunner}>{sdk.manager}</span>{" "}
-            <span className={styles.installPkg}>{sdk.pkg}</span>
-          </code>
-          <CopyButton
-            value={`${sdk.manager} ${sdk.pkg}`}
-            label="Copy install command"
-          />
+          <div className={styles.codeHead}>
+            <span className={styles.headerLabel}>Terminal</span>
+            <CopyButton
+              value={`${sdk.manager} ${sdk.pkg}`}
+              label="Copy install command"
+            />
+          </div>
+          <div className={styles.installBody}>
+            <span className={styles.prompt} aria-hidden="true">
+              1
+            </span>
+            <code className={styles.installCode}>
+              <span className={styles.installRunner}>{sdk.manager}</span>{" "}
+              <span className={styles.installPkg}>{sdk.pkg}</span>
+            </code>
+          </div>
         </div>
 
         <div className={styles.codeBox}>
           <div className={styles.codeHead}>
-            <span>{sdk.file}</span>
+            <span className={styles.headerLabel}>{sdk.file}</span>
             <CopyButton value={sdk.code} label="Copy example code" />
           </div>
           <div className={styles.code}>
@@ -228,14 +234,14 @@ function SdkPanel() {
               }}
               customStyle={{
                 margin: 0,
-                padding: "14px 16px",
+                padding: "16px",
                 background: "transparent",
                 border: 0,
                 borderRadius: 0,
                 minWidth: "max-content",
                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-                fontSize: 12.5,
-                lineHeight: 1.65,
+                fontSize: 13,
+                lineHeight: 1.6,
                 tabSize: 2,
               }}
               codeTagProps={{
@@ -264,6 +270,7 @@ export default function ApiHero() {
         titleLines={[copy.headline]}
         subtitle={copy.subtitle}
         media={active === 0 ? <SdkPanel /> : <LunaPanel />}
+        panelAuto={active === 0}
       />
       {active === 0 && (
         <>

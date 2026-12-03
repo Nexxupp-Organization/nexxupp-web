@@ -1,25 +1,32 @@
 .panel {
   height: 100%;
   display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: #000000;
+  border-radius: 6px;
+  color: #e0e0e0;
 }
 
 /* Language rail */
 .rail {
-  flex: 0 0 196px;
+  position: sticky;
+  top: 96px;
+  align-self: flex-start;
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+}
+
+.railPill {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 14px 10px;
-  background: #111;
-}
-
-.railTitle {
-  margin: 4px 10px 10px;
-  color: #7c7c7c;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  padding: 3px;
+  border-radius: 6px;
+  background: #1a1a1a;
+  overflow: hidden;
 }
 
 .railItem {
@@ -28,33 +35,25 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 10px;
+  height: 36px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   text-align: left;
-  color: #a8a8a8;
+  color: #b5b5b5;
   cursor: pointer;
-}
-
-.railItem:hover {
-  color: #ededed;
-}
-
-.railItemActive,
-.railItemActive:hover {
-  color: #fff;
 }
 
 .railDisc {
   position: absolute;
   inset: 0;
-  border-radius: 5px;
-  background: #222;
-  box-shadow: inset 0 0 0 1px #333;
+  border-radius: 6px;
+  background: #000;
 }
 
 .railName,
@@ -64,9 +63,10 @@
 }
 
 .railMeta {
-  color: #8a8a8a;
+  color: #888;
   font-size: 10.5px;
   font-weight: 500;
+  letter-spacing: 0;
 }
 
 /* Example stage */
@@ -75,25 +75,57 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px 16px;
+  gap: 16px;
+  padding: 20px 0;
+}
+
+.install,
+.codeBox {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  background: #1e1e1e;
+  overflow: hidden;
 }
 
 .install {
+  background: #1a1a1a;
+}
+
+.codeBox {
+  flex: none;
+}
+
+.codeHead {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid #2a2a2a;
+  justify-content: space-between;
+  height: 38px;
+  margin: 4px;
+  padding: 0;
   border-radius: 6px;
-  background: #111;
+  background: #000;
+  color: #888;
+  font-size: 13px;
+}
+
+.installBody {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #000;
 }
 
 .prompt {
-  color: #7a7a7a;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
+  flex: none;
+  color: #fff;
+  user-select: none;
 }
 
 .installCode {
@@ -102,73 +134,55 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #ededed;
+  color: #000;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .installRunner {
-  color: #4ec9b0;
+  color: #dcdcaa;
 }
 
 .installPkg {
   color: #ce9178;
 }
 
-.copy {
+.copy,
+.headerLabel {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 26px;
-  padding: 0 9px;
-  border: 1px solid #2e2e2e;
-  border-radius: 4px;
-  background: #151515;
-  color: #a8a8a8;
+  height: calc(100% - 8px);
+  margin: 4px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #000;
+  color: #fff;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
+}
+
+.copy {
   cursor: pointer;
 }
 
-.copy:hover {
-  border-color: #444;
-  background: #1d1d1d;
-  color: #fff;
+.headerLabel {
+  cursor: default;
+  user-select: none;
 }
 
-.codeBox {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid #2a2a2a;
-  border-radius: 6px;
-  background: #111;
-  overflow: hidden;
-}
-
-.codeHead {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 36px;
-  padding: 0 10px 0 13px;
-  border-bottom: 1px solid #242424;
-  background: #0e0e0e;
-  color: #9a9a9a;
-  font-size: 11px;
+.copyCopied {
+  color: #4caf50;
 }
 
 .code {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  background: #111;
+  overflow-x: auto;
+  background: #1e1e1e;
   scrollbar-width: thin;
-  scrollbar-color: #343434 transparent;
+  scrollbar-color: #424242 transparent;
 }
 
 .code::-webkit-scrollbar {
@@ -178,7 +192,7 @@
 
 .code::-webkit-scrollbar-thumb {
   border-radius: 4px;
-  background: #343434;
+  background: #424242;
 }
 
 .code code {
@@ -214,23 +228,30 @@
 @media (max-width: 800px) {
   .panel {
     flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
   }
 
   .rail {
+    position: static;
+    top: auto;
     flex: none;
     flex-direction: row;
-    padding: 8px;
-    background: #111;
+    align-items: center;
+    gap: 0;
+    padding: 12px 0;
   }
 
-  .railTitle {
-    display: none;
+  .railPill {
+    flex: 1;
+    flex-direction: row;
   }
 
   .railItem {
     flex: 1;
     justify-content: center;
-    padding: 8px 6px;
+    height: 34px;
+    padding: 0 8px;
     font-size: 12px;
   }
 
@@ -239,25 +260,21 @@
   }
 
   .stage {
-    gap: 8px;
-    padding: 10px 12px 12px;
-  }
-
-  .install {
-    height: 34px;
-  }
-
-  .installCode {
-    font-size: 11.5px;
+    gap: 12px;
+    padding: 12px 0;
   }
 
   .codeHead {
-    height: 30px;
+    height: 34px;
+    font-size: 12px;
   }
 
-  .code {
-    padding: 10px 12px;
-    font-size: 11.5px;
-    line-height: 1.6;
+  .installBody {
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .installCode {
+    font-size: 12px;
   }
 }

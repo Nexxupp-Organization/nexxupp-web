@@ -93,3 +93,10 @@
   outline: 3px solid #fff;
   outline-offset: 4px;
 }
+
+/* Media that manages its own height (e.g. the API SDK docs). The panel grows
+   with the content and lets a sticky rail inside work against the page scroll. */
+.panelAuto {
+  height: auto;
+  overflow: visible;
+}

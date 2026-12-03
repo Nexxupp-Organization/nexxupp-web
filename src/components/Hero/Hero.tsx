@@ -60,6 +60,8 @@ interface HeroProps {
   aboveHeader?: React.ReactNode;
   /** Render only the headline/subtitle, without the media panel. */
   showPanel?: boolean;
+  /** Let the media panel size to its content instead of the fixed height. */
+  panelAuto?: boolean;
 }
 
 export default function Hero({
@@ -81,6 +83,7 @@ export default function Hero({
   belowHeader,
   aboveHeader,
   showPanel = true,
+  panelAuto = false,
 }: HeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -146,7 +149,7 @@ export default function Hero({
           <div
             className={`${styles.panel} ${
               belowHeader ? styles.panelAfterFilter : ""
-            }`}
+            } ${panelAuto ? styles.panelAuto : ""}`}
           >
             {media === undefined ? (
               <canvas ref={canvasRef} aria-hidden="true" />
