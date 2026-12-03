@@ -20,6 +20,7 @@
   text-wrap: balance;
 }
 
+/* Mirrors the starter projects section directly above. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
@@ -48,10 +49,7 @@
 }
 
 .rate {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   font-size: 2.4rem;
   font-weight: 800;
   line-height: 1;
@@ -60,36 +58,47 @@
 }
 
 .rate span {
+  margin-left: 6px;
   color: #fff;
   font-size: var(--site-text-sm);
   font-weight: 500;
   letter-spacing: 0;
 }
 
+.summary {
+  margin: 20px 0 0;
+  max-width: 300px;
+  color: #fff;
+  font-size: var(--site-text-sm);
+  line-height: 1.6;
+}
+
 .list {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin: 22px 0 0;
-  padding: 0;
+  margin: auto 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid #1a1a1a;
   list-style: none;
+  color: #fff;
+  font-size: var(--site-text-sm);
+  line-height: 1.4;
 }
 
 .list li {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  color: #fff;
-  font-size: var(--site-text-sm);
-  line-height: 1.55;
+  align-items: center;
+  gap: 10px;
 }
 
 .list li::before {
-  content: "+";
+  content: "";
   flex: none;
-  width: 12px;
-  color: #fff;
-  font-weight: 700;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
 }
 
 .scroll {
@@ -97,37 +106,53 @@
   overflow-x: auto;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
+.rowHead,
+.row {
+  display: grid;
+  grid-template-columns:
+    28px minmax(140px, 0.6fr) minmax(0, 1.2fr)
+    minmax(96px, 0.4fr);
+  gap: 18px;
+  align-items: baseline;
 }
 
-.table th {
+.rowHead {
   padding: 0 0 14px;
   border-bottom: 1px solid #1f1f1f;
   color: #fff;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.table th:last-child,
-.table td:last-child {
+.rowHead span:last-child {
   text-align: right;
 }
 
-.table td {
-  padding: 14px 0;
-  border-bottom: 1px solid #171717;
-  font-size: 13.5px;
-  vertical-align: middle;
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.table tbody tr:last-child td {
+.row {
+  padding: 15px 0;
+  border-bottom: 1px solid #171717;
+}
+
+.row:last-child {
   border-bottom: 0;
+}
+
+.index {
+  color: #5f5f5f;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
 .endpoint {
@@ -139,22 +164,29 @@
 }
 
 .desc {
-  padding-left: 18px;
   color: #fff;
+  font-size: 13.5px;
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .price {
-  padding-left: 18px;
   color: #fff;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.4;
+  text-align: right;
   white-space: nowrap;
 }
 
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .summary {
+    max-width: none;
   }
 }
 
@@ -167,16 +199,24 @@
     font-size: 2.1rem;
   }
 
-  .table td {
-    font-size: 13px;
-  }
-
-  .table th:nth-child(2),
-  .table td:nth-child(2) {
+  .rowHead {
     display: none;
   }
 
+  .row {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 16px 0;
+  }
+
+  .index {
+    grid-row: 1 / span 3;
+  }
+
+  .endpoint,
+  .desc,
   .price {
-    padding-left: 12px;
+    grid-column: 2;
+    text-align: left;
   }
 }

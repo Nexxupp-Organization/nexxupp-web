@@ -15,10 +15,10 @@ const ITEMS: FaqItem[] = [
     answer: (
       <>
         Sign in to the Console and open the Developer section of your profile,
-        then mint a Cortex API key. Send it as a bearer token in the{" "}
+        then create a Cortex API key. Send it as a bearer token in the{" "}
         <code>Authorization</code> header to{" "}
-        <code>api.cortex.nexxupp.com</code>. Minting a new key leaves older keys
-        valid, so rotate deliberately.
+        <code>api.cortex.nexxupp.com</code>. Creating a new key leaves older keys
+        valid, so rotate keys deliberately.
       </>
     ),
   },
@@ -27,8 +27,8 @@ const ITEMS: FaqItem[] = [
     answer: (
       <>
         Verified accounts start with 15 free credits — enough to try ingestion,
-        retrieval, and a few turns. After the grant, the API is prepaid from
-        your credit wallet.
+        retrieval, and a few turns. After that, the API is prepaid from your
+        credit wallet.
       </>
     ),
   },
@@ -37,7 +37,7 @@ const ITEMS: FaqItem[] = [
     answer: (
       <>
         Credits are prepaid: 250 for $2.99 or 1,000 for $9.99. Pro activation is
-        a one-time $0.99 and includes 49 credits, and top-ups require a paid
+        a one-time $0.99 fee and includes 49 credits, and top-ups require a paid
         plan. Messages, retrieval, context, and events are included — only turns
         consume credits, and failed turns are refunded.
       </>
@@ -48,9 +48,9 @@ const ITEMS: FaqItem[] = [
     answer: (
       <>
         No. Cortex has its own memory-first API, so it isn&apos;t a drop-in
-        OpenAI or Anthropic endpoint. Official SDKs cover TypeScript, Python,
-        Rust, and Go, and any other language can call the REST endpoints
-        directly.
+        replacement for the OpenAI or Anthropic SDKs. Official SDKs cover
+        TypeScript, Python, Rust, and Go, and any other language can call the
+        REST endpoints directly.
       </>
     ),
   },
@@ -58,7 +58,7 @@ const ITEMS: FaqItem[] = [
     question: "Which models are available in the API?",
     answer: (
       <>
-        There is no model parameter. Cortex selects and routes the model for
+        There&apos;s no model parameter. Cortex selects and routes the model for
         each turn server-side — extraction, retrieval, and the reply — so your
         code never pins a model name or context window.
       </>
@@ -102,7 +102,7 @@ const ITEMS: FaqItem[] = [
     question: "Is there an enterprise API for Cortex?",
     answer: (
       <>
-        Yes. Team and Business plans add 5 and 25 seats, 800 or 4,000 monthly
+        Yes. Team and Business plans add 5 or 25 seats, 800 or 4,000 monthly
         credits, and 100 GB or 500 GB of storage on top of Pro&apos;s 20 GB.
       </>
     ),
@@ -114,7 +114,7 @@ const ITEMS: FaqItem[] = [
       <>
         No. Cortex is the memory and retrieval layer — it doesn&apos;t generate
         video, images, logos, or voiceovers. Pair it with a generation model so
-        the media it produces is grounded in stored context.
+        whatever it produces is grounded in stored context.
       </>
     ),
   },

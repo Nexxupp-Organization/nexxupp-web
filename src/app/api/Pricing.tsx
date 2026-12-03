@@ -3,12 +3,12 @@ import styles from "./Pricing.module.css";
 const ROWS = [
   {
     name: "turn",
-    desc: "Memory-aware answer",
+    desc: "Generate a memory-aware answer",
     price: "Credit-based",
   },
   {
     name: "messages.create",
-    desc: "Write a message into memory",
+    desc: "Save a message to memory",
     price: "Included",
   },
   {
@@ -23,16 +23,16 @@ const ROWS = [
   },
   {
     name: "events",
-    desc: "Record an event in the ledger",
+    desc: "Log an event to the ledger",
     price: "Included",
   },
 ];
 
 const CREDITS = [
-  "1,000 credits for $9.99",
-  "Pro activation for $0.99, includes 49 credits",
+  "Start with 15 free credits",
+  "Buy 1,000 credits for $9.99",
+  "Go Pro for $0.99 — 49 credits included",
   "Top-ups require a paid plan",
-  "15 free credits to start",
   "Credits never expire",
 ];
 
@@ -49,11 +49,13 @@ export default function Pricing() {
           <p className={styles.rate}>
             $2.99<span>/ 250 credits</span>
           </p>
+          <p className={styles.summary}>
+            Prepaid credits for every Cortex call, with top-ups whenever you need
+            more.
+          </p>
           <ul className={styles.list}>
             {CREDITS.map((item) => (
-              <li key={item}>
-                <span>{item}</span>
-              </li>
+              <li key={item}>{item}</li>
             ))}
           </ul>
         </article>
@@ -61,26 +63,24 @@ export default function Pricing() {
         <article className={styles.card}>
           <h3>Usage</h3>
           <div className={styles.scroll}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Endpoint</th>
-                  <th>Description</th>
-                  <th>Price</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ROWS.map((row) => (
-                  <tr key={row.name}>
-                    <td>
-                      <code className={styles.endpoint}>{row.name}</code>
-                    </td>
-                    <td className={styles.desc}>{row.desc}</td>
-                    <td className={styles.price}>{row.price}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className={styles.rowHead} aria-hidden="true">
+              <span>#</span>
+              <span>Endpoint</span>
+              <span>Description</span>
+              <span>Price</span>
+            </div>
+            <ol className={styles.rows}>
+              {ROWS.map((row, index) => (
+                <li key={row.name} className={styles.row}>
+                  <span className={styles.index}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <code className={styles.endpoint}>{row.name}</code>
+                  <span className={styles.desc}>{row.desc}</span>
+                  <span className={styles.price}>{row.price}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </article>
       </div>

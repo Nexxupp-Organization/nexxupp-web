@@ -227,9 +227,9 @@ function SdkPanel() {
               style={vscDarkPlus}
               showLineNumbers
               lineNumberStyle={{
-                color: "#4b4b4b",
+                color: "#b0b0b0",
                 minWidth: "2ch",
-                paddingRight: "14px",
+                paddingRight: "17px",
                 userSelect: "none",
               }}
               customStyle={{

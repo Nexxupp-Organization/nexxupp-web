@@ -4,15 +4,13 @@ export default function Console() {
   return (
     <section className={styles.section} aria-labelledby="console-heading">
       <div className={styles.inner}>
-        <h2 id="console-heading">
-          Manage everything in the Nexxupp Console
-        </h2>
+        <h2 id="console-heading">Run Cortex from the Nexxupp Console</h2>
 
         <div className={styles.copy}>
           <p>
-            Create and manage API keys, monitor usage on a real-time dashboard,
-            top up prepaid credits, set up billing, invite your team, and test
-            Cortex in the Playground.
+            Create API keys, watch usage in real time, top up credits, manage
+            billing, invite your team, and test Cortex in the Playground — all
+            from one dashboard.
           </p>
         </div>
       </div>
