@@ -63,10 +63,10 @@ export default function NewsCard({ post }: { post: NewsPostSummary }) {
         </div>
         <h3 className={styles.title}>{post.title}</h3>
         <div className={styles.meta}>
-          <span className={styles.date}>{postedOn(post)}</span>
           {post.tag?.name && (
             <span className={styles.tag}>{post.tag.name}</span>
           )}
+          <span className={styles.date}>{postedOn(post)}</span>
         </div>
       </Link>
     </div>
