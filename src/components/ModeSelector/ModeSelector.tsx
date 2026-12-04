@@ -14,6 +14,8 @@ interface ModeSelectorProps {
   hrefs?: string[];
   /** Accessible name for the group. */
   label?: string;
+  /** Shared-layout id for the active disc. */
+  layoutId?: string;
 }
 
 export default function ModeSelector({
@@ -22,6 +24,7 @@ export default function ModeSelector({
   onChange,
   hrefs,
   label = "API type",
+  layoutId = "api-mode-disc",
 }: ModeSelectorProps) {
   return (
     <div className={styles.pill} role="group" aria-label={label}>
@@ -31,7 +34,7 @@ export default function ModeSelector({
             {i === value && (
               <motion.span
                 className={styles.circle}
-                layoutId="api-mode-disc"
+                layoutId={layoutId}
                 transition={{ type: "spring", stiffness: 400, damping: 40 }}
               />
             )}

@@ -2,80 +2,25 @@
   margin: 40px 0 0;
 }
 
-/* Horizontal bar: the Filter toggle sits first, tag pills fan out
-   from behind it when the bar is opened. */
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* The segmented pill can outgrow narrow screens; scroll it instead of
+   letting it push the page sideways. */
+.scroller {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  overscroll-behavior-x: contain;
 }
 
-.bar::-webkit-scrollbar {
+.scroller::-webkit-scrollbar {
   display: none;
 }
 
-.pill {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
+.skeleton {
+  width: 320px;
+  max-width: 100%;
   height: 38px;
-  padding: 3px;
-  border: 0;
   border-radius: 999px;
   background: #1a1a1a;
-  color: #b5b5b5;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.pill:hover {
-  color: #fff;
-}
-
-.pill:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-/* Tag names come back lowercase from the API. */
-.pillText {
-  position: relative;
-  z-index: 1;
-  text-transform: capitalize;
-}
-
-/* Filter button stays on top of the stacked pills. */
-.toggle {
-  z-index: 20;
-}
-
-.toggle[aria-expanded="true"] {
-  background: #000;
-  color: #fff;
-}
-
-/* Pills animate via Framer Motion (transform/opacity). */
-.tag {
-  will-change: transform, opacity;
-}
-
-.tag[data-active="true"] {
-  background: #000;
-  color: #fff;
 }
 
 .noResults {
