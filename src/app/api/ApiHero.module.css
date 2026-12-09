@@ -200,6 +200,28 @@
   color: #b0b0b0 !important;
 }
 
+/* Uniform vertical rhythm for the marketing sections under the hero. The
+   flex gap supplies all inter-section spacing, so each section's own top
+   padding is dropped and its bottom padding is dropped except on the last
+   one (which closes against the footer). Specificity is doubled to win
+   against the section modules without touching their files. */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-section-gap);
+  /* The hero already ends with 32px of padding; top up to the full gap. */
+  padding-top: calc(var(--site-section-gap) - 32px);
+}
+
+.sections.sections > * {
+  width: 100%;
+  padding-top: 0;
+}
+
+.sections.sections > *:not(:last-child) {
+  padding-bottom: 0;
+}
+
 /* Luna placeholder */
 .luna {
   height: 100%;

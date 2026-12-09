@@ -8,6 +8,8 @@
   --site-text-base: 0.9375rem; /* 15px */
   --site-text-section: clamp(1.6rem, 2.7vw, 2.05rem);
   --site-text-display: clamp(2.15rem, 4.5vw, 2.55rem);
+  /* Vertical rhythm between stacked marketing sections. */
+  --site-section-gap: clamp(80px, 9vw, 128px);
 }
 
 html,

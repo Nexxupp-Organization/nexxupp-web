@@ -272,12 +272,12 @@ export default function ApiHero() {
         panelAuto={active === 0}
       />
       {active === 0 && (
-        <>
+        <div className={styles.sections}>
           <Projects />
           <Pricing />
           <ApiNews />
           <Faq />
-        </>
+        </div>
       )}
     </>
   );
