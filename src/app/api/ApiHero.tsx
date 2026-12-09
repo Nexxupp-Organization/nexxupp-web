@@ -8,7 +8,6 @@ import ModeSelector from "@/components/ModeSelector/ModeSelector";
 import { SyntaxHighlighter, vscDarkPlus } from "@/components/CodeBlock/prism";
 import Projects from "./Projects";
 import Pricing from "./Pricing";
-import Console from "./Console";
 import Faq from "./Faq";
 import ApiNews from "./ApiNews";
 import styles from "./ApiHero.module.css";
@@ -276,7 +275,6 @@ export default function ApiHero() {
         <>
           <Projects />
           <Pricing />
-          <Console />
           <ApiNews />
           <Faq />
         </>
