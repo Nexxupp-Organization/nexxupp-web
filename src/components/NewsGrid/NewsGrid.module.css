@@ -30,122 +30,116 @@
   align-items: start;
 }
 
-/* Feature panel — sticky while the cards scroll past. Clears the 61px
+/* Feature card — sticky while the side cards scroll past. Clears the 61px
    fixed navbar plus the reference 20px offset. */
 .main {
   position: sticky;
   top: 81px;
   height: calc(100vh - 162px);
   min-height: 420px;
-  background: #0a0a0a;
-  container-type: size;
-  /* Matches the news card tiles (6px) so the panel and cards share
-     the same corner language. No border: cards are borderless too. */
-  border-radius: 6px;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--site-font);
 }
 
-.main h2 {
+.feature {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.feature:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Same tile shape as the square news cards: 6px corners, #111 base. */
+.featureThumb {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #111;
+}
+
+.featureMedia {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 0 48px;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+
+.featureBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Title and meta match the side cards; only the tile above is larger. */
+.featureTitle {
+  margin: 0;
   color: #fff;
-  text-align: center;
-  font-weight: 800;
-  font-size: var(--site-text-display);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: var(--site-text-base);
+  line-height: 1.4;
   text-wrap: balance;
-  z-index: 2;
-  pointer-events: none;
+}
+
+.featureMeta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: var(--site-text-sm);
+  line-height: 1.4;
+  color: #8d8d95;
+}
+
+.featureTag {
+  color: #fff;
+  text-transform: capitalize;
 }
 
 /* Static headline placeholders shown while the feature post is loading. */
-.mainLoading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  padding: 0 48px;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.skHeadline,
-.skHeadlineShort {
+.skLine,
+.skTag,
+.skDate {
   display: block;
-  height: 34px;
-  border-radius: 6px;
-  background: #1a1a1a;
+  border-radius: 4px;
+  background: #0a0a0a;
 }
 
-.skHeadline {
-  width: min(70%, 520px);
+.skLine {
+  width: 75%;
+  height: 22px;
 }
 
-.skHeadlineShort {
-  width: min(45%, 320px);
+.skMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 20px;
 }
 
-/* Flying balls — each drifts on X and Y with different timings, so
-   paths are smooth curves that never stop or jerk. Pure CSS. */
-.balls {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
+.skTag,
+.skDate {
+  height: 14px;
 }
 
-.ball {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--s);
-  aspect-ratio: 1;
-  animation: sway-x var(--t1) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
-  animation-delay: var(--p1);
-  will-change: transform;
+.skTag {
+  width: 18%;
 }
 
-.ball i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.35), transparent 42%),
-    var(--c);
-  animation: sway-y var(--t2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
-  animation-delay: var(--p2);
-  will-change: transform;
-}
-
-@keyframes sway-x {
-  from {
-    transform: translate3d(calc(var(--ax) * -1), 0, 0);
-  }
-  to {
-    transform: translate3d(var(--ax), 0, 0);
-  }
-}
-
-@keyframes sway-y {
-  from {
-    transform: translate3d(0, calc(var(--ay) * -1), 0);
-  }
-  to {
-    transform: translate3d(0, var(--ay), 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ball,
-  .ball i {
-    animation: none;
-  }
+.skDate {
+  width: 30%;
 }
 
 /* Side card column. */
@@ -163,8 +157,13 @@
   .main {
     position: relative;
     top: 0;
-    height: 320px;
+    height: auto;
     min-height: 0;
+  }
+
+  .featureThumb {
+    flex: none;
+    aspect-ratio: 16 / 10;
   }
 
   .side {

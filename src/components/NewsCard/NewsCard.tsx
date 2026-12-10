@@ -17,7 +17,7 @@ const GRADIENTS = [
   "linear-gradient(135deg, #2a0f24, #0a0309 70%)",
 ];
 
-function gradientFor(id: string): string {
+export function gradientFor(id: string): string {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
   return GRADIENTS[h % GRADIENTS.length];
@@ -29,7 +29,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-function postedOn(post: NewsPostSummary): string {
+export function postedOn(post: NewsPostSummary): string {
   const raw = post.published_at ?? post.created_at;
   const date = new Date(raw);
   return Number.isNaN(date.getTime()) ? "" : DATE_FORMAT.format(date);
