@@ -134,7 +134,12 @@ export default function Hero({
     if (reduce) draw(context, w, h, 0);
     else raf = requestAnimationFrame(loop);
     window.addEventListener("resize", onResize);
+    // The tile's height comes from the flex layout, so it can change without a
+    // window resize (font load, rotation). Keep the bitmap matched to it.
+    const ro = new ResizeObserver(onResize);
+    ro.observe(canvas);
     return () => {
+      ro.disconnect();
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
