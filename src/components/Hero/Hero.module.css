@@ -108,8 +108,8 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    /* A little more air under the fixed navbar on landing. */
-    padding-top: 56px;
+    /* More air under the fixed navbar so the headline doesn't feel cramped. */
+    padding-top: 88px;
   }
 
   .fillViewport .panel {
