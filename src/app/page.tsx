@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero/Hero";
+import HeroVideo from "@/components/Hero/HeroVideo";
 import NewsGrid from "@/components/NewsGrid/NewsGrid";
 import TaggedNews from "@/components/TaggedNews/TaggedNews";
 import Announcements from "@/components/Announcements/Announcements";
@@ -10,26 +11,9 @@ export default function Home() {
     <main>
       <Hero
         fillViewport
-        media={
-          // Temporary: background video swap for testing (replaces the
-          // canvas ribbons). Drop the `media` prop to restore them.
-          <video
-            src="https://res.cloudinary.com/dzulab559/video/upload/v1796985797/314066_rjftgo.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              display: "block",
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-            }}
-          />
-        }
+        // Temporary: background video with a play/pause control (replaces the
+        // canvas ribbons). Drop the `media` prop to restore them.
+        media={<HeroVideo />}
       />
       <NewsGrid />
       <TaggedNews
