@@ -48,7 +48,7 @@ export default function NewsCard({ post }: { post: NewsPostSummary }) {
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
-      <Link href={`/news/${post.id}`} className={styles.card}>
+      <Link href={`/news/${post.slug}`} className={styles.card}>
         <div className={styles.thumb}>
           <motion.div
             className={styles.thumbInner}

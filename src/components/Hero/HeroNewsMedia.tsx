@@ -29,7 +29,7 @@ export default function HeroNewsMedia() {
   return (
     <motion.a
       key={post.id}
-      href={`/news/${post.id}`}
+      href={`/news/${post.slug}`}
       className={styles.link}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

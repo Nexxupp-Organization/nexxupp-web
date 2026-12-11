@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -81,6 +81,7 @@ const MODES = [
 
 interface PreviewRow {
   id: string;
+  slug: string;
   title: string;
   excerpt: string | null;
   cover: string | null;
@@ -162,6 +163,7 @@ function buildMenu(): MenuGroup[] {
 function toNewsRow(post: NewsPostSummary): PreviewRow {
   return {
     id: post.id,
+    slug: post.slug,
     title: post.title,
     excerpt: post.excerpt,
     cover: post.cover_image,
@@ -249,6 +251,9 @@ export default function Navbar() {
   const [active, setActive] = useState(0);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  // Phone layout: the search starts as just its mode options and expands into
+  // the full field once an option is pressed. CSS applies this under 640px.
+  const [searchOpen, setSearchOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
   const [remote, setRemote] = useState<{
     q: string;
@@ -272,10 +277,16 @@ export default function Navbar() {
   const tabRefs = useRef<(HTMLElement | null)[]>([]);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
-  // Tab underline geometry, measured from the active tab. The underline is
-  // mounted once and moved with an explicit spring so it can never animate
-  // in from a stale snapshot origin.
+  // Tab underline geometry. Measured from the active tab by default, and
+  // re-measured from whichever tab the pointer (or keyboard focus) is on so
+  // the line follows the cursor; it springs back to the active tab on leave.
+  // The underline is mounted once and moved with an explicit spring so it can
+  // never animate in from a stale snapshot origin.
   const [bar, setBar] = useState<{ x: number; width: number } | null>(null);
+  const measureTab = useCallback((index: number) => {
+    const el = index >= 0 ? tabRefs.current[index] : null;
+    setBar(el ? { x: el.offsetLeft, width: el.offsetWidth } : null);
+  }, []);
   // A tab stays active inside its section (e.g. News on /news/[id]).
   // Home only matches exactly — every path starts with "/".
   function isActive(href: string): boolean {
@@ -286,15 +297,13 @@ export default function Navbar() {
 
   useLayoutEffect(() => {
     function measure() {
-      const el = activeTab >= 0 ? tabRefs.current[activeTab] : null;
-      if (el) setBar({ x: el.offsetLeft, width: el.offsetWidth });
-      else setBar(null);
+      measureTab(activeTab);
     }
     measure();
     window.addEventListener("resize", measure);
     document.fonts?.ready.then(measure).catch(() => {});
     return () => window.removeEventListener("resize", measure);
-  }, [pathname, activeTab]);
+  }, [pathname, activeTab, measureTab]);
 
   // Live backend search (debounced, Search mode only).
   useEffect(() => {
@@ -382,7 +391,7 @@ export default function Navbar() {
   function choose(row: PreviewRow) {
     setOpen(false);
     inputRef.current?.blur();
-    router.push(`/news/${row.id}`);
+    router.push(`/news/${row.slug}`);
   }
 
   function openMenu() {
@@ -480,6 +489,7 @@ export default function Navbar() {
       if (open && displayed[highlight]) choose(displayed[highlight]);
     } else if (e.key === "Escape") {
       setOpen(false);
+      setSearchOpen(false);
       inputRef.current?.blur();
     }
   }
@@ -512,8 +522,14 @@ export default function Navbar() {
                   productsMenuRef.current = el;
                   if (el) tabRefs.current[i] = el;
                 }}
-                onMouseEnter={openProducts}
-                onMouseLeave={closeProductsSoon}
+                onMouseEnter={() => {
+                  openProducts();
+                  measureTab(i);
+                }}
+                onMouseLeave={() => {
+                  closeProductsSoon();
+                  measureTab(activeTab);
+                }}
               >
                 <button
                   type="button"
@@ -522,6 +538,13 @@ export default function Navbar() {
                   }`}
                   aria-haspopup="menu"
                   aria-expanded={productsOpen}
+                  onFocus={() => measureTab(i)}
+                  onBlur={(e) => {
+                    // Keep the line on Products while focus is inside the menu.
+                    if (!productsMenuRef.current?.contains(e.relatedTarget as Node)) {
+                      measureTab(activeTab);
+                    }
+                  }}
                   onClick={openProducts}
                 >
                   {tab.label}
@@ -574,6 +597,10 @@ export default function Navbar() {
               href={tab.href}
               className={`${styles.tab} ${isActive(tab.href) ? styles.active : ""}`}
               aria-current={isActive(tab.href) ? "page" : undefined}
+              onMouseEnter={() => measureTab(i)}
+              onMouseLeave={() => measureTab(activeTab)}
+              onFocus={() => measureTab(i)}
+              onBlur={() => measureTab(activeTab)}
               onClick={() => {
                 setMenuOpen(false);
                 setProductsOpen(false);
@@ -594,7 +621,11 @@ export default function Navbar() {
         )}
       </div>
 
-      <div className={styles.search} ref={searchRef}>
+      <div
+        className={styles.search}
+        ref={searchRef}
+        data-open={searchOpen ? "true" : undefined}
+      >
         <div className={styles.pill} role="group" aria-label="Search type">
           {MODES.map((mode, i) => (
             <motion.button
@@ -607,6 +638,12 @@ export default function Navbar() {
                 setActive(i);
                 setRemote(null);
                 setHighlight(0);
+                // On phones the bar is collapsed to its options; choosing one
+                // opens it and focuses the field.
+                if (window.matchMedia("(max-width: 640px)").matches) {
+                  setSearchOpen(true);
+                  requestAnimationFrame(() => inputRef.current?.focus());
+                }
               }}
               initial={false}
               animate={{ color: i === active ? "#fff" : "#b5b5b5" }}
@@ -642,6 +679,20 @@ export default function Navbar() {
           onFocus={() => {
             setOpen(true);
             if (query.trim() === "") void ensureLatest();
+          }}
+          onBlur={(e) => {
+            // Phone: collapse back to the options when focus leaves an empty
+            // field (results and option taps keep focus inside the search).
+            if (
+              query.trim() !== "" ||
+              searchRef.current?.contains(e.relatedTarget as Node)
+            ) {
+              return;
+            }
+            if (window.matchMedia("(max-width: 640px)").matches) {
+              setSearchOpen(false);
+              setOpen(false);
+            }
           }}
           onKeyDown={onInputKeyDown}
         />
@@ -777,7 +828,7 @@ export default function Navbar() {
       </div>
 
       <a className={styles.try} href="#" onClick={() => setMenuOpen(false)}>
-        Explore <b>Cortex</b>
+        Explore<b>Cortex</b>
       </a>
       <motion.button
         ref={burgerRef}
@@ -840,7 +891,7 @@ export default function Navbar() {
                         >
                           <span className={styles.menuLinkRow}>
                             {link.icon && (
-                              <span
+                             <span
                                 className={styles.menuIcon}
                                 style={{ background: link.icon.color }}
                                 aria-hidden="true"

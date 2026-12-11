@@ -1,0 +1,205 @@
+.section {
+  max-width: 1332px;
+  margin: 0 auto;
+  padding: 48px 20px 72px;
+  background: #000;
+  color: #fff;
+  font-family: var(--site-font);
+}
+
+/* Sits directly under another section, whose bottom padding already
+   supplies the gap. */
+.flushTop {
+  padding-top: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.heading {
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--site-text-section);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.viewAll {
+  font-size: var(--site-text-sm);
+  line-height: 1.4;
+  color: #fff;
+  text-decoration: none;
+}
+
+.viewAll:hover {
+  text-decoration: underline;
+}
+
+.viewAll:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Two horizontal cards per row — square thumbnail, then title + meta. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 52px;
+  row-gap: 28px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.thumb {
+  position: relative;
+  flex: 0 0 148px;
+  width: 148px;
+  height: 148px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #111;
+}
+
+.thumbInner {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+
+/* Soft grain over the gradient, like the reference tiles. */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.info {
+  /* Grows to the text limit so wrapped titles and the skeleton's percentage
+     bars resolve against a definite width. */
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 300px;
+}
+
+.title {
+  margin: 0 0 14px;
+  font-size: var(--site-text-base);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: #fff;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--site-text-sm);
+  line-height: 1.4;
+}
+
+.tag {
+  color: #fff;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.date {
+  color: #8d8d95;
+}
+
+/* Loading placeholders — same shade as the other card skeletons. The two
+   title bars mirror a wrapped card title, then the tag/date row. */
+.skThumb {
+  display: block;
+  flex: 0 0 148px;
+  width: 148px;
+  height: 148px;
+  border-radius: 6px;
+  background: #0a0a0a;
+}
+
+.skTitle,
+.skTitleShort {
+  display: block;
+  height: 15px;
+  border-radius: 4px;
+  background: #0a0a0a;
+}
+
+.skTitle {
+  width: 90%;
+  margin-bottom: 5px;
+}
+
+.skTitleShort {
+  width: 62%;
+  margin-bottom: 15px;
+}
+
+.skMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 13px;
+}
+
+.skTag,
+.skDate {
+  display: block;
+  height: 13px;
+  border-radius: 4px;
+  background: #0a0a0a;
+}
+
+.skTag {
+  width: 34px;
+}
+
+.skDate {
+  width: 74px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .card {
+    gap: 16px;
+  }
+
+  .thumb,
+  .skThumb {
+    flex-basis: 96px;
+    width: 96px;
+    height: 96px;
+  }
+}

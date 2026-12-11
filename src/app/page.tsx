@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero/Hero";
 import NewsGrid from "@/components/NewsGrid/NewsGrid";
 import TaggedNews from "@/components/TaggedNews/TaggedNews";
+import Announcements from "@/components/Announcements/Announcements";
 import Cta from "@/components/Cta/Cta";
 import Footer from "@/components/Footer/Footer";
 
@@ -15,6 +16,7 @@ export default function Home() {
         viewAllHref="/news?tag=product"
         flushTop
       />
+      <Announcements flushTop />
       <TaggedNews
         tag="startups"
         title="Startups"

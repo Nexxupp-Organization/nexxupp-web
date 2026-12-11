@@ -211,7 +211,7 @@ export default async function NewsPostPage({
               return (
                 <Link
                   key={rel.id}
-                  href={`/news/${rel.id}`}
+                  href={`/news/${rel.slug}`}
                   className={styles.card}
                 >
                   <div className={styles.thumbWrapper}>
