@@ -35,7 +35,10 @@
 .main {
   position: sticky;
   top: 81px;
-  height: calc(100vh - 162px);
+  /* Fills the viewport on laptops, but stops growing on tall screens so the
+     feature tile keeps a sane shape instead of stretching. */
+  height: calc(100vh - 142px);
+  max-height: 820px;
   min-height: 420px;
   display: flex;
   flex-direction: column;
@@ -117,6 +120,12 @@
   background: #0a0a0a;
 }
 
+/* The feature loader's tile uses the same shade as the other card
+   skeletons; the loaded feature keeps its #111 tile. */
+.skThumb {
+  background: #0a0a0a;
+}
+
 .skLine {
   width: 75%;
   height: 22px;
@@ -149,21 +158,26 @@
   gap: 24px;
 }
 
+/* Phone-only rendering of slot 1 as a regular news card. */
+.mobileFeature {
+  display: none;
+}
+
 @media (max-width: 800px) {
   .grid {
     grid-template-columns: 1fr;
+    row-gap: 16px;
   }
 
+  /* Slot 1 matches the other slots: the big feature card is replaced by a
+     regular NewsCard. */
   .main {
-    position: relative;
-    top: 0;
-    height: auto;
-    min-height: 0;
+    display: none;
   }
 
-  .featureThumb {
-    flex: none;
-    aspect-ratio: 16 / 10;
+  .mobileFeature {
+    display: block;
+    min-width: 0;
   }
 
   .side {

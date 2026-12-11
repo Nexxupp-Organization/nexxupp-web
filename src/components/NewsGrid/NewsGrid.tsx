@@ -66,7 +66,7 @@ function FeatureCard({ post }: { post: NewsPostSummary }) {
 function FeatureSkeleton() {
   return (
     <div className={styles.main} aria-hidden="true">
-      <div className={styles.featureThumb} />
+      <div className={`${styles.featureThumb} ${styles.skThumb}`} />
       <div className={styles.featureBody}>
         <span className={styles.skLine} />
         <span className={styles.skMeta}>
@@ -139,7 +139,21 @@ export default function NewsGrid() {
         <h2>Latest</h2>
       </div>
       <div className={styles.grid}>
-        {feature ? <FeatureCard post={feature} /> : <FeatureSkeleton />}
+        {feature ? (
+          <>
+            <FeatureCard post={feature} />
+            <div className={styles.mobileFeature}>
+              <NewsCard post={feature} />
+            </div>
+          </>
+        ) : (
+          <>
+            <FeatureSkeleton />
+            <div className={styles.mobileFeature}>
+              <NewsCardSkeleton pulse={false} />
+            </div>
+          </>
+        )}
 
         <div className={styles.side}>
           {rest.length === 0
