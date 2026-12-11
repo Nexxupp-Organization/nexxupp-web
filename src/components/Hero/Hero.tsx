@@ -62,6 +62,11 @@ interface HeroProps {
   showPanel?: boolean;
   /** Let the media panel size to its content instead of the fixed height. */
   panelAuto?: boolean;
+  /**
+   * On small screens, let the hero take the rest of the first screen so the
+   * section below starts past the fold instead of peeking in.
+   */
+  fillViewport?: boolean;
 }
 
 export default function Hero({
@@ -84,6 +89,7 @@ export default function Hero({
   aboveHeader,
   showPanel = true,
   panelAuto = false,
+  fillViewport = false,
 }: HeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -135,7 +141,7 @@ export default function Hero({
   }, [media, showPanel]);
 
   return (
-    <section className={styles.hero}>
+    <section className={`${styles.hero} ${fillViewport ? styles.fillViewport : ""}`}>
       <div className={styles.heroInner}>
         {aboveHeader && (
           <div className={styles.aboveHeader}>{aboveHeader}</div>

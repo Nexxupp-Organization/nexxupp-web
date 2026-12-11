@@ -87,6 +87,29 @@
     margin-top: 32px;
     height: 300px;
   }
+
+  /* Home landing: the hero owns the rest of the first screen (the fixed
+     navbar's 61px spacer sits above it) and its media tile grows to fill
+     whatever height is left, so there is no bare strip and the next
+     section starts past the fold. */
+  .fillViewport {
+    min-height: calc(100vh - 61px);
+    min-height: calc(100svh - 61px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fillViewport .heroInner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fillViewport .panel {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 220px;
+  }
 }
 
 .heroTop h1 a:focus-visible {
