@@ -1,0 +1,40 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  /* Fills the first screen. */
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: 1332px;
+  margin: 0 auto;
+  padding: 80px 20px;
+  background: #000;
+  color: #fff;
+  text-align: center;
+  font-family: var(--site-font);
+}
+
+.code {
+  margin: 0;
+  font-size: clamp(4rem, 14vw, 8rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+/* Matches the "Cortex" accent in the navbar's Explore button. */
+.zero {
+  color: #146ef5;
+}
+
+.heading {
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--site-text-section);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}

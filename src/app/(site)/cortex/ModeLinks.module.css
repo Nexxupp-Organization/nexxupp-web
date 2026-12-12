@@ -1,0 +1,99 @@
+.section {
+  max-width: 1332px;
+  margin: 0 auto;
+  padding: 0 20px 72px;
+  background: #000;
+  color: #fff;
+  font-family: var(--site-font);
+}
+
+.heading {
+  margin: 0 0 32px;
+  font-weight: 800;
+  font-size: var(--site-text-section);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* Reveal renders the wrapper, so the grid cell owns the stretch. */
+.cell {
+  display: flex;
+  min-width: 0;
+}
+
+.card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 24px 28px;
+  border-radius: 6px;
+  background: #0a0a0a;
+  color: #fff;
+  text-decoration: none;
+}
+
+.card:hover {
+  background: #141414;
+}
+
+.card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.current {
+  /* The page you are on reads as a label, not a destination. */
+  background: #050505;
+  box-shadow: inset 0 0 0 1px #2e2e2e;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1f1f1f;
+  color: #8d8d95;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.description {
+  flex: 1;
+  font-size: var(--site-text-base);
+  line-height: 1.55;
+  color: #8d8d95;
+  text-wrap: pretty;
+}
+
+.arrow {
+  font-size: 1.1rem;
+  line-height: 1;
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding-bottom: 56px;
+  }
+}

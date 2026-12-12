@@ -8,7 +8,6 @@ import CodeBlock from "@/components/CodeBlock/CodeBlock";
 import { normalizeLang } from "@/components/CodeBlock/code-lang";
 import ContentBlocks from "@/components/ContentBlocks/ContentBlocks";
 import Mermaid from "@/components/Mermaid/Mermaid";
-import Reveal from "@/components/Reveal/Reveal";
 import Footer from "@/components/Footer/Footer";
 import {
   getNewsPostBySlug,
@@ -143,7 +142,7 @@ export default async function NewsPostPage({
   return (
     <main className={styles.page}>
       <div className={styles.hero}>
-        <Reveal>
+        <div>
           <h1 className={styles.title}>{post.title}</h1>
           {post.excerpt && <p className={styles.lede}>{post.excerpt}</p>}
           <p className={styles.meta}>
@@ -151,9 +150,9 @@ export default async function NewsPostPage({
               <span key={i}>{item}</span>
             ))}
           </p>
-        </Reveal>
+        </div>
         {post.audio && (
-          <Reveal delay={0.1} className={styles.audioWrap}>
+          <div className={styles.audioWrap}>
             <div className={styles.audioCard}>
               <div className={styles.audioHead}>
                 <span className={styles.audioTitle}>
@@ -170,12 +169,12 @@ export default async function NewsPostPage({
                 preload="metadata"
               />
             </div>
-          </Reveal>
+          </div>
         )}
         {post.cover_image && (
-          <Reveal delay={0.15} className={styles.coverWrap}>
+          <div className={styles.coverWrap}>
             <img className={styles.cover} src={post.cover_image} alt="" />
-          </Reveal>
+          </div>
         )}
       </div>
 

@@ -1,0 +1,100 @@
+.section {
+  max-width: 1332px;
+  margin: 0 auto;
+  padding: 0 20px 72px;
+  background: #000;
+  color: #fff;
+  font-family: var(--site-font);
+}
+
+.heading {
+  margin: 0 0 32px;
+  font-weight: 800;
+  font-size: var(--site-text-section);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* Reveal renders the wrapper, so the grid cell owns the stretch. */
+.cell {
+  display: flex;
+  min-width: 0;
+}
+
+.card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 24px 32px;
+  border-radius: 6px;
+  background: #0a0a0a;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--site-text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8d8d95;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keep,
+.never {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-size: var(--site-text-base);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.keep {
+  color: #fff;
+}
+
+.never {
+  color: #8d8d95;
+}
+
+.mark,
+.markMuted {
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.mark {
+  color: #fff;
+}
+
+.markMuted {
+  color: #5a5a62;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding-bottom: 56px;
+  }
+}

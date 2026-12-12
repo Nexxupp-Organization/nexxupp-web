@@ -1,13 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import styles from "./Faq.module.css";
-
-interface FaqItem {
-  question: string;
-  answer: ReactNode;
-}
+import Faq, { type FaqItem } from "@/components/Faq/Faq";
 
 const ITEMS: FaqItem[] = [
   {
@@ -120,69 +113,6 @@ const ITEMS: FaqItem[] = [
   },
 ];
 
-export default function Faq() {
-  const [open, setOpen] = useState<number | null>(0);
-  const baseId = useId();
-  const reduce = useReducedMotion();
-
-  return (
-    <section className={styles.section} aria-labelledby="faq-heading">
-      <div className={styles.layout}>
-        <header className={styles.head}>
-          <h2 id="faq-heading">Frequently asked questions</h2>
-        </header>
-
-        <div className={styles.list}>
-          {ITEMS.map((item, i) => {
-            const isOpen = open === i;
-            const buttonId = `${baseId}-question-${i}`;
-            const panelId = `${baseId}-answer-${i}`;
-            return (
-              <div key={item.question} className={styles.item}>
-                <button
-                  type="button"
-                  id={buttonId}
-                  className={styles.question}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => setOpen(isOpen ? null : i)}
-                >
-                  <span>{item.question}</span>
-                  <motion.span
-                    className={styles.sign}
-                    aria-hidden="true"
-                    animate={{ rotate: isOpen ? 45 : 0 }}
-                    transition={{ duration: reduce ? 0 : 0.2, ease: "easeOut" }}
-                  >
-                    +
-                  </motion.span>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      key="panel"
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={buttonId}
-                      className={styles.panel}
-                      initial={reduce ? false : { height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                      transition={{
-                        duration: reduce ? 0 : 0.28,
-                        ease: "easeOut",
-                      }}
-                    >
-                      <p className={styles.answer}>{item.answer}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
+export default function FaqSection() {
+  return <Faq items={ITEMS} />;
 }

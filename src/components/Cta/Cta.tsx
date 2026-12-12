@@ -3,7 +3,19 @@
 import { motion } from "framer-motion";
 import styles from "./Cta.module.css";
 
-export default function Cta() {
+interface CtaProps {
+  /** Section copy. Defaults to the site-wide closing tile. */
+  title?: string;
+  /** Destination of the button. */
+  href?: string;
+  label?: string;
+}
+
+export default function Cta({
+  title = "Get started with NEXXUPP",
+  href = "#download",
+  label = "Download",
+}: CtaProps = {}) {
   return (
     <section className={styles.wrap}>
       <div className={styles.cta}>
@@ -16,9 +28,9 @@ export default function Cta() {
           aria-hidden="true"
         />
         <div className={styles.scrim} aria-hidden="true" />
-        <h2>Get started with NEXXUPP</h2>
-        <motion.a href="#download" whileTap={{ scale: 0.97 }}>
-          Download
+        <h2>{title}</h2>
+        <motion.a href={href} whileTap={{ scale: 0.97 }}>
+          {label}
         </motion.a>
       </div>
     </section>
