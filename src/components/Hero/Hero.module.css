@@ -61,22 +61,6 @@
   position: relative;
 }
 
-/* Home landing: the media tile runs the full width of the window (breaking
-   out of the hero's 1332px content column) and loses its corners, since it
-   now meets the viewport edges. The 21:9 shape is wider than the 16:9 source,
-   so the video is scaled by width: the full width of the frame (both ends of
-   the disk) stays visible and only the empty top/bottom margin is cropped.
-   `max-height` keeps it from taking over ultra-wide screens, and the tile
-   never exceeds 21:9, so the crop stays centred and symmetrical. */
-.fillViewport .panel {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  border-radius: 0;
-  height: auto;
-  aspect-ratio: 21 / 9;
-  max-height: 820px;
-}
-
 .panel canvas {
   /* Absolutely positioned: the panel's height comes from flex layout, so
      `height: 100%` would not resolve and the canvas would stay at its
@@ -110,9 +94,9 @@
   }
 
   /* Home landing: the hero owns the rest of the first screen (the fixed
-     navbar's 61px spacer sits above it), so the next section starts past
-     the fold. The copy + media block is centred in that space rather than
-     pinned to the top, so the leftover height reads as breathing room. */
+     navbar's 61px spacer sits above it) and its media tile grows to fill
+     whatever height is left, so there is no bare strip and the next
+     section starts past the fold. */
   .fillViewport {
     min-height: calc(100vh - 61px);
     min-height: calc(100svh - 61px);
@@ -124,25 +108,14 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding-top: 40px;
-    padding-bottom: 40px;
+    /* More air under the fixed navbar so the headline doesn't feel cramped. */
+    padding-top: 88px;
   }
 
-  /* 16:9 tile: the frame below is 16:9, so the whole image (both ends of
-     the disk included) is shown instead of being cropped to the tile. */
   .fillViewport .panel {
-    flex: none;
-    min-height: 0;
-  }
-}
-
-/* Short phones: the copy + 16:9 tile is taller than the first screen, so
-   trim the vertical breathing room to keep the tile above the fold. */
-@media (max-width: 800px) and (max-height: 640px) {
-  .fillViewport .heroInner {
-    padding-top: 24px;
-    padding-bottom: 24px;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 220px;
   }
 }
 

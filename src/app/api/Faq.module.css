@@ -37,7 +37,7 @@
 }
 
 .item {
-  border-bottom: 1px solid #171717;
+  border-bottom: 1px solid #2e2e2e;
 }
 
 .question {
@@ -47,14 +47,14 @@
   gap: 24px;
   width: 100%;
   margin: 0;
-  padding: 20px 0;
+  padding: 24px 0;
   border: 0;
   background: none;
   color: #fff;
   font: inherit;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.5;
   text-align: left;
   cursor: pointer;
 }
@@ -74,8 +74,9 @@
 .sign {
   flex: none;
   color: #fff;
+  font-size: 20px;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.35;
 }
 
 .panel {
@@ -85,10 +86,12 @@
 .answer {
   max-width: 640px;
   margin: 0;
-  padding: 0 40px 20px 0;
-  color: #fff;
-  font-size: 14.5px;
-  line-height: 1.65;
+  padding: 0 40px 24px 0;
+  /* Muted against the white questions so the hierarchy reads at a glance;
+     code and links inside stay white via the rules below. */
+  color: #8d8d95;
+  font-size: var(--site-text-base);
+  line-height: 1.7;
   text-wrap: pretty;
 }
 
@@ -122,6 +125,11 @@
 }
 
 @media (max-width: 560px) {
+  /* Keep the larger desktop question size from crowding narrow screens. */
+  .question {
+    font-size: 16px;
+  }
+
   .answer {
     padding-right: 0;
   }
