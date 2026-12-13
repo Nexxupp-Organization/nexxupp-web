@@ -25,7 +25,7 @@ export default function CortexView({ active }: { active: number }) {
         showPanel={isCompanion}
         media={
           isCompanion ? (
-            <HeroImage overlay="Learn about Cortex Companion" credit={false} />
+            <HeroImage overlay="Learn about Cortex Companion" />
           ) : (
             undefined
           )
