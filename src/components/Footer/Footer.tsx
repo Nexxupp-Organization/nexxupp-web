@@ -55,7 +55,7 @@ const GROUPS: GroupDef[] = [
   {
     title: "Company",
     links: [
-      { label: "About" },
+      { label: "About", href: "/company" },
       { label: "Careers" },
       { label: "News", href: "/news" },
       { label: "Partners" },
