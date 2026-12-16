@@ -25,11 +25,11 @@ const GROUPS: GroupDef[] = [
   {
     title: "Products",
     links: [
-      { label: "Overview", href: "/" },
-      { label: "News", href: "/news" },
-      { label: "Cortex", href: "/cortex" },
-      { label: "Image search" },
-      { label: "Video search" },
+      { label: "Companion", href: "/cortex/companion" },
+      { label: "Forge", href: "/cortex/forge" },
+      { label: "Enterprise", href: "/cortex/enterprise" },
+      { label: "Eon" },
+      { label: "Luna" },
     ],
   },
   {
