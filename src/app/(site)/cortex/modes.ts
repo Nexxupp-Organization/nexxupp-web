@@ -20,15 +20,6 @@ export const CORTEX_MODES: CortexMode[] = [
       "Companion retains context across conversations, learns from your feedback, and improves over time. Every change to its behavior is reviewed and approved by you.",
   },
   {
-    slug: "forge",
-    label: "Forge",
-    description:
-      "Cortex Forge lets you build with the Cortex platform and its persistent learning memory.",
-    headline: "Build with Forge, a persistent learning system",
-    subtitle:
-      "Cortex Forge lets you build with the Cortex platform and its persistent learning memory.",
-  },
-  {
     slug: "enterprise",
     label: "Enterprise",
     description:
@@ -36,6 +27,22 @@ export const CORTEX_MODES: CortexMode[] = [
     headline: "Cortex Enterprise for your whole organization",
     subtitle:
       "Cortex Enterprise brings the Cortex AI layer to your whole organization.",
+  },
+  {
+    slug: "eon",
+    label: "Eon",
+    description: "Eon is on the way.",
+    headline: "Eon",
+    subtitle: "Eon is on the way.",
+  },
+  {
+    slug: "forge",
+    label: "Forge",
+    description:
+      "Cortex Forge lets you build with the Cortex platform and its persistent learning memory.",
+    headline: "Build with Forge, a persistent learning system",
+    subtitle:
+      "Cortex Forge lets you build with the Cortex platform and its persistent learning memory.",
   },
 ];
 
