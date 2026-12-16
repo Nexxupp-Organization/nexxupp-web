@@ -823,7 +823,8 @@ export default function Navbar() {
         </AnimatePresence>
         <div className={`${styles.kbd} ${styles.k1}`}>&#8984;</div>
         <div className={`${styles.kbd} ${styles.k2}`}>K</div>
-        <div className={styles.toggle} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- random redirect */}
+        <img src="/api/avatar" alt="Profile" className={styles.toggle} />
       </div>
 
       <a className={styles.try} href="#" onClick={() => setMenuOpen(false)}>

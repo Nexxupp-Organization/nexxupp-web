@@ -516,12 +516,12 @@
 
 .toggle {
   position: absolute;
-  right: 24px;
-  top: 15px;
-  width: 16px;
-  height: 16px;
+  right: 15px;
+  top: 9px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: #fff;
+  object-fit: cover;
   cursor: pointer;
 }
 
