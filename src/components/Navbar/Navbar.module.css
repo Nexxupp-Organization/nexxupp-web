@@ -88,7 +88,9 @@
   border: 1px solid #2e2e2e;
   border-radius: 6px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-  z-index: 50;
+  /* Above the search results dropdown (.results, z-index 50) so the Products
+     menu is never hidden behind it. */
+  z-index: 60;
 }
 
 .menuPanel::-webkit-scrollbar {
