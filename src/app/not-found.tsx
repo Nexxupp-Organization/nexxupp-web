@@ -3,7 +3,7 @@ import BackButton from "@/components/BackButton/BackButton";
 import styles from "./not-found.module.css";
 
 export const metadata: Metadata = {
-  title: "Page not found — Nexxupp",
+  title: "Page not found \\ Nexxupp",
   description: "The page you were looking for doesn’t exist.",
 };
 

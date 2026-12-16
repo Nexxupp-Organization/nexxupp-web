@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Hero from "@/components/Hero/Hero";
 import HeroImage from "@/components/Hero/HeroImage";
 import NewsGrid from "@/components/NewsGrid/NewsGrid";
@@ -5,6 +6,10 @@ import TaggedNews from "@/components/TaggedNews/TaggedNews";
 import Announcements from "@/components/Announcements/Announcements";
 import Cta from "@/components/Cta/Cta";
 import Footer from "@/components/Footer/Footer";
+
+export const metadata: Metadata = {
+  title: "Home \\ Nexxupp",
+};
 
 export default function Home() {
   return (

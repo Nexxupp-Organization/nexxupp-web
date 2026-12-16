@@ -50,7 +50,7 @@ export function cortexModeIndex(slug: string): number {
 export function cortexModeMetadata(index: number): Metadata {
   const mode = CORTEX_MODES[index];
   return {
-    title: `Cortex ${mode.label} — Nexxupp`,
+    title: `Cortex ${mode.label} \\ Nexxupp`,
     description: mode.description,
   };
 }

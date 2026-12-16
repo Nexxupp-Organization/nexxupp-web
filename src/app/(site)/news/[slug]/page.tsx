@@ -110,8 +110,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await resolvePost(slug).catch(() => null);
-  if (!post) return { title: "Post not found" };
-  const title = post.seo_title || post.title;
+  if (!post) return { title: "Post not found \\ Nexxupp" };
+  const title = `${post.seo_title || post.title} \\ Nexxupp`;
   const description = post.seo_description || post.excerpt || undefined;
   const images = post.og_image || post.cover_image ? [post.og_image ?? post.cover_image!] : undefined;
   return {
