@@ -164,10 +164,9 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  /* Slightly larger than the nav's 13px base so the section links read a
-     little bigger. Line-height on .tab stays 20px, so the underline bar
-     keeps its position. */
-  font-size: 14px;
+  /* Matches the Explore Cortex button size. Line-height on .tab stays 20px,
+     so the underline bar keeps its position. */
+  font-size: var(--site-text-sm);
 }
 
 .search {

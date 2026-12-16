@@ -60,14 +60,13 @@ const MODES = [
     ),
   },
   {
-    label: "Search by image",
-    placeholder: "Upload or describe an image to search",
+    label: "Search legal and policies",
+    placeholder: "Search company legal and policy documents",
     className: `${styles.modeBtn} ${styles.icImage}`,
     icon: (
       <>
-        <rect x="1.5" y="2.5" width="13" height="11" rx="2" />
-        <circle cx="5.5" cy="6.5" r="1.2" />
-        <path d="M2 12.5l4-4 3 3 2-2 3.5 3" />
+        <path d="M8 2v11M4.5 13h7M2.5 4.5h11" />
+        <path d="M2.5 4.5L1 8h3L2.5 4.5ZM13.5 4.5L12 8h3l-1.5-3.5Z" />
       </>
     ),
   },
@@ -715,7 +714,7 @@ export default function Navbar() {
               {!newsMode ? (
                 <div className={styles.noResults}>
                   {active === 1
-                    ? "Image search isn\u2019t available yet."
+                    ? "Legal and policy search isn\u2019t available yet."
                     : "Video search isn\u2019t available yet."}
                 </div>
               ) : trimmedQuery === "" ? (

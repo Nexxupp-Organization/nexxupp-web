@@ -5,8 +5,6 @@ import { CORTEX_MODES } from "./modes";
 
 export default function CortexView({ active }: { active: number }) {
   const mode = CORTEX_MODES[active];
-  // Companion keeps the hero image; other modes are text-only.
-  const isCompanion = mode.slug === "companion";
 
   return (
     <main>
@@ -14,13 +12,13 @@ export default function CortexView({ active }: { active: number }) {
         aboveHeader={<CortexModeToggle active={active} />}
         titleLines={[mode.headline]}
         subtitle={mode.subtitle}
-        showPanel={isCompanion}
         media={
-          isCompanion ? (
-            <HeroImage overlay="Learn about Cortex Companion" />
-          ) : (
-            undefined
-          )
+          <HeroImage
+            src="https://res.cloudinary.com/dzulab559/image/upload/v1797456407/Abstract_Vortex_e6xrcy.png"
+            overlay={
+              mode.slug === "eon" ? "Coming soon" : `Learn about ${mode.label}`
+            }
+          />
         }
       />
     </main>

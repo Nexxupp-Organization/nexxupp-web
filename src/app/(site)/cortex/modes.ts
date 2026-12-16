@@ -29,13 +29,6 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Enterprise brings the Cortex AI layer to your whole organization.",
   },
   {
-    slug: "eon",
-    label: "Eon",
-    description: "Eon is on the way.",
-    headline: "Eon",
-    subtitle: "Eon is on the way.",
-  },
-  {
     slug: "forge",
     label: "Forge",
     description:
@@ -43,6 +36,13 @@ export const CORTEX_MODES: CortexMode[] = [
     headline: "Build with Forge, a persistent learning system",
     subtitle:
       "Cortex Forge lets you build with the Cortex platform and its persistent learning memory.",
+  },
+  {
+    slug: "eon",
+    label: "Eon",
+    description: "Eon is on the way.",
+    headline: "",
+    subtitle: "",
   },
 ];
 
