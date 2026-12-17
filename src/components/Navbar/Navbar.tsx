@@ -374,9 +374,18 @@ export default function Navbar() {
       }
     }
     function onKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "c") {
         e.preventDefault();
-        inputRef.current?.focus();
+        const input = inputRef.current;
+        if (!input) return;
+        if (document.activeElement === input) {
+          // Second press closes the search.
+          setOpen(false);
+          setSearchOpen(false);
+          input.blur();
+        } else {
+          input.focus();
+        }
       }
     }
     document.addEventListener("mousedown", onPointerDown);
@@ -822,7 +831,7 @@ export default function Navbar() {
           )}
         </AnimatePresence>
         <div className={`${styles.kbd} ${styles.k1}`}>&#8984;</div>
-        <div className={`${styles.kbd} ${styles.k2}`}>K</div>
+        <div className={`${styles.kbd} ${styles.k2}`}>C</div>
         {/* eslint-disable-next-line @next/next/no-img-element -- random redirect */}
         <img src="/api/avatar" alt="Profile" className={styles.toggle} />
       </div>
