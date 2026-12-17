@@ -26,9 +26,9 @@ const GROUPS: GroupDef[] = [
     title: "Products",
     links: [
       { label: "Companion", href: "/cortex/companion" },
-      { label: "Forge", href: "/cortex/forge" },
       { label: "Enterprise", href: "/cortex/enterprise" },
-      { label: "Eon" },
+      { label: "Forge", href: "/cortex/forge" },
+      { label: "Eon", href: "/cortex/eon" },
       { label: "Luna" },
     ],
   },
