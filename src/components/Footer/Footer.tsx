@@ -47,7 +47,7 @@ const GROUPS: GroupDef[] = [
     links: [
       { label: "API overview", href: "/api" },
       { label: "Documentation" },
-      { label: "Console" },
+      { label: "Platform" },
       { label: "Changelog" },
       { label: "Status" },
     ],
@@ -56,10 +56,9 @@ const GROUPS: GroupDef[] = [
     title: "Company",
     links: [
       { label: "About", href: "/company" },
-      { label: "Careers" },
+      { label: "Careers", href: "/careers" },
       { label: "News", href: "/news" },
-      { label: "Partners" },
-      { label: "Contact" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {
