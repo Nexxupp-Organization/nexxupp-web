@@ -8,12 +8,18 @@ interface HeroImageProps {
   overlay?: React.ReactNode;
   /** Photo URL; defaults to the blossom shot. */
   src?: string;
+  /** Darken the photo behind the overlay copy (default true). */
+  scrim?: boolean;
 }
 
 // Temporary home-hero media: a static blossom image (replaces the canvas
 // ribbons). Drop the `media` prop to restore them. Reused as the panel
 // image after the text on the Cortex mode heroes.
-export default function HeroImage({ overlay, src = DEFAULT_SRC }: HeroImageProps) {
+export default function HeroImage({
+  overlay,
+  src = DEFAULT_SRC,
+  scrim = true,
+}: HeroImageProps) {
   return (
     <>
       <img
@@ -25,7 +31,7 @@ export default function HeroImage({ overlay, src = DEFAULT_SRC }: HeroImageProps
       {overlay && (
         <>
           {/* Soft vignette so the centred copy stays legible on the photo. */}
-          <div className={styles.scrim} aria-hidden="true" />
+          {scrim && <div className={styles.scrim} aria-hidden="true" />}
           <p className={styles.overlay}>{overlay}</p>
         </>
       )}
