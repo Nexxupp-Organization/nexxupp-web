@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero/Hero";
 import HeroImage from "@/components/Hero/HeroImage";
+import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Careers - Nexxupp",
@@ -20,7 +21,25 @@ export default function CareersPage() {
         media={
           <HeroImage
             src="https://res.cloudinary.com/dzulab559/image/upload/v1797511682/Serene_Hillside_Path_tfgbkq.png"
-            overlay="Build what’s next with us"
+            overlay={
+              <span className={styles.overlayContent}>
+                <span>Build what’s next with us</span>
+                <a className={styles.rolesBtn} href="#open-roles">
+                  Explore open roles
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </a>
+              </span>
+            }
             scrim={false}
           />
         }
