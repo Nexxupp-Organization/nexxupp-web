@@ -135,11 +135,6 @@
   width: 8px;
   height: 8px;
   flex: none;
-  opacity: 0.45;
-}
-
-.link:hover .ext {
-  opacity: 1;
 }
 
 @media (max-width: 1000px) {
