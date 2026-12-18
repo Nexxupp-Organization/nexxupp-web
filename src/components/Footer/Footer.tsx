@@ -224,22 +224,6 @@ export default function Footer() {
 
           <div className={styles.brandTools}>
             <LanguageSelector />
-            <motion.a
-              className={styles.iconBtn}
-              href="#"
-              aria-label={locale === "ja" ? "トップに戻る" : "Back to top"}
-              whileHover={{ color: "#ffffff", backgroundColor: "#1f1f1f" }}
-            >
-              <svg
-                viewBox="0 0 12 12"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                aria-hidden="true"
-              >
-                <path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" />
-              </svg>
-            </motion.a>
           </div>
         </div>
 
