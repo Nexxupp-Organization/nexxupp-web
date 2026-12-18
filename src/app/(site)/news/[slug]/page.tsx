@@ -98,11 +98,11 @@ async function relatedPosts(
   }
 }
 
-function formatDate(iso: string | null): string | null {
+function formatDate(iso: string | null, locale: string): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(locale === "ja" ? "ja-JP" : "en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -157,12 +157,15 @@ export default async function NewsPostPage({
   const locale = await getServerLocale();
   const post = await resolvePost(slug, locale).catch(() => null);
   if (!post) notFound();
+  const isJa = locale === "ja";
 
-  const published = formatDate(post.published_at);
+  const published = formatDate(post.published_at, locale);
+  const minRead = (minutes: number) =>
+    isJa ? `${minutes}分で読了` : `${minutes} min read`;
   const meta = [
     published,
     post.tag ? capitalize(post.tag.name) : null,
-    `${post.read_time_minutes} min read`,
+    minRead(post.read_time_minutes),
   ].filter((v): v is string => Boolean(v));
   const audioDuration = formatDuration(post.audio?.duration_seconds);
   const related = await relatedPosts(post, locale);
@@ -184,7 +187,8 @@ export default async function NewsPostPage({
             <div className={styles.audioCard}>
               <div className={styles.audioHead}>
                 <span className={styles.audioTitle}>
-                  {post.audio.title || "Listen to this article"}
+                  {post.audio.title ||
+                    (isJa ? "この記事を聴く" : "Listen to this article")}
                 </span>
                 {audioDuration && (
                   <span className={styles.audioDuration}>{audioDuration}</span>
@@ -217,24 +221,36 @@ export default async function NewsPostPage({
       </article>
 
       {post.content_blocks && post.content_blocks.length > 0 && (
-        <section className={styles.blocksSection} aria-label="Charts and data">
+        <section
+          className={styles.blocksSection}
+          aria-label={isJa ? "チャートとデータ" : "Charts and data"}
+        >
           {post.content_blocks_fallback && (
             <p className={styles.blocksFallback}>
-              Charts and tables below are shown in English.
+              {isJa
+                ? "以下のチャートと表は英語で表示されています。"
+                : "Charts and tables below are shown in English."}
             </p>
           )}
-          <ContentBlocks blocks={post.content_blocks} />
+          <ContentBlocks blocks={post.content_blocks} locale={locale} />
         </section>
       )}
 
       {related.length > 0 && (
         <section className={styles.related}>
           <h2 className={styles.relatedTitle}>
-            More{post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}
+            {isJa
+              ? post.tag?.name
+                ? `${capitalize(post.tag.name)}のその他の記事`
+                : "その他のストーリー"
+              : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
           </h2>
           <div className={styles.grid}>
             {related.map((rel) => {
-              const date = formatDate(rel.published_at ?? rel.created_at);
+              const date = formatDate(
+                rel.published_at ?? rel.created_at,
+                locale
+              );
               return (
                 <LocalizedLink
                   key={rel.id}
@@ -263,7 +279,7 @@ export default async function NewsPostPage({
                       {rel.tag?.name && (
                         <span>{capitalize(rel.tag.name)}</span>
                       )}
-                      <span>{rel.read_time_minutes} min read</span>
+                      <span>{minRead(rel.read_time_minutes)}</span>
                     </p>
                   </div>
                 </LocalizedLink>

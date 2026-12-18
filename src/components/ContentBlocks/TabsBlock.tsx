@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./ContentBlocks.module.css";
 
 /** Tabset block (e.g. benchmark switcher). Client island: active tab state. */
@@ -9,12 +10,17 @@ export default function TabsBlock({
 }: {
   tabs: { id: string; title: string; content_html: string }[];
 }) {
+  const { locale } = useLocale();
   const [active, setActive] = useState(tabs[0]?.id ?? "");
   const current = tabs.find((t) => t.id === active) ?? tabs[0];
   if (!current) return null;
   return (
     <div className={styles.tabs}>
-      <div className={styles.tabList} role="tablist" aria-label="Article sections">
+      <div
+        className={styles.tabList}
+        role="tablist"
+        aria-label={locale === "ja" ? "記事のセクション" : "Article sections"}
+      >
         {tabs.map((t) => (
           <button
             key={t.id}

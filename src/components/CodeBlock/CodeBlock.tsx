@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useLocale } from "@/features/i18n/useLocale";
 import { SyntaxHighlighter, vscDarkPlus } from "./prism";
 import styles from "./CodeBlock.module.css";
 import ZoomModal from "../ZoomModal/ZoomModal";
@@ -18,6 +19,8 @@ interface CodeBlockProps {
  * alignment stays intact.
  */
 export default function CodeBlock({ language, code }: CodeBlockProps) {
+  const { locale } = useLocale();
+  const isJa = locale === "ja";
   const [copied, setCopied] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const highlight = isHighlightLang(language);
@@ -57,7 +60,7 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
             type="button"
             className={styles.expand}
             onClick={() => setZoomed(true)}
-            aria-label="Zoom code block"
+            aria-label={isJa ? "コードブロックをズーム" : "Zoom code block"}
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
           >
@@ -71,13 +74,15 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
               <circle cx="11" cy="11" r="7"></circle>
               <path d="M21 21l-4.3-4.3M11 8v6M8 11h6"></path>
             </svg>
-            <span>Zoom</span>
+            <span>{isJa ? "ズーム" : "Zoom"}</span>
           </motion.button>
           <motion.button
             type="button"
             className={styles.copy}
             onClick={copy}
-            aria-label="Copy code to clipboard"
+            aria-label={
+              isJa ? "コードをクリップボードにコピー" : "Copy code to clipboard"
+            }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
           >
@@ -91,7 +96,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
               <rect x="9" y="9" width="11" height="11" rx="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
-            <span>{copied ? "Copied" : "Copy"}</span>
+            <span>
+              {copied ? (isJa ? "コピーしました" : "Copied") : isJa ? "コピー" : "Copy"}
+            </span>
           </motion.button>
         </div>
       </div>
@@ -133,7 +140,11 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
       <ZoomModal
         open={zoomed}
         onClose={() => setZoomed(false)}
-        label={`Zoomed ${language} code block`}
+        label={
+          isJa
+            ? `ズーム表示: ${language} コードブロック`
+            : `Zoomed ${language} code block`
+        }
       >
         <div className={styles.zoomBody}>
           {highlight ? (

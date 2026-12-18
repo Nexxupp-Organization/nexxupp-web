@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./ZoomModal.module.css";
 
 interface ZoomModalProps {
@@ -21,6 +22,7 @@ export default function ZoomModal({
   label,
   children,
 }: ZoomModalProps) {
+  const { locale } = useLocale();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -61,7 +63,9 @@ export default function ZoomModal({
               type="button"
               className={styles.close}
               onClick={onClose}
-              aria-label="Close zoomed view"
+              aria-label={
+                locale === "ja" ? "ズーム表示を閉じる" : "Close zoomed view"
+              }
               whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
               whileTap={{ scale: 0.94 }}
             >

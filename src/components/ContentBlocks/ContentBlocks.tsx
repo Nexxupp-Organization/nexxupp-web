@@ -160,7 +160,15 @@ function Comparison({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-function Media({ type, data }: { type: string; data: Record<string, unknown> }) {
+function Media({
+  type,
+  data,
+  locale = "en",
+}: {
+  type: string;
+  data: Record<string, unknown>;
+  locale?: string;
+}) {
   const url = str(data.url);
   if (!url) return null;
   if (type === "image") {
@@ -187,7 +195,10 @@ function Media({ type, data }: { type: string; data: Record<string, unknown> }) 
       <iframe
         src={url}
         height={height}
-        title={str(data.caption) ?? "Embedded content"}
+        title={
+          str(data.caption) ??
+          (locale === "ja" ? "埋め込みコンテンツ" : "Embedded content")
+        }
         loading="lazy"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"
       />
@@ -211,7 +222,13 @@ function Cta({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-function Block({ block }: { block: ContentBlock }) {
+function Block({
+  block,
+  locale = "en",
+}: {
+  block: ContentBlock;
+  locale?: string;
+}) {
   switch (block.block_type) {
     case "rich_text": {
       const html = isRecord(block.data) ? str(block.data.html) : null;
@@ -244,7 +261,9 @@ function Block({ block }: { block: ContentBlock }) {
     case "image":
     case "video":
     case "embed":
-      return isRecord(block.data) ? <Media type={block.block_type} data={block.data} /> : null;
+      return isRecord(block.data) ? (
+        <Media type={block.block_type} data={block.data} locale={locale} />
+      ) : null;
     case "cta":
       return isRecord(block.data) ? (
         <div className={styles.narrow}>
@@ -267,13 +286,19 @@ function Block({ block }: { block: ContentBlock }) {
  * and `tabs` render as client islands). Unknown/malformed blocks are
  * skipped so one bad block never breaks the article.
  */
-export default function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
+export default function ContentBlocks({
+  blocks,
+  locale = "en",
+}: {
+  blocks: ContentBlock[];
+  locale?: string;
+}) {
   if (!blocks || blocks.length === 0) return null;
   const ordered = [...blocks].sort((a, b) => a.idx - b.idx);
   return (
     <div className={styles.blocks}>
       {ordered.map((b, i) => (
-        <Block key={`${b.idx}-${i}`} block={b} />
+        <Block key={`${b.idx}-${i}`} block={b} locale={locale} />
       ))}
     </div>
   );

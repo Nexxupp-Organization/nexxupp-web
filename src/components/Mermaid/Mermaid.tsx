@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { motion } from "framer-motion";
+import { useLocale } from "@/features/i18n/useLocale";
 import ZoomModal from "../ZoomModal/ZoomModal";
 import styles from "./Mermaid.module.css";
 
@@ -14,6 +15,8 @@ interface MermaidProps {
  * Falls back to plain code text if rendering fails.
  */
 export default function Mermaid({ chart }: MermaidProps) {
+  const { locale } = useLocale();
+  const isJa = locale === "ja";
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -52,13 +55,13 @@ export default function Mermaid({ chart }: MermaidProps) {
   return (
     <div className={styles.frame}>
       <div className={styles.header}>
-        <span className={styles.title}>diagram</span>
+        <span className={styles.title}>{isJa ? "図" : "diagram"}</span>
         {svg && (
           <motion.button
             type="button"
             className={styles.expand}
             onClick={() => setZoomed(true)}
-            aria-label="Zoom diagram"
+            aria-label={isJa ? "図をズーム" : "Zoom diagram"}
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
           >
@@ -72,13 +75,13 @@ export default function Mermaid({ chart }: MermaidProps) {
               <circle cx="11" cy="11" r="7"></circle>
               <path d="M21 21l-4.3-4.3M11 8v6M8 11h6"></path>
             </svg>
-            <span>Zoom</span>
+            <span>{isJa ? "ズーム" : "Zoom"}</span>
           </motion.button>
         )}
       </div>
       {!svg ? (
         <div className={styles.loading} aria-busy="true">
-          Loading diagram…
+          {isJa ? "図を読み込み中…" : "Loading diagram…"}
         </div>
       ) : (
         <motion.div
@@ -92,7 +95,7 @@ export default function Mermaid({ chart }: MermaidProps) {
       <ZoomModal
         open={zoomed}
         onClose={() => setZoomed(false)}
-        label="Zoomed diagram"
+        label={isJa ? "ズーム表示の図" : "Zoomed diagram"}
       >
         {svg && (
           <div
