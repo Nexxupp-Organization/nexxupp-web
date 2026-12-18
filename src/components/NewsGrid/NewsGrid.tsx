@@ -10,6 +10,7 @@ import NewsCard, {
   gradientFor,
   postedOn,
 } from "@/components/NewsCard/NewsCard";
+import NewsFeatureSkeleton from "@/components/NewsFeatureSkeleton/NewsFeatureSkeleton";
 import styles from "./NewsGrid.module.css";
 
 /**
@@ -58,22 +59,6 @@ function FeatureCard({ post }: { post: NewsPostSummary }) {
           </div>
         </div>
       </Link>
-    </div>
-  );
-}
-
-/** Static placeholder shown while the feature post is loading. */
-function FeatureSkeleton() {
-  return (
-    <div className={styles.main} aria-hidden="true">
-      <div className={`${styles.featureThumb} ${styles.skThumb}`} />
-      <div className={styles.featureBody}>
-        <span className={styles.skLine} />
-        <span className={styles.skMeta}>
-          <span className={styles.skTag} />
-          <span className={styles.skDate} />
-        </span>
-      </div>
     </div>
   );
 }
@@ -148,7 +133,9 @@ export default function NewsGrid() {
           </>
         ) : (
           <>
-            <FeatureSkeleton />
+            <div className={styles.main}>
+            <NewsFeatureSkeleton />
+          </div>
             <div className={styles.mobileFeature}>
               <NewsCardSkeleton pulse={false} />
             </div>

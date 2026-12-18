@@ -56,12 +56,11 @@ export function NewsPageProvider({ children }: { children: ReactNode }) {
       .then((shelf) => {
         if (cancelled) return;
         setFeature(shelf.slots.find((s) => s.slot === 1)?.post ?? null);
+        setFeatureLoaded(true);
       })
       .catch(() => {
-        if (!cancelled) setFeature(null);
-      })
-      .finally(() => {
-        if (!cancelled) setFeatureLoaded(true);
+        // Keep the loading placeholders, same as the home page does when its
+        // shelf request fails.
       });
     return () => {
       cancelled = true;
@@ -78,7 +77,8 @@ export function NewsPageProvider({ children }: { children: ReactNode }) {
         if (!cancelled) setFeed({ tagId, posts: res.posts });
       })
       .catch(() => {
-        if (!cancelled) setFeed({ tagId, posts: [] });
+        // Keep the feed unresolved so the skeletons stay visible, matching
+        // the home page sections on request failure.
       });
     return () => {
       cancelled = true;

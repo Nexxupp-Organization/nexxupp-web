@@ -111,46 +111,6 @@
   text-transform: capitalize;
 }
 
-/* Static headline placeholders shown while the feature post is loading. */
-.skLine,
-.skTag,
-.skDate {
-  display: block;
-  border-radius: 4px;
-  background: #0a0a0a;
-}
-
-/* The feature loader's tile uses the same shade as the other card
-   skeletons; the loaded feature keeps its #111 tile. */
-.skThumb {
-  background: #0a0a0a;
-}
-
-.skLine {
-  width: 75%;
-  height: 22px;
-}
-
-.skMeta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 20px;
-}
-
-.skTag,
-.skDate {
-  height: 14px;
-}
-
-.skTag {
-  width: 18%;
-}
-
-.skDate {
-  width: 30%;
-}
-
 /* Side card column. */
 .side {
   display: flex;

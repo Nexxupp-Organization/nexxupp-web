@@ -51,12 +51,16 @@
   text-wrap: balance;
 }
 
-.skeleton {
+.loading {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #0a0a0a 25%, #161616 50%, #0a0a0a 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+
+.loadingBody {
+  padding: 0 0 24px;
 }
 
 /* No story for the active filter. */
@@ -72,15 +76,6 @@
   text-wrap: balance;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
 .link:focus-visible {
   outline: 3px solid #fff;
   outline-offset: -3px;
@@ -89,5 +84,9 @@
 @media (max-width: 800px) {
   .content {
     padding: 20px;
+  }
+
+  .loadingBody {
+    padding: 0 0 20px;
   }
 }

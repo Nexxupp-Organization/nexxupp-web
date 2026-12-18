@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import NewsFeatureSkeleton from "@/components/NewsFeatureSkeleton/NewsFeatureSkeleton";
 import { useNewsPage } from "@/features/news/NewsPageContext";
 import styles from "./HeroNewsMedia.module.css";
 
@@ -13,7 +14,11 @@ export default function HeroNewsMedia() {
   const { selected, heroPost: post, loading } = useNewsPage();
 
   if (loading) {
-    return <div className={styles.skeleton} aria-hidden="true" />;
+    return (
+      <div className={styles.loading} aria-hidden="true">
+        <NewsFeatureSkeleton bodyClassName={styles.loadingBody} />
+      </div>
+    );
   }
 
   if (!post) {

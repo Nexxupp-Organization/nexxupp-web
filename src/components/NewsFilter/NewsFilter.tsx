@@ -25,7 +25,7 @@ export default function NewsFilter() {
         if (!cancelled) setTags(res);
       })
       .catch(() => {
-        if (!cancelled) setTags([]);
+        // Keep the pill skeleton visible on failure, like the other loaders.
       });
     return () => {
       cancelled = true;

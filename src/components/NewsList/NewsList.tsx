@@ -31,7 +31,7 @@ export default function NewsList() {
       <div className={styles.grid}>
         {loading || stories === null
           ? Array.from({ length: PAGE_SIZE }).map((_, i) => (
-              <NewsCardSkeleton key={i} />
+              <NewsCardSkeleton key={i} pulse={false} />
             ))
           : stories.map((post, i) => (
               <motion.div
