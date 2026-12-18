@@ -7,7 +7,8 @@ import { PAGE_SIZE, useNewsPage } from "@/features/news/NewsPageContext";
 import styles from "./NewsList.module.css";
 
 export default function NewsList() {
-  const { selected, heroPost, stories, loading } = useNewsPage();
+  const { selected, heroPost, stories, loading, loadingMore, hasMore, loadMore } =
+    useNewsPage();
   const headingId = useId();
   const reduce = useReducedMotion();
 
@@ -50,6 +51,23 @@ export default function NewsList() {
       </div>
       {!loading && stories !== null && stories.length === 0 && (
         <p className={styles.empty}>{emptyMessage}</p>
+      )}
+      {!loading && stories !== null && stories.length > 0 && hasMore && (
+        <div className={styles.more}>
+          <motion.button
+            type="button"
+            className={styles.viewMore}
+            onClick={loadMore}
+            disabled={loadingMore}
+            whileHover={
+              reduce || loadingMore ? undefined : { backgroundColor: "#151515" }
+            }
+            whileTap={reduce || loadingMore ? undefined : { scale: 0.98 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+          >
+            {loadingMore ? "Loading…" : "View more"}
+          </motion.button>
+        </div>
       )}
     </section>
   );
