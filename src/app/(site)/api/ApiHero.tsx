@@ -6,10 +6,6 @@ import { motion } from "framer-motion";
 import Hero from "@/components/Hero/Hero";
 import ModeSelector from "@/components/ModeSelector/ModeSelector";
 import { SyntaxHighlighter, vscDarkPlus } from "@/components/CodeBlock/prism";
-import Projects from "./Projects";
-import Pricing from "./Pricing";
-import Faq from "./Faq";
-import ApiNews from "./ApiNews";
 import styles from "./ApiHero.module.css";
 
 const MODES = ["Cortex", "Luna"];
@@ -271,14 +267,6 @@ export default function ApiHero() {
         media={active === 0 ? <SdkPanel /> : <LunaPanel />}
         panelAuto={active === 0}
       />
-      {active === 0 && (
-        <div className={styles.sections}>
-          <Projects />
-          <Pricing />
-          <ApiNews />
-          <Faq />
-        </div>
-      )}
     </>
   );
 }
