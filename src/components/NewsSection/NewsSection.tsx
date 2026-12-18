@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
+import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import NewsCard, { NewsCardSkeleton } from "@/components/NewsCard/NewsCard";
 import styles from "./NewsSection.module.css";
@@ -30,6 +31,7 @@ export default function NewsSection({
   skeletonPulse = true,
   flushTop = false,
 }: NewsSectionProps) {
+  const { locale } = useLocale();
   const headingId = useId();
   return (
     <section
@@ -42,7 +44,7 @@ export default function NewsSection({
         </h2>
         {viewAllHref && (
           <LocalizedLink href={viewAllHref} className={styles.viewAll}>
-            View all
+            {locale === "ja" ? "すべて見る" : "View all"}
           </LocalizedLink>
         )}
       </header>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
+import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import styles from "./NewsCard.module.css";
 
@@ -23,20 +24,30 @@ export function gradientFor(id: string): string {
   return GRADIENTS[h % GRADIENTS.length];
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
+const DATE_FORMATS: Record<string, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }),
+  ja: new Intl.DateTimeFormat("ja-JP", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }),
+};
 
-export function postedOn(post: NewsPostSummary): string {
+export function postedOn(post: NewsPostSummary, locale = "en"): string {
   const raw = post.published_at ?? post.created_at;
   const date = new Date(raw);
-  return Number.isNaN(date.getTime()) ? "" : DATE_FORMAT.format(date);
+  if (Number.isNaN(date.getTime())) return "";
+  const format = DATE_FORMATS[locale] ?? DATE_FORMATS.en;
+  return format.format(date);
 }
 
 /** Square-image news card: cover (or gradient), title, date. */
 export default function NewsCard({ post }: { post: NewsPostSummary }) {
+  const { locale } = useLocale();
   const [hovered, setHovered] = useState(false);
   const reduce = useReducedMotion();
   const gradient = gradientFor(post.id);
@@ -66,7 +77,7 @@ export default function NewsCard({ post }: { post: NewsPostSummary }) {
           {post.tag?.name && (
             <span className={styles.tag}>{post.tag.name}</span>
           )}
-          <span className={styles.date}>{postedOn(post)}</span>
+          <span className={styles.date}>{postedOn(post, locale)}</span>
         </div>
       </LocalizedLink>
     </div>

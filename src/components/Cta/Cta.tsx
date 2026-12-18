@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./Cta.module.css";
 
 interface CtaProps {
@@ -12,10 +13,15 @@ interface CtaProps {
 }
 
 export default function Cta({
-  title = "Get started with NEXXUPP",
+  title,
   href = "#download",
-  label = "Download",
+  label,
 }: CtaProps = {}) {
+  const { locale } = useLocale();
+  const resolvedTitle =
+    title ?? (locale === "ja" ? "NEXXUPPを始めよう" : "Get started with NEXXUPP");
+  const resolvedLabel =
+    label ?? (locale === "ja" ? "ダウンロード" : "Download");
   return (
     <section className={styles.wrap}>
       <div className={styles.cta}>
@@ -28,9 +34,9 @@ export default function Cta({
           aria-hidden="true"
         />
         <div className={styles.scrim} aria-hidden="true" />
-        <h2>{title}</h2>
+        <h2>{resolvedTitle}</h2>
         <motion.a href={href} whileTap={{ scale: 0.97 }}>
-          {label}
+          {resolvedLabel}
         </motion.a>
       </div>
     </section>

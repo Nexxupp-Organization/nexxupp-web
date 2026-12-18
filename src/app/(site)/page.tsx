@@ -23,6 +23,7 @@ export default function Home() {
       <TaggedNews
         tag="product"
         title="Product updates"
+        titleJa="製品アップデート"
         viewAllHref="/news?tag=product"
         flushTop
       />
@@ -30,6 +31,7 @@ export default function Home() {
       <TaggedNews
         tag="startups"
         title="Startups"
+        titleJa="スタートアップ"
         viewAllHref="/news?tag=startups"
         flushTop
       />

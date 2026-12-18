@@ -20,6 +20,7 @@ const COUNT = 6;
  * Framer Motion (image zoom/brighten, title fade), matching NewsCard.
  */
 function AnnouncementCard({ post }: { post: NewsPostSummary }) {
+  const { locale } = useLocale();
   const [hovered, setHovered] = useState(false);
   const reduce = useReducedMotion();
   const gradient = gradientFor(post.id);
@@ -62,7 +63,7 @@ function AnnouncementCard({ post }: { post: NewsPostSummary }) {
           {post.tag?.name && (
             <span className={styles.tag}>{post.tag.name}</span>
           )}
-          <span className={styles.date}>{postedOn(post)}</span>
+          <span className={styles.date}>{postedOn(post, locale)}</span>
         </div>
       </div>
     </LocalizedLink>
@@ -132,10 +133,10 @@ export default function Announcements({ flushTop = false }: AnnouncementsProps) 
     >
       <header className={styles.head}>
         <h2 id={headingId} className={styles.heading}>
-          Announcements
+          {locale === "ja" ? "お知らせ" : "Announcements"}
         </h2>
         <LocalizedLink href={`/news?tag=${TAG}`} className={styles.viewAll}>
-          View all
+          {locale === "ja" ? "すべて見る" : "View all"}
         </LocalizedLink>
       </header>
       <div className={styles.grid}>

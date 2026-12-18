@@ -10,6 +10,8 @@ import styles from "./Footer.module.css";
 
 interface LinkDef {
   label: string;
+  /** Japanese label, used when the active locale is `ja`. */
+  labelJa?: string;
   /** Internal route (starts with "/") or an external/placeholder URL. */
   href?: string;
   external?: boolean;
@@ -17,6 +19,8 @@ interface LinkDef {
 
 interface GroupDef {
   title: string;
+  /** Japanese group heading, used when the active locale is `ja`. */
+  titleJa?: string;
   links: LinkDef[];
 }
 
@@ -27,6 +31,7 @@ const MotionLink = motion.create(Link);
 const GROUPS: GroupDef[] = [
   {
     title: "Products",
+    titleJa: "製品",
     links: [
       { label: "Companion", href: "/cortex/companion" },
       { label: "Enterprise", href: "/cortex/enterprise" },
@@ -37,64 +42,79 @@ const GROUPS: GroupDef[] = [
   },
   {
     title: "Solutions",
+    titleJa: "ソリューション",
     links: [
-      { label: "Business" },
-      { label: "Startups" },
-      { label: "Research" },
-      { label: "Education" },
-      { label: "Government" },
+      { label: "Business", labelJa: "ビジネス" },
+      { label: "Startups", labelJa: "スタートアップ" },
+      { label: "Research", labelJa: "研究" },
+      { label: "Education", labelJa: "教育" },
+      { label: "Government", labelJa: "政府・公共" },
     ],
   },
   {
     title: "Developers",
+    titleJa: "開発者",
     links: [
-      { label: "API overview", href: "/api" },
-      { label: "Documentation", external: true },
-      { label: "Platform", external: true },
-      { label: "Changelog", external: true },
-      { label: "Status", external: true },
+      { label: "API overview", labelJa: "API概要", href: "/api" },
+      { label: "Documentation", labelJa: "ドキュメント", external: true },
+      { label: "Platform", labelJa: "プラットフォーム", external: true },
+      { label: "Changelog", labelJa: "変更履歴", external: true },
+      { label: "Status", labelJa: "ステータス", external: true },
     ],
   },
   {
     title: "Company",
+    titleJa: "会社",
     links: [
-      { label: "About", href: "/company" },
-      { label: "Careers", href: "/careers" },
-      { label: "News", href: "/news" },
-      { label: "Contact", href: "/contact" },
+      { label: "About", labelJa: "会社概要", href: "/company" },
+      { label: "Careers", labelJa: "採用情報", href: "/careers" },
+      { label: "News", labelJa: "ニュース", href: "/news" },
+      { label: "Contact", labelJa: "お問い合わせ", href: "/contact" },
     ],
   },
   {
     title: "Legal",
+    titleJa: "法的情報",
     links: [
-      { label: "Terms of use" },
-      { label: "Privacy policy" },
-      { label: "Other policies" },
-      { label: "Cookies" },
-      { label: "Acceptable use" },
+      { label: "Terms of use", labelJa: "利用規約" },
+      { label: "Privacy policy", labelJa: "プライバシーポリシー" },
+      { label: "Other policies", labelJa: "その他のポリシー" },
+      { label: "Cookies", labelJa: "Cookie" },
+      { label: "Acceptable use", labelJa: "利用ポリシー" },
     ],
   },
   {
     title: "Resources",
+    titleJa: "リソース",
     links: [
-      { label: "All news", href: "/news" },
-      { label: "Research", href: "/news?tag=research" },
-      { label: "Building", href: "/news?tag=build" },
-      { label: "Product updates", href: "/news?tag=product" },
-      { label: "Startups", href: "/news?tag=startups" },
+      { label: "All news", labelJa: "すべてのニュース", href: "/news" },
+      { label: "Research", labelJa: "研究", href: "/news?tag=research" },
+      { label: "Building", labelJa: "構築", href: "/news?tag=build" },
+      {
+        label: "Product updates",
+        labelJa: "製品アップデート",
+        href: "/news?tag=product",
+      },
+      {
+        label: "Startups",
+        labelJa: "スタートアップ",
+        href: "/news?tag=startups",
+      },
     ],
   },
   {
     title: "Support",
+    titleJa: "サポート",
     links: [
-      { label: "Help center" },
-      { label: "Contact support" },
-      { label: "FAQs" },
-      { label: "Community" },
+      { label: "Help center", labelJa: "ヘルプセンター" },
+      { label: "Contact support", labelJa: "サポートに問い合わせる" },
+      { label: "FAQs", labelJa: "よくある質問" },
+      { label: "Community", labelJa: "コミュニティ" },
     ],
   },
   {
     title: "Social",
+    titleJa: "ソーシャル",
     links: [
       { label: "X", href: "https://x.com", external: true },
       { label: "LinkedIn", href: "https://www.linkedin.com", external: true },
@@ -104,12 +124,13 @@ const GROUPS: GroupDef[] = [
   },
   {
     title: "More",
+    titleJa: "その他",
     links: [
-      { label: "Stories" },
-      { label: "Academy" },
-      { label: "Podcast" },
+      { label: "Stories", labelJa: "ストーリー" },
+      { label: "Academy", labelJa: "アカデミー" },
+      { label: "Podcast", labelJa: "ポッドキャスト" },
       { label: "RSS" },
-      { label: "Brand" },
+      { label: "Brand", labelJa: "ブランド" },
     ],
   },
 ];
@@ -129,11 +150,11 @@ function ExtArrow() {
   );
 }
 
-function FooterLink({ label, href = "#", external }: LinkDef) {
+function FooterLink({ label, labelJa, href = "#", external }: LinkDef) {
   const { locale } = useLocale();
   const content = (
     <>
-      {label}
+      {locale === "ja" && labelJa ? labelJa : label}
       {external && <ExtArrow />}
     </>
   );
@@ -179,7 +200,7 @@ export default function Footer() {
             <Link
               className={styles.logo}
               href={localizePath(locale, "/")}
-              aria-label="Nexxupp home"
+              aria-label={locale === "ja" ? "Nexxupp ホーム" : "Nexxupp home"}
             >
               <Image
                 src={locale === "ja" ? "/jp-logo.png" : "/nexxupp-logo.png"}
@@ -189,10 +210,15 @@ export default function Footer() {
               />
             </Link>
             <p className={styles.tagline}>
-              One account for the tools your team uses every day.
+              {locale === "ja"
+                ? "毎日使うツールを、ひとつのアカウントで。"
+                : "One account for the tools your team uses every day."}
             </p>
             <small className={styles.copyright} suppressHydrationWarning>
-              © {new Date().getFullYear()} Nexxupp. All rights reserved.
+              © {new Date().getFullYear()} Nexxupp.{" "}
+              {locale === "ja"
+                ? "無断転載を禁じます。"
+                : "All rights reserved."}
             </small>
           </div>
 
@@ -201,7 +227,7 @@ export default function Footer() {
             <motion.a
               className={styles.iconBtn}
               href="#"
-              aria-label="Back to top"
+              aria-label={locale === "ja" ? "トップに戻る" : "Back to top"}
               whileHover={{ color: "#ffffff", backgroundColor: "#1f1f1f" }}
             >
               <svg
@@ -217,10 +243,17 @@ export default function Footer() {
           </div>
         </div>
 
-        <nav className={styles.columns} aria-label="Footer">
+        <nav
+          className={styles.columns}
+          aria-label={locale === "ja" ? "フッター" : "Footer"}
+        >
           {GROUPS.map((group) => (
             <section key={group.title} className={styles.col}>
-              <h3>{group.title}</h3>
+              <h3>
+                {locale === "ja" && group.titleJa
+                  ? group.titleJa
+                  : group.title}
+              </h3>
               <ul>
                 {group.links.map((link) => (
                   <li key={link.label}>

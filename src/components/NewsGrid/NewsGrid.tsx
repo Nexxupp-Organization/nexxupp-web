@@ -25,6 +25,7 @@ function bySlot(shelf: HomeNewsShelf | null, slot: number): NewsPostSummary | nu
 
 /** Large feature card: cover (or gradient), title, tag, date. */
 function FeatureCard({ post }: { post: NewsPostSummary }) {
+  const { locale } = useLocale();
   const [hovered, setHovered] = useState(false);
   const reduce = useReducedMotion();
   const gradient = gradientFor(post.id);
@@ -56,7 +57,7 @@ function FeatureCard({ post }: { post: NewsPostSummary }) {
             {post.tag?.name && (
               <span className={styles.featureTag}>{post.tag.name}</span>
             )}
-            <span>{postedOn(post)}</span>
+            <span>{postedOn(post, locale)}</span>
           </div>
         </div>
       </LocalizedLink>
@@ -127,7 +128,7 @@ export default function NewsGrid() {
   return (
     <section className={styles.section}>
       <div className={styles.head}>
-        <h2>Latest</h2>
+        <h2>{locale === "ja" ? "最新" : "Latest"}</h2>
       </div>
       <div className={styles.grid}>
         {feature ? (

@@ -59,7 +59,11 @@ export default function LanguageSelector() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`Change language, current: ${current.label}`}
+        aria-label={
+          locale === "ja"
+            ? `言語を変更、現在: ${current.label}`
+            : `Change language, current: ${current.label}`
+        }
         onClick={() => setOpen((value) => !value)}
         whileHover={reduce ? undefined : { backgroundColor: "#151515" }}
         whileTap={reduce ? undefined : { scale: 0.98 }}
@@ -97,7 +101,7 @@ export default function LanguageSelector() {
             id={menuId}
             className={styles.menu}
             role="listbox"
-            aria-label="Language"
+            aria-label={locale === "ja" ? "言語" : "Language"}
             initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={

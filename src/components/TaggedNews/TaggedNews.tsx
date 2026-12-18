@@ -11,6 +11,8 @@ interface TaggedNewsProps {
   tag: string;
   /** Section heading, e.g. "Startups". */
   title: string;
+  /** Japanese section heading, used when the active locale is `ja`. */
+  titleJa?: string;
   /** Maximum number of cards to load. Defaults to 3. */
   perPage?: number;
   /** Drop the top padding when the section follows another one. */
@@ -23,6 +25,7 @@ interface TaggedNewsProps {
 export default function TaggedNews({
   tag,
   title,
+  titleJa,
   perPage = 3,
   flushTop = false,
   viewAllHref = "/news",
@@ -54,7 +57,7 @@ export default function TaggedNews({
 
   return (
     <NewsSection
-      title={title}
+      title={locale === "ja" && titleJa ? titleJa : title}
       viewAllHref={viewAllHref}
       posts={visiblePosts}
       skeletonPulse={false}
