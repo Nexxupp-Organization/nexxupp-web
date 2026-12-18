@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getNewsTags } from "@/features/news/api";
 import type { NewsTag } from "@/features/news/types";
+import { localizePath } from "@/features/i18n/paths";
+import { useLocale } from "@/features/i18n/useLocale";
 import { useNewsPage } from "@/features/news/NewsPageContext";
 import ModeSelector from "@/components/ModeSelector/ModeSelector";
 import styles from "./NewsFilter.module.css";
@@ -15,6 +17,7 @@ import styles from "./NewsFilter.module.css";
 export default function NewsFilter() {
   const [tags, setTags] = useState<NewsTag[] | null>(null);
   const { selected, select } = useNewsPage();
+  const { locale } = useLocale();
   const appliedInitial = useRef(false);
   const router = useRouter();
 
@@ -48,7 +51,10 @@ export default function NewsFilter() {
     select(tag);
     // Keep the URL shareable: /news?tag=<slug>, or /news for "All".
     router.replace(
-      tag ? `/news?tag=${encodeURIComponent(tag.slug)}` : "/news",
+      localizePath(
+        locale,
+        tag ? `/news?tag=${encodeURIComponent(tag.slug)}` : "/news"
+      ),
       { scroll: false }
     );
   }

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import Link from "next/link";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { getHomeNews, getNewsPosts } from "@/features/news/api";
+import { useLocale } from "@/features/i18n/useLocale";
 import type { HomeNewsShelf, NewsPostSummary } from "@/features/news/types";
 import NewsCard, {
   NewsCardSkeleton,
@@ -36,7 +37,7 @@ function FeatureCard({ post }: { post: NewsPostSummary }) {
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
-      <Link href={`/news/${post.slug}`} className={styles.feature}>
+      <LocalizedLink href={`/news/${post.slug}`} className={styles.feature}>
         <div className={styles.featureThumb}>
           <motion.div
             className={styles.featureMedia}
@@ -58,25 +59,30 @@ function FeatureCard({ post }: { post: NewsPostSummary }) {
             <span>{postedOn(post)}</span>
           </div>
         </div>
-      </Link>
+      </LocalizedLink>
     </div>
   );
 }
 
 export default function NewsGrid() {
-  const [shelf, setShelf] = useState<HomeNewsShelf | null>(null);
+  const { locale } = useLocale();
+  const [result, setResult] = useState<{
+    locale: string;
+    shelf: HomeNewsShelf;
+  } | null>(null);
+  const shelf = result && result.locale === locale ? result.shelf : null;
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       try {
-        const home = await getHomeNews();
+        const home = await getHomeNews({ locale });
         if (cancelled) return;
 
         const missing = home.slots.filter((s) => !s.post).length;
         if (missing === 0) {
-          setShelf(home);
+          setResult({ locale, shelf: home });
           return;
         }
 
@@ -84,7 +90,7 @@ export default function NewsGrid() {
         // there are fewer than six cover posts, fill the remaining slots with
         // the latest published posts so the section is not left empty.
         try {
-          const latest = await getNewsPosts({ per_page: 6 });
+          const latest = await getNewsPosts({ per_page: 6, locale });
           if (cancelled) return;
           const used = new Set(
             home.slots
@@ -98,9 +104,9 @@ export default function NewsGrid() {
           const slots = home.slots.map((s) =>
             s.post ? s : { ...s, post: fillers[next++] ?? null }
           );
-          setShelf({ ...home, slots });
+          setResult({ locale, shelf: { ...home, slots } });
         } catch {
-          if (!cancelled) setShelf(home);
+          if (!cancelled) setResult({ locale, shelf: home });
         }
       } catch {
         // Keep the skeletons visible instead of hiding the section.
@@ -111,7 +117,7 @@ export default function NewsGrid() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   const feature = bySlot(shelf, 1);
   const rest = [2, 3, 4, 5, 6]

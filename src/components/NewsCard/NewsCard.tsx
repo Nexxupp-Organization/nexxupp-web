@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import Link from "next/link";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import type { NewsPostSummary } from "@/features/news/types";
 import styles from "./NewsCard.module.css";
 
@@ -48,7 +48,7 @@ export default function NewsCard({ post }: { post: NewsPostSummary }) {
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
-      <Link href={`/news/${post.slug}`} className={styles.card}>
+      <LocalizedLink href={`/news/${post.slug}`} className={styles.card}>
         <div className={styles.thumb}>
           <motion.div
             className={styles.thumbInner}
@@ -68,7 +68,7 @@ export default function NewsCard({ post }: { post: NewsPostSummary }) {
           )}
           <span className={styles.date}>{postedOn(post)}</span>
         </div>
-      </Link>
+      </LocalizedLink>
     </div>
   );
 }

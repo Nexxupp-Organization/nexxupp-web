@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import styles from "./Hero.module.css";
 
 // Soft, slow silvery ribbons that drift across the dark panel.
@@ -71,9 +71,9 @@ interface HeroProps {
 
 export default function Hero({
   titleLines = [
-    <Link key="1" href="/news?tag=research">Researching</Link>,
+    <LocalizedLink key="1" href="/news?tag=research">Researching</LocalizedLink>,
     " and ",
-    <Link key="2" href="/news?tag=build">building</Link>,
+    <LocalizedLink key="2" href="/news?tag=build">building</LocalizedLink>,
     " AI",
     <br key="break" />,
     "for a more dependable future",

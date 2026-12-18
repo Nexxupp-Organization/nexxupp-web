@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import NewsSection from "@/components/NewsSection/NewsSection";
 import { getNewsPostsByTag } from "@/features/news/api";
+import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 
 /** Only these tags feed this section — both must be represented. */
@@ -45,25 +46,35 @@ function mixPosts(posts: NewsPostSummary[]): NewsPostSummary[] {
 }
 
 export default function ApiNews() {
-  const [posts, setPosts] = useState<NewsPostSummary[] | null>(null);
+  const { locale } = useLocale();
+  const [result, setResult] = useState<{
+    locale: string;
+    posts: NewsPostSummary[];
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     Promise.all(
       TAG_SLUGS.map((slug) =>
-        getNewsPostsByTag(slug, { per_page: LIST_SIZE }).catch(() => null)
+        getNewsPostsByTag(slug, { per_page: LIST_SIZE, locale }).catch(
+          () => null
+        )
       )
     ).then((feeds) => {
       if (cancelled) return;
-      setPosts(mixPosts(feeds.flatMap((feed) => feed?.posts ?? [])));
+      setResult({
+        locale,
+        posts: mixPosts(feeds.flatMap((feed) => feed?.posts ?? [])),
+      });
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   // Same rule as the home page sections: never render an empty block — keep
   // the static skeletons up when the feed is missing or empty.
+  const posts = result && result.locale === locale ? result.posts : null;
   const visiblePosts = posts && posts.length > 0 ? posts : null;
 
   return (

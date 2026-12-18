@@ -2,17 +2,20 @@
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { localizePath } from "@/features/i18n/paths";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./BackButton.module.css";
 
 /** Returns to the previous page, falling back to the home page on a cold load. */
 export default function BackButton() {
   const router = useRouter();
+  const { locale } = useLocale();
 
   const goBack = () => {
     // A direct visit (new tab, bookmark, search result) has no history to
     // return to, so `back()` would leave the site.
     if (window.history.length > 1) router.back();
-    else router.push("/");
+    else router.push(localizePath(locale, "/"));
   };
 
   return (

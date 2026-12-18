@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import Link from "next/link";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import type { NewsPostSummary } from "@/features/news/types";
 import NewsCard, { NewsCardSkeleton } from "@/components/NewsCard/NewsCard";
 import styles from "./NewsSection.module.css";
@@ -41,9 +41,9 @@ export default function NewsSection({
           {title}
         </h2>
         {viewAllHref && (
-          <Link href={viewAllHref} className={styles.viewAll}>
+          <LocalizedLink href={viewAllHref} className={styles.viewAll}>
             View all
-          </Link>
+          </LocalizedLink>
         )}
       </header>
       <div className={styles.grid}>

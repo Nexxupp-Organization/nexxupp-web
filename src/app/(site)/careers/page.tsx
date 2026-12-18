@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import Hero from "@/components/Hero/Hero";
 import HeroImage from "@/components/Hero/HeroImage";
 import Footer from "@/components/Footer/Footer";
@@ -27,7 +28,7 @@ export default function CareersPage() {
             overlay={
               <span className={styles.overlayContent}>
                 <span>Build what’s next with us.</span>
-                <a className={styles.rolesBtn} href="/careers/jobs">
+                <LocalizedLink className={styles.rolesBtn} href="/careers/jobs">
                   Explore open roles
                   <svg
                     viewBox="0 0 16 16"
@@ -40,7 +41,7 @@ export default function CareersPage() {
                   >
                     <path d="M3 8h10M9 4l4 4-4 4" />
                   </svg>
-                </a>
+                </LocalizedLink>
               </span>
             }
             scrim={false}

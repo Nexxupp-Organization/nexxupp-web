@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { motion } from "framer-motion";
 import Hero from "@/components/Hero/Hero";
 import ModeSelector from "@/components/ModeSelector/ModeSelector";
@@ -18,7 +18,7 @@ const COPY = [
   {
     headline: (
       <span key="cortex-headline">
-        Build with <Link href="/cortex">Cortex</Link>, a persistent learning
+        Build with <LocalizedLink href="/cortex">Cortex</LocalizedLink>, a persistent learning
         system
       </span>
     ),

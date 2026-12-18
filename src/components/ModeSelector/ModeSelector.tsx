@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { localizePath } from "@/features/i18n/paths";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./ModeSelector.module.css";
 
 const MotionLink = motion.create(Link);
@@ -26,6 +28,7 @@ export default function ModeSelector({
   label = "API type",
   layoutId = "api-mode-disc",
 }: ModeSelectorProps) {
+  const { locale } = useLocale();
   return (
     <div className={styles.pill} role="group" aria-label={label}>
       {modes.map((mode, i) => {
@@ -52,7 +55,7 @@ export default function ModeSelector({
           return (
             <MotionLink
               key={mode}
-              href={hrefs[i]}
+              href={localizePath(locale, hrefs[i])}
               className={styles.modeBtn}
               aria-current={i === value ? "page" : undefined}
               {...animation}

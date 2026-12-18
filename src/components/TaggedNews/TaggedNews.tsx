@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getNewsPostsByTag } from "@/features/news/api";
+import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import NewsSection from "@/components/NewsSection/NewsSection";
 
@@ -26,24 +27,29 @@ export default function TaggedNews({
   flushTop = false,
   viewAllHref = "/news",
 }: TaggedNewsProps) {
-  const [posts, setPosts] = useState<NewsPostSummary[] | null>(null);
+  const { locale } = useLocale();
+  const [result, setResult] = useState<{
+    locale: string;
+    posts: NewsPostSummary[];
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getNewsPostsByTag(tag, { per_page: perPage })
+    getNewsPostsByTag(tag, { per_page: perPage, locale })
       .then((res) => {
-        if (!cancelled) setPosts(res.posts);
+        if (!cancelled) setResult({ locale, posts: res.posts });
       })
       .catch(() => {
-        if (!cancelled) setPosts([]);
+        if (!cancelled) setResult({ locale, posts: [] });
       });
     return () => {
       cancelled = true;
     };
-  }, [tag, perPage]);
+  }, [tag, perPage, locale]);
 
   // Never render an empty homepage block: when the tag has no posts (or the
   // request fails), keep showing the loading skeletons.
+  const posts = result && result.locale === locale ? result.posts : null;
   const visiblePosts = posts && posts.length > 0 ? posts : null;
 
   return (

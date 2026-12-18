@@ -3,6 +3,9 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import LanguageSelector from "./LanguageSelector";
+import { localizePath } from "@/features/i18n/paths";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./Footer.module.css";
 
 interface LinkDef {
@@ -127,6 +130,7 @@ function ExtArrow() {
 }
 
 function FooterLink({ label, href = "#", external }: LinkDef) {
+  const { locale } = useLocale();
   const content = (
     <>
       {label}
@@ -141,7 +145,7 @@ function FooterLink({ label, href = "#", external }: LinkDef) {
   if (href.startsWith("/")) {
     return (
       <MotionLink
-        href={href}
+        href={localizePath(locale, href)}
         className={styles.link}
         whileHover={hover}
         transition={transition}
@@ -166,17 +170,22 @@ function FooterLink({ label, href = "#", external }: LinkDef) {
 }
 
 export default function Footer() {
+  const { locale } = useLocale();
   return (
     <footer className={styles.footer} id="site-footer">
       <div className={styles.inner}>
         <div className={styles.brand}>
           <div className={styles.brandTop}>
-            <Link className={styles.logo} href="/" aria-label="Nexxupp home">
+            <Link
+              className={styles.logo}
+              href={localizePath(locale, "/")}
+              aria-label="Nexxupp home"
+            >
               <Image
-                src="/nexxupp-logo.png"
+                src={locale === "ja" ? "/jp-logo.png" : "/nexxupp-logo.png"}
                 alt="Nexxupp"
                 width={364}
-                height={87}
+                height={locale === "ja" ? 89 : 87}
               />
             </Link>
             <p className={styles.tagline}>
@@ -188,6 +197,7 @@ export default function Footer() {
           </div>
 
           <div className={styles.brandTools}>
+            <LanguageSelector />
             <motion.a
               className={styles.iconBtn}
               href="#"

@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion";
 import NewsFeatureSkeleton from "@/components/NewsFeatureSkeleton/NewsFeatureSkeleton";
+import { localizePath } from "@/features/i18n/paths";
+import { useLocale } from "@/features/i18n/useLocale";
 import { useNewsPage } from "@/features/news/NewsPageContext";
 import styles from "./HeroNewsMedia.module.css";
 
@@ -11,6 +13,7 @@ import styles from "./HeroNewsMedia.module.css";
  * panel always matches the grid below it.
  */
 export default function HeroNewsMedia() {
+  const { locale } = useLocale();
   const { selected, heroPost: post, loading } = useNewsPage();
 
   if (loading) {
@@ -34,7 +37,7 @@ export default function HeroNewsMedia() {
   return (
     <motion.a
       key={post.id}
-      href={`/news/${post.slug}`}
+      href={localizePath(locale, `/news/${post.slug}`)}
       className={styles.link}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

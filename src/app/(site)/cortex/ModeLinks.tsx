@@ -1,4 +1,4 @@
-import Link from "next/link";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { CORTEX_MODES, cortexModeHref } from "./modes";
 import styles from "./ModeLinks.module.css";
 
@@ -19,7 +19,7 @@ export default function ModeLinks({ active }: ModeLinksProps) {
           const isActive = i === active;
           return (
             <div key={mode.slug} className={styles.cell}>
-              <Link
+              <LocalizedLink
                 href={cortexModeHref(mode.slug)}
                 className={`${styles.card} ${isActive ? styles.current : ""}`}
                 aria-current={isActive ? "page" : undefined}
@@ -32,7 +32,7 @@ export default function ModeLinks({ active }: ModeLinksProps) {
                 <span className={styles.arrow} aria-hidden="true">
                   →
                 </span>
-              </Link>
+              </LocalizedLink>
             </div>
           );
         })}

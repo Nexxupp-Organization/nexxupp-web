@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
+import { useLocale } from "@/features/i18n/useLocale";
 import { getHomeNews, getNewsPosts, getNewsPostsByTag } from "./api";
 import type { NewsPostSummary, NewsTag } from "./types";
 
@@ -38,6 +39,7 @@ interface NewsPageValue {
 
 interface Feed {
   tagId: string | null;
+  locale: string;
   posts: NewsPostSummary[];
   page: number;
   hasMore: boolean;
@@ -52,10 +54,14 @@ const NewsPageContext = createContext<NewsPageValue | null>(null);
  * the grid.
  */
 export function NewsPageProvider({ children }: { children: ReactNode }) {
+  const { locale } = useLocale();
   const [selected, setSelected] = useState<NewsTag | null>(null);
-  // Admin-pinned slot-1 story, used for the unfiltered view.
-  const [feature, setFeature] = useState<NewsPostSummary | null>(null);
-  const [featureLoaded, setFeatureLoaded] = useState(false);
+  // Admin-pinned slot-1 story, used for the unfiltered view, keyed by locale
+  // so a language switch never shows the previous language while reloading.
+  const [feature, setFeature] = useState<{
+    locale: string;
+    post: NewsPostSummary | null;
+  } | null>(null);
   // Feed tagged with the filter it belongs to, so a stale page can never
   // flash under a new chip.
   const [feed, setFeed] = useState<Feed | null>(null);
@@ -73,11 +79,13 @@ export function NewsPageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    getHomeNews()
+    getHomeNews({ locale })
       .then((shelf) => {
         if (cancelled) return;
-        setFeature(shelf.slots.find((s) => s.slot === 1)?.post ?? null);
-        setFeatureLoaded(true);
+        setFeature({
+          locale,
+          post: shelf.slots.find((s) => s.slot === 1)?.post ?? null,
+        });
       })
       .catch(() => {
         // Keep the loading placeholders, same as the home page does when its
@@ -86,19 +94,24 @@ export function NewsPageProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     let cancelled = false;
     const currentRequest = ++requestId.current;
     const request = selected
-      ? getNewsPostsByTag(selected.slug, { page: 1, per_page: FETCH_LIMIT })
-      : getNewsPosts({ page: 1, per_page: FETCH_LIMIT });
+      ? getNewsPostsByTag(selected.slug, {
+          page: 1,
+          per_page: FETCH_LIMIT,
+          locale,
+        })
+      : getNewsPosts({ page: 1, per_page: FETCH_LIMIT, locale });
     request
       .then((res) => {
         if (cancelled || requestId.current !== currentRequest) return;
         setFeed({
           tagId,
+          locale,
           posts: res.posts,
           page: 1,
           hasMore: res.page < res.total_pages,
@@ -111,12 +124,13 @@ export function NewsPageProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [selected, tagId]);
+  }, [selected, tagId, locale]);
 
   const loadMore = useCallback(() => {
     if (
       !feed ||
       feed.tagId !== tagId ||
+      feed.locale !== locale ||
       loadingMore ||
       !feed.hasMore
     ) {
@@ -129,18 +143,25 @@ export function NewsPageProvider({ children }: { children: ReactNode }) {
       ? getNewsPostsByTag(selected.slug, {
           page: nextPage,
           per_page: FETCH_LIMIT,
+          locale,
         })
-      : getNewsPosts({ page: nextPage, per_page: FETCH_LIMIT });
+      : getNewsPosts({ page: nextPage, per_page: FETCH_LIMIT, locale });
     request
       .then((res) => {
         if (requestId.current !== currentRequest) return;
         setFeed((prev) => {
-          if (!prev || prev.tagId !== tagId || prev.page !== feed.page) {
+          if (
+            !prev ||
+            prev.tagId !== tagId ||
+            prev.locale !== locale ||
+            prev.page !== feed.page
+          ) {
             return prev;
           }
           const seen = new Set(prev.posts.map((p) => p.id));
           return {
             tagId,
+            locale,
             posts: [
               ...prev.posts,
               ...res.posts.filter((p) => !seen.has(p.id)),
@@ -156,21 +177,28 @@ export function NewsPageProvider({ children }: { children: ReactNode }) {
         // Leave the button available so the request can be retried.
         setLoadingMore(false);
       });
-  }, [feed, loadingMore, selected, tagId]);
+  }, [feed, loadingMore, selected, tagId, locale]);
 
-  const posts = feed && feed.tagId === tagId ? feed.posts : null;
-  const loading = posts === null || (!selected && !featureLoaded);
+  const posts =
+    feed && feed.tagId === tagId && feed.locale === locale ? feed.posts : null;
+  const featurePost =
+    feature && feature.locale === locale ? feature.post : null;
+  const loading = posts === null || (!selected && feature === null);
 
   // Filtered: the newest story for the tag becomes the hero. Unfiltered: the
   // pinned slot-1 story does.
-  const heroPost = loading ? null : selected ? posts[0] ?? null : feature;
+  const heroPost = loading ? null : selected ? posts[0] ?? null : featurePost;
   const stories = loading
     ? null
     : selected
       ? posts.slice(1)
-      : posts.filter((p) => p.id !== feature?.id);
+      : posts.filter((p) => p.id !== featurePost?.id);
   const hasMore =
-    !loading && feed !== null && feed.tagId === tagId && feed.hasMore;
+    !loading &&
+    feed !== null &&
+    feed.tagId === tagId &&
+    feed.locale === locale &&
+    feed.hasMore;
 
   const value = useMemo(
     () => ({

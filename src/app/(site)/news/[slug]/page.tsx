@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import Markdown, { type Components } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
@@ -15,6 +15,7 @@ import {
   getNewsPostsByTag,
 } from "@/features/news/api";
 import type { NewsPost, NewsPostSummary } from "@/features/news/types";
+import { getServerLocale } from "@/features/i18n/server";
 import { ApiError } from "@/lib/api-client";
 import styles from "./page.module.css";
 
@@ -47,32 +48,50 @@ type Params = { slug: string };
  * (grids, hero, navbar) use the post ID — so fall back to
  * matching the ID through the paginated list, then load by slug.
  */
-async function resolvePost(ref: string): Promise<NewsPost | null> {
+async function resolvePost(
+  ref: string,
+  locale: string
+): Promise<NewsPost | null> {
   try {
-    return await getNewsPostBySlug(ref, {}, { next: { revalidate: REVALIDATE } });
+    return await getNewsPostBySlug(
+      ref,
+      { locale },
+      { next: { revalidate: REVALIDATE } }
+    );
   } catch (e) {
     if (!(e instanceof ApiError) || e.status !== 404) throw e;
   }
   const list = await getNewsPosts(
-    { per_page: 100 },
+    { per_page: 100, locale },
     { next: { revalidate: REVALIDATE } }
   );
   const match = list.posts.find((p) => p.id === ref);
   if (!match) return null;
   try {
-    return await getNewsPostBySlug(match.slug, {}, { next: { revalidate: REVALIDATE } });
+    return await getNewsPostBySlug(
+      match.slug,
+      { locale },
+      { next: { revalidate: REVALIDATE } }
+    );
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;
     throw e;
   }
 }
 
-async function relatedPosts(post: NewsPost): Promise<NewsPostSummary[]> {
+async function relatedPosts(
+  post: NewsPost,
+  locale: string
+): Promise<NewsPostSummary[]> {
   const opts = { next: { revalidate: REVALIDATE } } as const;
   try {
     const res = post.tag
-      ? await getNewsPostsByTag(post.tag.slug, { per_page: 4 }, opts)
-      : await getNewsPosts({ per_page: 4 }, opts);
+      ? await getNewsPostsByTag(
+          post.tag.slug,
+          { per_page: 4, locale },
+          opts
+        )
+      : await getNewsPosts({ per_page: 4, locale }, opts);
     return res.posts.filter((p) => p.id !== post.id).slice(0, 3);
   } catch {
     return [];
@@ -109,7 +128,8 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await resolvePost(slug).catch(() => null);
+  const locale = await getServerLocale();
+  const post = await resolvePost(slug, locale).catch(() => null);
   if (!post) return { title: "Post not found \\ Nexxupp" };
   const title = `${post.seo_title || post.title} \\ Nexxupp`;
   const description = post.seo_description || post.excerpt || undefined;
@@ -127,7 +147,8 @@ export default async function NewsPostPage({
   params: Promise<Params>;
 }) {
   const { slug } = await params;
-  const post = await resolvePost(slug).catch(() => null);
+  const locale = await getServerLocale();
+  const post = await resolvePost(slug, locale).catch(() => null);
   if (!post) notFound();
 
   const published = formatDate(post.published_at);
@@ -137,7 +158,7 @@ export default async function NewsPostPage({
     `${post.read_time_minutes} min read`,
   ].filter((v): v is string => Boolean(v));
   const audioDuration = formatDuration(post.audio?.duration_seconds);
-  const related = await relatedPosts(post);
+  const related = await relatedPosts(post, locale);
 
   return (
     <main className={styles.page}>
@@ -208,7 +229,7 @@ export default async function NewsPostPage({
             {related.map((rel) => {
               const date = formatDate(rel.published_at ?? rel.created_at);
               return (
-                <Link
+                <LocalizedLink
                   key={rel.id}
                   href={`/news/${rel.slug}`}
                   className={styles.card}
@@ -238,7 +259,7 @@ export default async function NewsPostPage({
                       <span>{rel.read_time_minutes} min read</span>
                     </p>
                   </div>
-                </Link>
+                </LocalizedLink>
               );
             })}
           </div>

@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import Link from "next/link";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { getNewsPostsByTag } from "@/features/news/api";
+import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import { gradientFor, postedOn } from "@/components/NewsCard/NewsCard";
 import styles from "./Announcements.module.css";
@@ -25,7 +26,7 @@ function AnnouncementCard({ post }: { post: NewsPostSummary }) {
   const active = hovered && !reduce;
 
   return (
-    <Link
+    <LocalizedLink
       href={`/news/${post.slug}`}
       className={styles.card}
       onMouseEnter={() => setHovered(true)}
@@ -64,7 +65,7 @@ function AnnouncementCard({ post }: { post: NewsPostSummary }) {
           <span className={styles.date}>{postedOn(post)}</span>
         </div>
       </div>
-    </Link>
+    </LocalizedLink>
   );
 }
 
@@ -98,25 +99,30 @@ interface AnnouncementsProps {
 }
 
 export default function Announcements({ flushTop = false }: AnnouncementsProps) {
-  const [posts, setPosts] = useState<NewsPostSummary[] | null>(null);
+  const { locale } = useLocale();
+  const [result, setResult] = useState<{
+    locale: string;
+    posts: NewsPostSummary[];
+  } | null>(null);
   const headingId = useId();
 
   useEffect(() => {
     let cancelled = false;
-    getNewsPostsByTag(TAG, { per_page: COUNT })
+    getNewsPostsByTag(TAG, { per_page: COUNT, locale })
       .then((res) => {
-        if (!cancelled) setPosts(res.posts);
+        if (!cancelled) setResult({ locale, posts: res.posts });
       })
       .catch(() => {
-        if (!cancelled) setPosts([]);
+        if (!cancelled) setResult({ locale, posts: [] });
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   // Same convention as the other home sections: never render an empty block —
   // keep the skeleton grid while there is no content to show.
+  const posts = result && result.locale === locale ? result.posts : null;
   const visiblePosts = posts && posts.length > 0 ? posts : null;
 
   return (
@@ -128,9 +134,9 @@ export default function Announcements({ flushTop = false }: AnnouncementsProps) 
         <h2 id={headingId} className={styles.heading}>
           Announcements
         </h2>
-        <Link href={`/news?tag=${TAG}`} className={styles.viewAll}>
+        <LocalizedLink href={`/news?tag=${TAG}`} className={styles.viewAll}>
           View all
-        </Link>
+        </LocalizedLink>
       </header>
       <div className={styles.grid}>
         {visiblePosts === null

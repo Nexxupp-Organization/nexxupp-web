@@ -6,6 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getNewsPosts, getNewsPostsByTag, searchNewsPosts } from "@/features/news/api";
+import LocalizedLink from "@/features/i18n/LocalizedLink";
+import { localizePath, stripLocalePrefix } from "@/features/i18n/paths";
+import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import styles from "./Navbar.module.css";
 
@@ -245,6 +248,7 @@ function SkeletonRows({ count = 3 }: { count?: number }) {
 }
 
 export default function Navbar() {
+  const { locale } = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const [active, setActive] = useState(0);
@@ -256,10 +260,17 @@ export default function Navbar() {
   const [highlight, setHighlight] = useState(0);
   const [remote, setRemote] = useState<{
     q: string;
+    locale: string;
     rows: PreviewRow[] | null;
   } | null>(null);
-  const [latest, setLatest] = useState<PreviewRow[] | null>(null);
-  const [products, setProducts] = useState<PreviewRow[] | null>(null);
+  const [latest, setLatest] = useState<{
+    locale: string;
+    rows: PreviewRow[];
+  } | null>(null);
+  const [products, setProducts] = useState<{
+    locale: string;
+    rows: PreviewRow[];
+  } | null>(null);
   const [latestLoading, setLatestLoading] = useState(false);
   // Dropdown site menu opened from the burger.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -288,9 +299,10 @@ export default function Navbar() {
   }, []);
   // A tab stays active inside its section (e.g. News on /news/[id]).
   // Home only matches exactly — every path starts with "/".
+  const { pathname: barePathname } = stripLocalePrefix(pathname ?? "/");
   function isActive(href: string): boolean {
-    if (pathname === href) return true;
-    return href !== "/" && pathname.startsWith(`${href}/`);
+    if (barePathname === href) return true;
+    return href !== "/" && barePathname.startsWith(`${href}/`);
   }
   const activeTab = TABS.findIndex((t) => isActive(t.href));
 
@@ -311,57 +323,65 @@ export default function Navbar() {
     let cancelled = false;
     const t = setTimeout(async () => {
       try {
-        const res = await searchNewsPosts({ q, per_page: 6 });
+        const res = await searchNewsPosts({ q, per_page: 6, locale });
         if (cancelled) return;
         setRemote({
           q,
+          locale,
           rows: res.posts.map(toNewsRow),
         });
         setHighlight(0);
       } catch {
-        if (!cancelled) setRemote({ q, rows: null });
+        if (!cancelled) setRemote({ q, locale, rows: null });
       }
     }, 250);
     return () => {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [query, active]);
+  }, [query, active, locale]);
 
   const trimmedQuery = query.trim();
+  // Cached rows are keyed by locale so switching language never shows the
+  // previous language and the next open/query fetches the new one.
+  const latestRows = latest && latest.locale === locale ? latest.rows : null;
+  const productRows =
+    products && products.locale === locale ? products.rows : null;
+  const remoteMatch =
+    remote && remote.q === trimmedQuery && remote.locale === locale
+      ? remote
+      : null;
   // Only the magnifier mode searches news; the other modes have no backend.
   const newsMode = active === 0;
-  const searching =
-    newsMode && trimmedQuery !== "" && (!remote || remote.q !== trimmedQuery);
+  const searching = newsMode && trimmedQuery !== "" && remoteMatch === null;
   const failed =
     newsMode &&
     trimmedQuery !== "" &&
-    remote !== null &&
-    remote.q === trimmedQuery &&
-    remote.rows === null;
+    remoteMatch !== null &&
+    remoteMatch.rows === null;
   const displayed: PreviewRow[] =
     !newsMode
       ? []
       : trimmedQuery === ""
-        ? (latest ?? [])
-        : (remote?.rows ?? []);
+        ? (latestRows ?? [])
+        : (remoteMatch?.rows ?? []);
 
   async function ensureLatest() {
-    if (latest !== null || latestLoading) return;
+    if ((latest !== null && latest.locale === locale) || latestLoading) return;
     setLatestLoading(true);
     try {
-      const res = await getNewsPosts({ per_page: 4 });
-      setLatest(res.posts.map(toNewsRow));
+      const res = await getNewsPosts({ per_page: 4, locale });
+      setLatest({ locale, rows: res.posts.map(toNewsRow) });
       setHighlight(0);
     } catch {
       // Leave the dropdown closed; errors surface once the user types.
     }
     try {
-      const pres = await getNewsPostsByTag("product", { per_page: 8 });
-      setProducts(pres.posts.map(toNewsRow));
+      const pres = await getNewsPostsByTag("product", { per_page: 8, locale });
+      setProducts({ locale, rows: pres.posts.map(toNewsRow) });
     } catch {
       // Missing tag etc. — rail shows its empty state.
-      setProducts([]);
+      setProducts({ locale, rows: [] });
     } finally {
       setLatestLoading(false);
     }
@@ -399,7 +419,7 @@ export default function Navbar() {
   function choose(row: PreviewRow) {
     setOpen(false);
     inputRef.current?.blur();
-    router.push(`/news/${row.slug}`);
+    router.push(localizePath(locale, `/news/${row.slug}`));
   }
 
   function openMenu() {
@@ -504,20 +524,20 @@ export default function Navbar() {
   return (
     <>
       <header className={styles.nav}>
-      <Link
+      <LocalizedLink
         className={styles.logo}
         href="/"
         aria-label="Nexxupp home"
         onClick={() => setMenuOpen(false)}
       >
         <Image
-          src="/nexxupp-logo.png"
+          src={locale === "ja" ? "/jp-logo.png" : "/nexxupp-logo.png"}
           alt="Nexxupp logo"
           width={364}
-          height={87}
+          height={locale === "ja" ? 89 : 87}
           priority
         />
-      </Link>
+      </LocalizedLink>
 
       <div className={styles.tabs}>
         {TABS.map((tab, i) => {
@@ -568,7 +588,7 @@ export default function Navbar() {
                       transition={{ duration: 0.15 }}
                     >
                       {PRODUCTS.map((product, i) => (
-                        <Link
+                        <LocalizedLink
                           key={product.label}
                           href={product.href}
                           role="menuitem"
@@ -588,7 +608,7 @@ export default function Navbar() {
                               </span>
                             </span>
                           </span>
-                        </Link>
+                        </LocalizedLink>
                       ))}
                     </motion.div>
                   )}
@@ -597,7 +617,7 @@ export default function Navbar() {
             );
           }
           return (
-            <Link
+            <LocalizedLink
               key={tab.label}
               ref={(el) => {
                 tabRefs.current[i] = el;
@@ -615,7 +635,7 @@ export default function Navbar() {
               }}
             >
               {tab.label}
-            </Link>
+            </LocalizedLink>
           );
         })}
         {bar !== null && (
@@ -708,8 +728,8 @@ export default function Navbar() {
           {open &&
             (trimmedQuery !== "" ||
               latestLoading ||
-              latest !== null ||
-              products !== null) && (
+              latestRows !== null ||
+              productRows !== null) && (
             <motion.div
               className={styles.results}
               role="listbox"
@@ -780,10 +800,10 @@ export default function Navbar() {
                     <span className={styles.resultMeta}>{row.meta}</span>
                   </button>
                 ))}
-              {products !== null && (
+              {productRows !== null && (
                   <div className={styles.railSection}>
                     <div className={styles.railTitle}>Products</div>
-                    {products.length === 0 ? (
+                    {productRows.length === 0 ? (
                       <div className={styles.rail} aria-hidden="true" {...railDrag}>
                         {Array.from({ length: 4 }).map((_, i) => (
                           <div key={i} className={styles.railSkeletonCard}>
@@ -794,7 +814,7 @@ export default function Navbar() {
                       </div>
                     ) : (
                       <div className={styles.rail} {...railDrag}>
-                        {products.map((row) => (
+                        {productRows.map((row) => (
                           <button
                             key={row.id}
                             type="button"
@@ -889,7 +909,7 @@ export default function Navbar() {
                       <li key={link.label}>
                         <MotionLink
                           className={styles.menuLink}
-                          href={link.href}
+                          href={localizePath(locale, link.href)}
                           onClick={() => setMenuOpen(false)}
                           variants={reduceMotion ? undefined : MENU_LINK_VARIANTS}
                           initial={reduceMotion ? false : "rest"}
