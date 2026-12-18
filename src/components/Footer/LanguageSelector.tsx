@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { LOCALES } from "@/features/i18n/locales";
@@ -8,23 +9,107 @@ import { localizePath, stripLocalePrefix } from "@/features/i18n/paths";
 import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./LanguageSelector.module.css";
 
-export default function LanguageSelector() {
+interface LanguageSelectorProps {
+  /** Render the option list as a floating popup on `document.body` (mobile nav). */
+  portal?: boolean;
+  /** Called after a language is chosen, e.g. to close the parent menu. */
+  onSelect?: () => void;
+}
+
+interface PortalPosition {
+  left: number;
+  top?: number;
+  bottom?: number;
+  width: number;
+  maxHeight: number;
+}
+
+const PORTAL_WIDTH = 220;
+const VIEWPORT_MARGIN = 8;
+const TRIGGER_GAP = 8;
+const PORTAL_MAX_HEIGHT = 360;
+
+function computePortalPosition(
+  trigger: HTMLButtonElement | null
+): PortalPosition {
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const width = Math.max(
+    0,
+    Math.min(PORTAL_WIDTH, viewportWidth - VIEWPORT_MARGIN * 2)
+  );
+
+  if (!trigger) {
+    const maxHeight = Math.min(
+      PORTAL_MAX_HEIGHT,
+      viewportHeight - VIEWPORT_MARGIN * 2
+    );
+    return { left: VIEWPORT_MARGIN, top: VIEWPORT_MARGIN, width, maxHeight };
+  }
+
+  const rect = trigger.getBoundingClientRect();
+  const left = Math.min(
+    Math.max(VIEWPORT_MARGIN, rect.left),
+    Math.max(VIEWPORT_MARGIN, viewportWidth - width - VIEWPORT_MARGIN)
+  );
+  // Space available on each side, keeping the popup inside the viewport and
+  // clear of the trigger.
+  const spaceBelow =
+    viewportHeight - rect.bottom - TRIGGER_GAP - VIEWPORT_MARGIN;
+  const spaceAbove = rect.top - TRIGGER_GAP - VIEWPORT_MARGIN;
+  const available = Math.max(0, spaceBelow, spaceAbove);
+  const maxHeight = Math.min(PORTAL_MAX_HEIGHT, available);
+  const openBelow = spaceBelow >= spaceAbove;
+
+  return openBelow
+    ? {
+        left,
+        top: Math.min(
+          rect.bottom + TRIGGER_GAP,
+          viewportHeight - maxHeight - VIEWPORT_MARGIN
+        ),
+        width,
+        maxHeight,
+      }
+    : {
+        left,
+        bottom: Math.min(
+          viewportHeight - rect.top + TRIGGER_GAP,
+          viewportHeight - maxHeight - VIEWPORT_MARGIN
+        ),
+        width,
+        maxHeight,
+      };
+}
+
+export default function LanguageSelector({
+  portal = false,
+  onSelect,
+}: LanguageSelectorProps = {}) {
   const { locale, setLocale } = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [portalPos, setPortalPos] = useState<PortalPosition | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const current = LOCALES.find((item) => item.code === locale) ?? LOCALES[0];
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     function onPointerDown(event: MouseEvent) {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
+      setOpen(false);
     }
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -40,15 +125,103 @@ export default function LanguageSelector() {
     };
   }, [open]);
 
+  // Keep the floating popup anchored to its trigger, and dismiss it if the
+  // surrounding nav panel scrolls out from under it.
+  useEffect(() => {
+    if (!open || !portal) return;
+    function onResize() {
+      setPortalPos(computePortalPosition(triggerRef.current));
+    }
+    function onViewportChange() {
+      setPortalPos(computePortalPosition(triggerRef.current));
+    }
+    function onScroll(event: Event) {
+      if (menuRef.current?.contains(event.target as Node)) return;
+      setOpen(false);
+    }
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    window.visualViewport?.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      window.visualViewport?.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [open, portal]);
+
+  function toggleOpen() {
+    if (!open && portal) setPortalPos(computePortalPosition(triggerRef.current));
+    setOpen((value) => !value);
+  }
+
   function choose(code: (typeof LOCALES)[number]["code"]) {
     setOpen(false);
-    if (code === locale) return;
+    if (code === locale) {
+      onSelect?.();
+      return;
+    }
     setLocale(code);
     // Navigate to the same page under the selected locale's URL prefix.
     const rest = stripLocalePrefix(pathname ?? "/").pathname;
     const suffix = window.location.search + window.location.hash;
     router.push(localizePath(code, rest) + suffix);
+    onSelect?.();
   }
+
+  const panel = (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          ref={menuRef}
+          id={menuId}
+          className={`${styles.menu} ${portal ? styles.menuPortal : ""}`}
+          data-language-popup={portal ? "" : undefined}
+          style={portal ? portalPos ?? undefined : undefined}
+          role="listbox"
+          aria-label={locale === "ja" ? "言語" : "Language"}
+          initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={reduce ? undefined : { opacity: 0, y: 6, scale: 0.98 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+        >
+          {LOCALES.map((item) => {
+            const selected = item.code === locale;
+            return (
+              <motion.button
+                key={item.code}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                className={styles.option}
+                data-selected={selected ? "true" : undefined}
+                onClick={() => choose(item.code)}
+                whileHover={reduce ? undefined : { backgroundColor: "#1a1a1a" }}
+                transition={{ duration: 0.12, ease: "easeOut" }}
+              >
+                <span className={styles.optionLabel}>{item.label}</span>
+                {selected ? (
+                  <svg
+                    className={styles.check}
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    aria-hidden="true"
+                  >
+                    <path d="M2.25 6.25L4.75 8.75L9.75 3.5" />
+                  </svg>
+                ) : (
+                  <span className={styles.code}>{item.code}</span>
+                )}
+              </motion.button>
+            );
+          })}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <div className={styles.root} ref={rootRef}>
@@ -64,7 +237,7 @@ export default function LanguageSelector() {
             ? `言語を変更、現在: ${current.label}`
             : `Change language, current: ${current.label}`
         }
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggleOpen}
         whileHover={reduce ? undefined : { backgroundColor: "#151515" }}
         whileTap={reduce ? undefined : { scale: 0.98 }}
         transition={{ duration: 0.15, ease: "easeOut" }}
@@ -95,55 +268,7 @@ export default function LanguageSelector() {
         </motion.svg>
       </motion.button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id={menuId}
-            className={styles.menu}
-            role="listbox"
-            aria-label={locale === "ja" ? "言語" : "Language"}
-            initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={
-              reduce ? undefined : { opacity: 0, y: 6, scale: 0.98 }
-            }
-            transition={{ duration: 0.16, ease: "easeOut" }}
-          >
-            {LOCALES.map((item) => {
-              const selected = item.code === locale;
-              return (
-                <motion.button
-                  key={item.code}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  className={styles.option}
-                  data-selected={selected ? "true" : undefined}
-                  onClick={() => choose(item.code)}
-                  whileHover={reduce ? undefined : { backgroundColor: "#1a1a1a" }}
-                  transition={{ duration: 0.12, ease: "easeOut" }}
-                >
-                  <span className={styles.optionLabel}>{item.label}</span>
-                  {selected ? (
-                    <svg
-                      className={styles.check}
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                      aria-hidden="true"
-                    >
-                      <path d="M2.25 6.25L4.75 8.75L9.75 3.5" />
-                    </svg>
-                  ) : (
-                    <span className={styles.code}>{item.code}</span>
-                  )}
-                </motion.button>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {portal ? (mounted ? createPortal(panel, document.body) : null) : panel}
     </div>
   );
 }

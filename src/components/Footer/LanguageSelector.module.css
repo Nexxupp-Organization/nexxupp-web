@@ -58,6 +58,17 @@
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
 }
 
+/* Floating variant rendered on document.body so the mobile nav panel's
+   scroll container cannot clip it. Coordinates are set inline from the
+   trigger's bounding rect. */
+.menuPortal {
+  position: fixed;
+  inset: auto;
+  min-width: 0;
+  z-index: 120;
+  max-height: min(360px, 60vh);
+}
+
 .option {
   display: flex;
   align-items: center;

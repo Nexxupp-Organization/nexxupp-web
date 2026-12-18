@@ -756,6 +756,10 @@
   flex-wrap: wrap;
 }
 
+.menuLang {
+  width: 100%;
+}
+
 .menuFootNav {
   display: flex;
   gap: 24px;

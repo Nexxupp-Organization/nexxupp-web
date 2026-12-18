@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getNewsPosts, getNewsPostsByTag, searchNewsPosts } from "@/features/news/api";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
+import LanguageSelector from "@/components/Footer/LanguageSelector";
 import { localizePath, stripLocalePrefix } from "@/features/i18n/paths";
 import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
@@ -505,6 +506,8 @@ export default function Navbar() {
       const target = e.target as Node;
       if (menuRef.current?.contains(target)) return;
       if (burgerRef.current?.contains(target)) return;
+      // The navbar language selector renders its popup on document.body.
+      if ((target as Element).closest?.("[data-language-popup]")) return;
       setMenuOpen(false);
     }
     document.addEventListener("keydown", onMenuKeyDown);
@@ -1063,6 +1066,12 @@ export default function Navbar() {
             </div>
 
             <div className={styles.menuFoot}>
+              <div className={styles.menuLang}>
+                <LanguageSelector
+                  portal
+                  onSelect={() => setMenuOpen(false)}
+                />
+              </div>
               <nav
                 className={styles.menuFootNav}
                 aria-label={locale === "ja" ? "法的情報" : "Legal"}
