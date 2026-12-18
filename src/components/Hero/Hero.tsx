@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./Hero.module.css";
 
 // Soft, slow silvery ribbons that drift across the dark panel.
@@ -70,20 +71,8 @@ interface HeroProps {
 }
 
 export default function Hero({
-  titleLines = [
-    <LocalizedLink key="1" href="/news?tag=research">Researching</LocalizedLink>,
-    " and ",
-    <LocalizedLink key="2" href="/news?tag=build">building</LocalizedLink>,
-    " AI",
-    <br key="break" />,
-    "for a more dependable future",
-  ],
-  subtitle = (
-    <>
-      AI will transform the world. We are building toward a future where
-      that transformation benefits everyone.
-    </>
-  ),
+  titleLines,
+  subtitle,
   media,
   belowHeader,
   aboveHeader,
@@ -91,6 +80,33 @@ export default function Hero({
   panelAuto = false,
   fillViewport = false,
 }: HeroProps) {
+  const { locale } = useLocale();
+  const resolvedTitleLines = titleLines ?? (locale === "ja" ? [
+    <LocalizedLink key="1" href="/news?tag=research">研究</LocalizedLink>,
+    "し、",
+    <LocalizedLink key="2" href="/news?tag=build">構築</LocalizedLink>,
+    "するAI",
+    <br key="break" />,
+    "より確かな未来のために",
+  ] : [
+    <LocalizedLink key="1" href="/news?tag=research">Researching</LocalizedLink>,
+    " and ",
+    <LocalizedLink key="2" href="/news?tag=build">building</LocalizedLink>,
+    " AI",
+    <br key="break" />,
+    "for a more dependable future",
+  ]);
+  const resolvedSubtitle = subtitle ?? (locale === "ja" ? (
+    <>
+      AIは世界を変革します。私たちは、その変革がすべての人に恩恵をもたらす
+      未来に向けて取り組んでいます。
+    </>
+  ) : (
+    <>
+      AI will transform the world. We are building toward a future where
+      that transformation benefits everyone.
+    </>
+  ));
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -152,8 +168,8 @@ export default function Hero({
           <div className={styles.aboveHeader}>{aboveHeader}</div>
         )}
         <div className={styles.heroTop}>
-          <h1>{titleLines}</h1>
-        <p>{subtitle}</p>
+          <h1>{resolvedTitleLines}</h1>
+        <p>{resolvedSubtitle}</p>
         </div>
         {belowHeader}
         {showPanel && (

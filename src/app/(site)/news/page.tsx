@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/features/i18n/metadata";
 import Hero from "@/components/Hero/Hero";
 import HeroNewsMedia from "@/components/Hero/HeroNewsMedia";
 import NewsFilter from "@/components/NewsFilter/NewsFilter";
@@ -6,9 +7,12 @@ import NewsList from "@/components/NewsList/NewsList";
 import Footer from "@/components/Footer/Footer";
 import { NewsPageProvider } from "@/features/news/NewsPageContext";
 
-export const metadata: Metadata = {
-  title: "News \\ Nexxupp",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata(
+    { title: "News \\ Nexxupp" },
+    { title: "ニュース \\ Nexxupp" }
+  );
+}
 
 export default function NewsPage() {
   return (

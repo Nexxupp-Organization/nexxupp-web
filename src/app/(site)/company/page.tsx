@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/features/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Company \\ Nexxupp",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata(
+    { title: "Company \\ Nexxupp" },
+    { title: "会社概要 \\ Nexxupp" }
+  );
+}
 
 // Placeholder route. The company page will be built later.
 export default function CompanyPage() {

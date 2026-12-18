@@ -14,22 +14,30 @@ import styles from "./Navbar.module.css";
 
 const MotionLink = motion.create(Link);
 
+/** Pick the Japanese variant when the active locale is `ja`. */
+function pickLabel(locale: string, en: string, ja?: string): string {
+  return locale === "ja" && ja ? ja : en;
+}
+
 interface TabDef {
   label: string;
+  /** Japanese label, used when the active locale is `ja`. */
+  labelJa?: string;
   href: string;
   /** Opens a dropdown instead of navigating. */
   menu?: boolean;
 }
 
 const TABS: TabDef[] = [
-  { label: "Home", href: "/" },
-  { label: "News", href: "/news" },
-  { label: "Products", href: "/cortex", menu: true },
+  { label: "Home", labelJa: "ホーム", href: "/" },
+  { label: "News", labelJa: "ニュース", href: "/news" },
+  { label: "Products", labelJa: "製品", href: "/cortex", menu: true },
 ];
 
 interface ProductDef {
   label: string;
   description: string;
+  descriptionJa?: string;
   href: string;
   /** Preview artwork; products without art fall back to an empty panel. */
   image?: string;
@@ -39,6 +47,7 @@ const PRODUCTS: ProductDef[] = [
   {
     label: "Cortex",
     description: "The AI layer for your entire workspace",
+    descriptionJa: "ワークスペース全体のためのAIレイヤー",
     href: "/cortex",
     image:
       "https://res.cloudinary.com/du4spgezw/image/upload/v1794828808/Braided_Steel_Brain_Sculpture_hgfhhg.png",
@@ -46,6 +55,7 @@ const PRODUCTS: ProductDef[] = [
   {
     label: "Luna",
     description: "Coming soon",
+    descriptionJa: "近日公開",
     href: "/luna",
   },
 ];
@@ -53,7 +63,9 @@ const PRODUCTS: ProductDef[] = [
 const MODES = [
   {
     label: "Search",
+    labelJa: "検索",
     placeholder: "Search news, research, and stories",
+    placeholderJa: "ニュース、研究、ストーリーを検索",
     className: `${styles.modeBtn} ${styles.icSearch}`,
     icon: (
       <>
@@ -64,7 +76,9 @@ const MODES = [
   },
   {
     label: "Search legal and policies",
+    labelJa: "法務・ポリシーを検索",
     placeholder: "Search company legal and policy documents",
+    placeholderJa: "会社の法務・ポリシー文書を検索",
     className: `${styles.modeBtn} ${styles.icImage}`,
     icon: (
       <>
@@ -75,7 +89,9 @@ const MODES = [
   },
   {
     label: "Search videos",
+    labelJa: "動画を検索",
     placeholder: "Search videos, explainers, and clips",
+    placeholderJa: "動画、解説、クリップを検索",
     className: `${styles.modeBtn} ${styles.icVideo}`,
     icon: <path d="M3.5 2.5v11l9.5-5.5z" />,
   },
@@ -92,12 +108,14 @@ interface PreviewRow {
 
 interface MenuLink {
   label: string;
+  labelJa?: string;
   href: string;
   icon?: { letter: string; color: string };
 }
 
 interface MenuGroup {
   label: string;
+  labelJa?: string;
   links: MenuLink[];
 }
 
@@ -114,23 +132,26 @@ const MENU_LINK_VARIANTS = {
 };
 
 const LEGAL_LINKS = [
-  { label: "Privacy Policy", href: "#" },
-  { label: "Terms of Use", href: "#" },
-  { label: "Other Policies", href: "#" },
+  { label: "Privacy Policy", labelJa: "プライバシーポリシー", href: "#" },
+  { label: "Terms of Use", labelJa: "利用規約", href: "#" },
+  { label: "Other Policies", labelJa: "その他のポリシー", href: "#" },
 ] as const;
 
 function buildMenu(): MenuGroup[] {
   return [
     {
       label: "Product",
+      labelJa: "製品",
       links: [
         {
           label: "Overview",
+          labelJa: "概要",
           href: "/",
           icon: { letter: "H", color: "#7b3fe4" },
         },
         {
           label: "News",
+          labelJa: "ニュース",
           href: "/news",
           icon: { letter: "N", color: "#146ef5" },
         },
@@ -143,33 +164,39 @@ function buildMenu(): MenuGroup[] {
     },
     {
       label: "Resources",
+      labelJa: "リソース",
       links: [
-        { label: "All news", href: "/news" },
-        { label: "Business", href: "#" },
-        { label: "Developer", href: "#" },
-        { label: "Help docs", href: "#" },
+        { label: "All news", labelJa: "すべてのニュース", href: "/news" },
+        { label: "Business", labelJa: "ビジネス", href: "#" },
+        { label: "Developer", labelJa: "開発者", href: "#" },
+        { label: "Help docs", labelJa: "ヘルプドキュメント", href: "#" },
       ],
     },
     {
       label: "Company",
+      labelJa: "会社",
       links: [
-        { label: "About", href: "#" },
-        { label: "Support", href: "#" },
-        { label: "Advertise with us", href: "#" },
-        { label: "Wall of love", href: "#" },
+        { label: "About", labelJa: "会社概要", href: "#" },
+        { label: "Support", labelJa: "サポート", href: "#" },
+        { label: "Advertise with us", labelJa: "広告掲載", href: "#" },
+        { label: "Wall of love", labelJa: "お客様の声", href: "#" },
       ],
     },
   ];
 }
 
-function toNewsRow(post: NewsPostSummary): PreviewRow {
+function toNewsRow(post: NewsPostSummary, locale: string): PreviewRow {
+  const meta =
+    locale === "ja"
+      ? `${post.tag?.name ?? "タグなし"} · ${post.read_time_minutes}分`
+      : `${post.tag?.name ?? "untagged"} · ${post.read_time_minutes} min`;
   return {
     id: post.id,
     slug: post.slug,
     title: post.title,
     excerpt: post.excerpt,
     cover: post.cover_image,
-    meta: `${post.tag?.name ?? "untagged"} · ${post.read_time_minutes} min`,
+    meta,
   };
 }
 
@@ -328,7 +355,7 @@ export default function Navbar() {
         setRemote({
           q,
           locale,
-          rows: res.posts.map(toNewsRow),
+          rows: res.posts.map((post) => toNewsRow(post, locale)),
         });
         setHighlight(0);
       } catch {
@@ -371,14 +398,17 @@ export default function Navbar() {
     setLatestLoading(true);
     try {
       const res = await getNewsPosts({ per_page: 4, locale });
-      setLatest({ locale, rows: res.posts.map(toNewsRow) });
+      setLatest({ locale, rows: res.posts.map((post) => toNewsRow(post, locale)) });
       setHighlight(0);
     } catch {
       // Leave the dropdown closed; errors surface once the user types.
     }
     try {
       const pres = await getNewsPostsByTag("product", { per_page: 8, locale });
-      setProducts({ locale, rows: pres.posts.map(toNewsRow) });
+      setProducts({
+        locale,
+        rows: pres.posts.map((post) => toNewsRow(post, locale)),
+      });
     } catch {
       // Missing tag etc. — rail shows its empty state.
       setProducts({ locale, rows: [] });
@@ -541,6 +571,8 @@ export default function Navbar() {
 
       <div className={styles.tabs}>
         {TABS.map((tab, i) => {
+          const tabLabel =
+            locale === "ja" && tab.labelJa ? tab.labelJa : tab.label;
           if (tab.menu) {
             return (
               <div
@@ -575,7 +607,7 @@ export default function Navbar() {
                   }}
                   onClick={openProducts}
                 >
-                  {tab.label}
+                  {tabLabel}
                 </button>
                 <AnimatePresence>
                   {productsOpen && (
@@ -604,7 +636,11 @@ export default function Navbar() {
                                 {product.label}
                               </span>
                               <span className={styles.menuDesc}>
-                                {product.description}
+                                {pickLabel(
+                                  locale,
+                                  product.description,
+                                  product.descriptionJa
+                                )}
                               </span>
                             </span>
                           </span>
@@ -634,7 +670,7 @@ export default function Navbar() {
                 setProductsOpen(false);
               }}
             >
-              {tab.label}
+              {tabLabel}
             </LocalizedLink>
           );
         })}
@@ -654,13 +690,17 @@ export default function Navbar() {
         ref={searchRef}
         data-open={searchOpen ? "true" : undefined}
       >
-        <div className={styles.pill} role="group" aria-label="Search type">
+        <div
+          className={styles.pill}
+          role="group"
+          aria-label={locale === "ja" ? "検索タイプ" : "Search type"}
+        >
           {MODES.map((mode, i) => (
             <motion.button
               key={mode.label}
               type="button"
               className={mode.className}
-              aria-label={mode.label}
+              aria-label={pickLabel(locale, mode.label, mode.labelJa)}
               aria-pressed={i === active}
               onClick={() => {
                 setActive(i);
@@ -696,8 +736,12 @@ export default function Navbar() {
           className={styles.query}
           type="search"
           value={query}
-          placeholder={MODES[active].placeholder}
-          aria-label="Search"
+          placeholder={pickLabel(
+            locale,
+            MODES[active].placeholder,
+            MODES[active].placeholderJa
+          )}
+          aria-label={locale === "ja" ? "検索" : "Search"}
           autoComplete="off"
           onChange={(e) => {
             setQuery(e.target.value);
@@ -733,7 +777,7 @@ export default function Navbar() {
             <motion.div
               className={styles.results}
               role="listbox"
-              aria-label="Search results"
+              aria-label={locale === "ja" ? "検索結果" : "Search results"}
               aria-busy={searching || latestLoading}
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
@@ -743,21 +787,29 @@ export default function Navbar() {
               {!newsMode ? (
                 <div className={styles.noResults}>
                   {active === 1
-                    ? "Legal and policy search isn\u2019t available yet."
-                    : "Video search isn\u2019t available yet."}
+                    ? locale === "ja"
+                      ? "法務・ポリシー検索はまだ利用できません。"
+                      : "Legal and policy search isn\u2019t available yet."
+                    : locale === "ja"
+                      ? "動画検索はまだ利用できません。"
+                      : "Video search isn\u2019t available yet."}
                 </div>
               ) : trimmedQuery === "" ? (
                 displayed.length === 0 ? <SkeletonRows count={4} /> : null
               ) : failed ? (
                 <div className={styles.noResults}>
-                  Search is unavailable right now. Try again.
+                  {locale === "ja"
+                    ? "現在検索を利用できません。もう一度お試しください。"
+                    : "Search is unavailable right now. Try again."}
                 </div>
               ) : displayed.length === 0 ? (
                 searching ? (
                   <SkeletonRows count={3} />
                 ) : (
                   <div className={styles.noResults}>
-                    No results for &ldquo;{query.trim()}&rdquo;
+                    {locale === "ja"
+                      ? `「${query.trim()}」の結果はありません`
+                      : `No results for \u201c${query.trim()}\u201d`}
                   </div>
                 )
               ) : null}
@@ -802,7 +854,9 @@ export default function Navbar() {
                 ))}
               {productRows !== null && (
                   <div className={styles.railSection}>
-                    <div className={styles.railTitle}>Products</div>
+                    <div className={styles.railTitle}>
+                      {locale === "ja" ? "製品" : "Products"}
+                    </div>
                     {productRows.length === 0 ? (
                       <div className={styles.rail} aria-hidden="true" {...railDrag}>
                         {Array.from({ length: 4 }).map((_, i) => (
@@ -853,17 +907,37 @@ export default function Navbar() {
         <div className={`${styles.kbd} ${styles.k1}`}>&#8984;</div>
         <div className={`${styles.kbd} ${styles.k2}`}>K</div>
         {/* eslint-disable-next-line @next/next/no-img-element -- random redirect */}
-        <img src="/api/avatar" alt="Profile" className={styles.toggle} />
+        <img
+          src="/api/avatar"
+          alt={locale === "ja" ? "プロフィール" : "Profile"}
+          className={styles.toggle}
+        />
       </div>
 
       <a className={styles.try} href="#" onClick={() => setMenuOpen(false)}>
-        Explore<b>Cortex</b>
+        {locale === "ja" ? (
+          <span>
+            <b>Cortex</b>を試す
+          </span>
+        ) : (
+          <>
+            Explore<b>Cortex</b>
+          </>
+        )}
       </a>
       <motion.button
         ref={burgerRef}
         type="button"
         className={styles.burger}
-        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        aria-label={
+          locale === "ja"
+            ? menuOpen
+              ? "メニューを閉じる"
+              : "メニューを開く"
+            : menuOpen
+              ? "Close menu"
+              : "Open menu"
+        }
         aria-expanded={menuOpen}
         aria-controls="site-menu"
         aria-haspopup="true"
@@ -893,7 +967,7 @@ export default function Navbar() {
             id="site-menu"
             ref={menuRef}
             className={styles.menuDropdown}
-            aria-label="Site menu"
+            aria-label={locale === "ja" ? "サイトメニュー" : "Site menu"}
             variants={reduceMotion ? undefined : MENU_PANEL_VARIANTS}
             initial={reduceMotion ? false : "hidden"}
             animate={reduceMotion ? undefined : "visible"}
@@ -903,7 +977,9 @@ export default function Navbar() {
             <div className={styles.menuColumns}>
               {menu.map((group) => (
                 <div key={group.label} className={styles.menuCol}>
-                  <h3 className={styles.menuColTitle}>{group.label}</h3>
+                  <h3 className={styles.menuColTitle}>
+                    {pickLabel(locale, group.label, group.labelJa)}
+                  </h3>
                   <ul className={styles.menuColList}>
                     {group.links.map((link) => (
                       <li key={link.label}>
@@ -928,7 +1004,7 @@ export default function Navbar() {
                                 {link.icon.letter}
                               </span>
                             )}
-                            {link.label}
+                            {pickLabel(locale, link.label, link.labelJa)}
                           </span>
                         </MotionLink>
                       </li>
@@ -939,7 +1015,11 @@ export default function Navbar() {
                       <motion.a
                         className={styles.menuSocial}
                         href="#"
-                        aria-label="Nexxupp on Instagram"
+                        aria-label={
+                          locale === "ja"
+                            ? "NexxuppのInstagram"
+                            : "Nexxupp on Instagram"
+                        }
                         whileHover={reduceMotion ? undefined : { color: "#fff" }}
                         transition={{ duration: 0.15 }}
                       >
@@ -960,7 +1040,9 @@ export default function Navbar() {
                       <motion.a
                         className={styles.menuSocial}
                         href="#"
-                        aria-label="Nexxupp on X"
+                        aria-label={
+                          locale === "ja" ? "NexxuppのX" : "Nexxupp on X"
+                        }
                         whileHover={reduceMotion ? undefined : { color: "#fff" }}
                         transition={{ duration: 0.15 }}
                       >
@@ -981,7 +1063,10 @@ export default function Navbar() {
             </div>
 
             <div className={styles.menuFoot}>
-              <nav className={styles.menuFootNav} aria-label="Legal">
+              <nav
+                className={styles.menuFootNav}
+                aria-label={locale === "ja" ? "法的情報" : "Legal"}
+              >
                 {LEGAL_LINKS.map((link) => (
                   <motion.a
                     key={link.label}
@@ -990,7 +1075,7 @@ export default function Navbar() {
                     whileHover={reduceMotion ? undefined : { color: "#fff" }}
                     transition={{ duration: 0.15 }}
                   >
-                    {link.label}
+                    {pickLabel(locale, link.label, link.labelJa)}
                   </motion.a>
                 ))}
               </nav>

@@ -130,7 +130,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const locale = await getServerLocale();
   const post = await resolvePost(slug, locale).catch(() => null);
-  if (!post) return { title: "Post not found \\ Nexxupp" };
+  if (!post) {
+    return {
+      title:
+        locale === "ja"
+          ? "記事が見つかりません \\ Nexxupp"
+          : "Post not found \\ Nexxupp",
+    };
+  }
   const title = `${post.seo_title || post.title} \\ Nexxupp`;
   const description = post.seo_description || post.excerpt || undefined;
   const images = post.og_image || post.cover_image ? [post.og_image ?? post.cover_image!] : undefined;

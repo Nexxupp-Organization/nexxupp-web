@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/features/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Contact \\ Nexxupp",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata(
+    { title: "Contact \\ Nexxupp" },
+    { title: "お問い合わせ \\ Nexxupp" }
+  );
+}
 
 // Placeholder route. The contact page will be built later.
 export default function ContactPage() {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
+import { localizedMetadata } from "@/features/i18n/metadata";
 import Hero from "@/components/Hero/Hero";
 import HeroImage from "@/components/Hero/HeroImage";
 import Footer from "@/components/Footer/Footer";
@@ -7,9 +8,12 @@ import CareersSections from "./CareersSections";
 import { CAREERS_HERO_IMAGE } from "./heroImage";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Careers \\ Nexxupp",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata(
+    { title: "Careers \\ Nexxupp" },
+    { title: "採用情報 \\ Nexxupp" }
+  );
+}
 
 export default function CareersPage() {
   return (

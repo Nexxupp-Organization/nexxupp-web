@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/features/i18n/metadata";
 import Hero from "@/components/Hero/Hero";
 import HeroImage from "@/components/Hero/HeroImage";
 import NewsGrid from "@/components/NewsGrid/NewsGrid";
@@ -7,9 +8,12 @@ import Announcements from "@/components/Announcements/Announcements";
 import Cta from "@/components/Cta/Cta";
 import Footer from "@/components/Footer/Footer";
 
-export const metadata: Metadata = {
-  title: "Home \\ Nexxupp",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata(
+    { title: "Home \\ Nexxupp" },
+    { title: "ホーム \\ Nexxupp" }
+  );
+}
 
 export default function Home() {
   return (
