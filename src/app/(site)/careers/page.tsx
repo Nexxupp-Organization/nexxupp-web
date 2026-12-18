@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { localizedMetadata } from "@/features/i18n/metadata";
+import { getServerLocale } from "@/features/i18n/server";
 import Hero from "@/components/Hero/Hero";
 import HeroImage from "@/components/Hero/HeroImage";
 import Footer from "@/components/Footer/Footer";
@@ -15,25 +16,43 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 }
 
-export default function CareersPage() {
+export default async function CareersPage() {
+  const locale = await getServerLocale();
+  const isJa = locale === "ja";
   return (
     <main>
       <Hero
         fillViewport
-        titleLines={[
-          "Grow your career building",
-          <br key="break" />,
-          "AI that matters.",
-        ]}
-        subtitle="At Nexxupp, we’re bringing together curious, ambitious people to build dependable AI. As a remote-first team, we take ownership, solve meaningful problems from anywhere, and grow together while shaping the future of AI."
+        titleLines={
+          isJa
+            ? [
+                "意義あるAIづくりで",
+                <br key="break" />,
+                "キャリアを伸ばす。",
+              ]
+            : [
+                "Grow your career building",
+                <br key="break" />,
+                "AI that matters.",
+              ]
+        }
+        subtitle={
+          isJa
+            ? "Nexxuppでは、好奇心旺盛で意欲的な人材が集まり、信頼できるAIを構築しています。リモートファーストのチームとして、オーナーシップを持ち、どこからでも有意義な課題を解決し、AIの未来を形づくりながら共に成長します。"
+            : "At Nexxupp, we’re bringing together curious, ambitious people to build dependable AI. As a remote-first team, we take ownership, solve meaningful problems from anywhere, and grow together while shaping the future of AI."
+        }
         media={
           <HeroImage
             src={CAREERS_HERO_IMAGE}
             overlay={
               <span className={styles.overlayContent}>
-                <span>Build what’s next with us.</span>
+                <span>
+                  {isJa
+                    ? "次の未来を、私たちと一緒に創る。"
+                    : "Build what’s next with us."}
+                </span>
                 <LocalizedLink className={styles.rolesBtn} href="/careers/jobs">
-                  Explore open roles
+                  {isJa ? "募集職種を見る" : "Explore open roles"}
                   <svg
                     viewBox="0 0 16 16"
                     fill="none"
