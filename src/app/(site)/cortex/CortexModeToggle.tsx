@@ -11,7 +11,13 @@ export default function CortexModeToggle({ active }: { active: number }) {
       modes={CORTEX_MODES.map((mode) => mode.label)}
       hrefs={CORTEX_MODES.map((mode) => cortexModeHref(mode.slug))}
       value={active}
-      label={locale === "ja" ? "Cortex製品" : "Cortex product"}
+      label={
+        locale === "ja"
+          ? "Cortex製品"
+          : locale === "zh-CN"
+            ? "Cortex 产品"
+            : "Cortex product"
+      }
     />
   );
 }
