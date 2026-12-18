@@ -19,7 +19,13 @@ export default function TabsBlock({
       <div
         className={styles.tabList}
         role="tablist"
-        aria-label={locale === "ja" ? "記事のセクション" : "Article sections"}
+        aria-label={
+          locale === "ja"
+            ? "記事のセクション"
+            : locale === "zh-CN"
+              ? "文章章节"
+              : "Article sections"
+        }
       >
         {tabs.map((t) => (
           <button
