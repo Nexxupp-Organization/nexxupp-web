@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
+import { useLocale } from "@/features/i18n/useLocale";
 import { motion } from "framer-motion";
 import Hero from "@/components/Hero/Hero";
 import ModeSelector from "@/components/ModeSelector/ModeSelector";
@@ -10,7 +11,12 @@ import styles from "./ApiHero.module.css";
 
 const MODES = ["Cortex", "Luna"];
 
-const COPY = [
+const COPY: {
+  headline: ReactNode;
+  headlineJa: ReactNode;
+  subtitle: string;
+  subtitleJa: string;
+}[] = [
   {
     headline: (
       <span key="cortex-headline">
@@ -18,12 +24,23 @@ const COPY = [
         system
       </span>
     ),
+    headlineJa: (
+      <span key="cortex-headline-ja">
+        永続学習システム
+        <LocalizedLink href="/cortex">Cortex</LocalizedLink>
+        で構築する
+      </span>
+    ),
     subtitle:
       "Memory that learns as you work and retrieves exactly what you need, when you need it.",
+    subtitleJa:
+      "働くほどに学習する記憶が、必要なときに必要な情報を正確に引き出します。",
   },
   {
     headline: <span key="luna-headline">Build with Luna</span>,
+    headlineJa: <span key="luna-headline-ja">Lunaで構築する</span>,
     subtitle: "Luna is on the way.",
+    subtitleJa: "Lunaは近日公開予定です。",
   },
 ];
 
@@ -129,13 +146,16 @@ func main() {
 ];
 
 function CopyButton({ value, label }: { value: string; label: string }) {
+  const { locale } = useLocale();
   const [copied, setCopied] = useState(false);
+  const copiedText = locale === "ja" ? "コピーしました" : "Copied";
+  const copyText = locale === "ja" ? "コピー" : "Copy";
 
   return (
     <motion.button
       type="button"
       className={`${styles.copy} ${copied ? styles.copyCopied : ""}`}
-      aria-label={copied ? "Copied" : label}
+      aria-label={copied ? copiedText : label}
       whileTap={{ scale: 0.95 }}
       onClick={async () => {
         try {
@@ -147,12 +167,14 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         }
       }}
     >
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <span aria-live="polite">{copied ? copiedText : copyText}</span>
     </motion.button>
   );
 }
 
 function SdkPanel() {
+  const { locale } = useLocale();
+  const isJa = locale === "ja";
   const [active, setActive] = useState(0);
   const sdk = SDKS[active];
 
@@ -162,7 +184,7 @@ function SdkPanel() {
         <div
           className={styles.railPill}
           role="tablist"
-          aria-label="SDK language"
+          aria-label={isJa ? "SDKの言語" : "SDK language"}
           aria-orientation="vertical"
         >
           {SDKS.map((item, i) => (
@@ -194,10 +216,14 @@ function SdkPanel() {
       <div className={styles.stage} id="sdk-example" role="tabpanel">
         <div className={styles.install}>
           <div className={styles.codeHead}>
-            <span className={styles.headerLabel}>Terminal</span>
+            <span className={styles.headerLabel}>
+              {isJa ? "ターミナル" : "Terminal"}
+            </span>
             <CopyButton
               value={`${sdk.manager} ${sdk.pkg}`}
-              label="Copy install command"
+              label={
+                isJa ? "インストールコマンドをコピー" : "Copy install command"
+              }
             />
           </div>
           <div className={styles.installBody}>
@@ -214,7 +240,10 @@ function SdkPanel() {
         <div className={styles.codeBox}>
           <div className={styles.codeHead}>
             <span className={styles.headerLabel}>{sdk.file}</span>
-            <CopyButton value={sdk.code} label="Copy example code" />
+            <CopyButton
+              value={sdk.code}
+              label={isJa ? "サンプルコードをコピー" : "Copy example code"}
+            />
           </div>
           <div className={styles.code}>
             <SyntaxHighlighter
@@ -253,6 +282,8 @@ function SdkPanel() {
 }
 
 export default function ApiHero() {
+  const { locale } = useLocale();
+  const isJa = locale === "ja";
   const [active, setActive] = useState(0);
   const copy = COPY[active];
 
@@ -262,8 +293,8 @@ export default function ApiHero() {
         aboveHeader={
           <ModeSelector modes={MODES} value={active} onChange={setActive} />
         }
-        titleLines={[copy.headline]}
-        subtitle={copy.subtitle}
+        titleLines={[isJa ? copy.headlineJa : copy.headline]}
+        subtitle={isJa ? copy.subtitleJa : copy.subtitle}
         media={active === 0 ? <SdkPanel /> : <LunaPanel />}
         panelAuto={active === 0}
       />
@@ -272,11 +303,17 @@ export default function ApiHero() {
 }
 
 function LunaPanel() {
+  const { locale } = useLocale();
+  const isJa = locale === "ja";
   return (
     <div className={styles.luna}>
-      <p className={styles.lunaTitle}>Luna SDKs are on the way.</p>
+      <p className={styles.lunaTitle}>
+        {isJa ? "LunaのSDKは近日公開予定です。" : "Luna SDKs are on the way."}
+      </p>
       <p className={styles.lunaBody}>
-        Cortex is available today in four languages.
+        {isJa
+          ? "Cortexは現在4つの言語で利用可能です。"
+          : "Cortex is available today in four languages."}
       </p>
     </div>
   );

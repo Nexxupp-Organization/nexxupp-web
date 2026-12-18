@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { localizedMetadata } from "@/features/i18n/metadata";
 import ApiHero from "./ApiHero";
-import Footer from "@/components/Footer/Footer";
 
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata(
@@ -22,7 +21,6 @@ export default function ApiPage() {
   return (
     <main>
       <ApiHero />
-      <Footer />
     </main>
   );
 }
