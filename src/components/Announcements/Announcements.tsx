@@ -133,10 +133,18 @@ export default function Announcements({ flushTop = false }: AnnouncementsProps) 
     >
       <header className={styles.head}>
         <h2 id={headingId} className={styles.heading}>
-          {locale === "ja" ? "お知らせ" : "Announcements"}
+          {locale === "ja"
+            ? "お知らせ"
+            : locale === "zh-CN"
+              ? "公告"
+              : "Announcements"}
         </h2>
         <LocalizedLink href={`/news?tag=${TAG}`} className={styles.viewAll}>
-          {locale === "ja" ? "すべて見る" : "View all"}
+          {locale === "ja"
+            ? "すべて見る"
+            : locale === "zh-CN"
+              ? "查看全部"
+              : "View all"}
         </LocalizedLink>
       </header>
       <div className={styles.grid}>

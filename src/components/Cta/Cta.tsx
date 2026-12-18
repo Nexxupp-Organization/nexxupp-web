@@ -19,9 +19,19 @@ export default function Cta({
 }: CtaProps = {}) {
   const { locale } = useLocale();
   const resolvedTitle =
-    title ?? (locale === "ja" ? "NEXXUPPを始めよう" : "Get started with NEXXUPP");
+    title ??
+    (locale === "ja"
+      ? "NEXXUPPを始めよう"
+      : locale === "zh-CN"
+        ? "开始使用 NEXXUPP"
+        : "Get started with NEXXUPP");
   const resolvedLabel =
-    label ?? (locale === "ja" ? "ダウンロード" : "Download");
+    label ??
+    (locale === "ja"
+      ? "ダウンロード"
+      : locale === "zh-CN"
+        ? "下载"
+        : "Download");
   return (
     <section className={styles.wrap}>
       <div className={styles.cta}>

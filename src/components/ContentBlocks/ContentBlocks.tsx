@@ -197,7 +197,11 @@ function Media({
         height={height}
         title={
           str(data.caption) ??
-          (locale === "ja" ? "埋め込みコンテンツ" : "Embedded content")
+          (locale === "ja"
+            ? "埋め込みコンテンツ"
+            : locale === "zh-CN"
+              ? "嵌入内容"
+              : "Embedded content")
         }
         loading="lazy"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"

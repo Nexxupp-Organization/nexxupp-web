@@ -25,12 +25,19 @@ export default function ModeSelector({
   value,
   onChange,
   hrefs,
-  label = "API type",
+  label,
   layoutId = "api-mode-disc",
 }: ModeSelectorProps) {
   const { locale } = useLocale();
+  const resolvedLabel =
+    label ??
+    (locale === "ja"
+      ? "APIの種類"
+      : locale === "zh-CN"
+        ? "API 类型"
+        : "API type");
   return (
-    <div className={styles.pill} role="group" aria-label={label}>
+    <div className={styles.pill} role="group" aria-label={resolvedLabel}>
       {modes.map((mode, i) => {
         const content = (
           <>

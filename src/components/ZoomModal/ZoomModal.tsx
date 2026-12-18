@@ -64,7 +64,11 @@ export default function ZoomModal({
               className={styles.close}
               onClick={onClose}
               aria-label={
-                locale === "ja" ? "ズーム表示を閉じる" : "Close zoomed view"
+                locale === "ja"
+                  ? "ズーム表示を閉じる"
+                  : locale === "zh-CN"
+                    ? "关闭缩放视图"
+                    : "Close zoomed view"
               }
               whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
               whileTap={{ scale: 0.94 }}

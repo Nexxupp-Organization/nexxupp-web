@@ -60,7 +60,10 @@ export default function NewsFilter() {
   }
 
   const modes = tags
-    ? [locale === "ja" ? "すべて" : "All", ...tags.map((tag) => tag.name)]
+    ? [
+        locale === "ja" ? "すべて" : locale === "zh-CN" ? "全部" : "All",
+        ...tags.map((tag) => tag.name),
+      ]
     : [];
   const selectedIndex =
     selected && tags ? tags.findIndex((tag) => tag.id === selected.id) : -1;
@@ -72,7 +75,11 @@ export default function NewsFilter() {
         <div className={styles.skeleton} aria-hidden="true" />
       ) : tags.length === 0 ? (
         <div className={styles.noResults}>
-          {locale === "ja" ? "タグはまだありません。" : "No tags yet."}
+          {locale === "ja"
+            ? "タグはまだありません。"
+            : locale === "zh-CN"
+              ? "还没有标签。"
+              : "No tags yet."}
         </div>
       ) : (
         <div className={styles.scroller}>
@@ -80,7 +87,13 @@ export default function NewsFilter() {
             modes={modes}
             value={value}
             onChange={pick}
-            label={locale === "ja" ? "タグで絞り込む" : "Filter by tag"}
+            label={
+              locale === "ja"
+                ? "タグで絞り込む"
+                : locale === "zh-CN"
+                  ? "按标签筛选"
+                  : "Filter by tag"
+            }
             layoutId="news-filter-disc"
           />
         </div>

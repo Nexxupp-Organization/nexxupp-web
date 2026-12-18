@@ -11,7 +11,8 @@ import Footer from "@/components/Footer/Footer";
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata(
     { title: "Home \\ Nexxupp" },
-    { title: "ホーム \\ Nexxupp" }
+    { title: "ホーム \\ Nexxupp" },
+    { title: "首页 \\ Nexxupp" }
   );
 }
 
@@ -24,6 +25,7 @@ export default function Home() {
         tag="product"
         title="Product updates"
         titleJa="製品アップデート"
+        titleZh="产品更新"
         viewAllHref="/news?tag=product"
         flushTop
       />
@@ -32,6 +34,7 @@ export default function Home() {
         tag="startups"
         title="Startups"
         titleJa="スタートアップ"
+        titleZh="初创企业"
         viewAllHref="/news?tag=startups"
         flushTop
       />

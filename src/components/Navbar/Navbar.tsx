@@ -15,30 +15,40 @@ import styles from "./Navbar.module.css";
 
 const MotionLink = motion.create(Link);
 
-/** Pick the Japanese variant when the active locale is `ja`. */
-function pickLabel(locale: string, en: string, ja?: string): string {
-  return locale === "ja" && ja ? ja : en;
+/** Pick the localized variant for the active locale. */
+function pickLabel(
+  locale: string,
+  en: string,
+  ja?: string,
+  zh?: string
+): string {
+  if (locale === "ja" && ja) return ja;
+  if (locale === "zh-CN" && zh) return zh;
+  return en;
 }
 
 interface TabDef {
   label: string;
   /** Japanese label, used when the active locale is `ja`. */
   labelJa?: string;
+  /** Simplified Chinese label, used when the active locale is `zh-CN`. */
+  labelZh?: string;
   href: string;
   /** Opens a dropdown instead of navigating. */
   menu?: boolean;
 }
 
 const TABS: TabDef[] = [
-  { label: "Home", labelJa: "ホーム", href: "/" },
-  { label: "News", labelJa: "ニュース", href: "/news" },
-  { label: "Products", labelJa: "製品", href: "/cortex", menu: true },
+  { label: "Home", labelJa: "ホーム", labelZh: "首页", href: "/" },
+  { label: "News", labelJa: "ニュース", labelZh: "新闻", href: "/news" },
+  { label: "Products", labelJa: "製品", labelZh: "产品", href: "/cortex", menu: true },
 ];
 
 interface ProductDef {
   label: string;
   description: string;
   descriptionJa?: string;
+  descriptionZh?: string;
   href: string;
   /** Preview artwork; products without art fall back to an empty panel. */
   image?: string;
@@ -49,6 +59,7 @@ const PRODUCTS: ProductDef[] = [
     label: "Cortex",
     description: "The AI layer for your entire workspace",
     descriptionJa: "ワークスペース全体のためのAIレイヤー",
+    descriptionZh: "适用于整个工作区的 AI 层",
     href: "/cortex",
     image:
       "https://res.cloudinary.com/du4spgezw/image/upload/v1794828808/Braided_Steel_Brain_Sculpture_hgfhhg.png",
@@ -57,6 +68,7 @@ const PRODUCTS: ProductDef[] = [
     label: "Luna",
     description: "Coming soon",
     descriptionJa: "近日公開",
+    descriptionZh: "即将推出",
     href: "/luna",
   },
 ];
@@ -65,8 +77,10 @@ const MODES = [
   {
     label: "Search",
     labelJa: "検索",
+    labelZh: "搜索",
     placeholder: "Search news, research, and stories",
     placeholderJa: "ニュース、研究、ストーリーを検索",
+    placeholderZh: "搜索新闻、研究与故事",
     className: `${styles.modeBtn} ${styles.icSearch}`,
     icon: (
       <>
@@ -78,8 +92,10 @@ const MODES = [
   {
     label: "Search legal and policies",
     labelJa: "法務・ポリシーを検索",
+    labelZh: "搜索法律与政策",
     placeholder: "Search company legal and policy documents",
     placeholderJa: "会社の法務・ポリシー文書を検索",
+    placeholderZh: "搜索公司法律与政策文档",
     className: `${styles.modeBtn} ${styles.icImage}`,
     icon: (
       <>
@@ -91,8 +107,10 @@ const MODES = [
   {
     label: "Search videos",
     labelJa: "動画を検索",
+    labelZh: "搜索视频",
     placeholder: "Search videos, explainers, and clips",
     placeholderJa: "動画、解説、クリップを検索",
+    placeholderZh: "搜索视频、解说和短片",
     className: `${styles.modeBtn} ${styles.icVideo}`,
     icon: <path d="M3.5 2.5v11l9.5-5.5z" />,
   },
@@ -110,6 +128,7 @@ interface PreviewRow {
 interface MenuLink {
   label: string;
   labelJa?: string;
+  labelZh?: string;
   href: string;
   icon?: { letter: string; color: string };
 }
@@ -117,6 +136,7 @@ interface MenuLink {
 interface MenuGroup {
   label: string;
   labelJa?: string;
+  labelZh?: string;
   links: MenuLink[];
 }
 
@@ -133,9 +153,9 @@ const MENU_LINK_VARIANTS = {
 };
 
 const LEGAL_LINKS = [
-  { label: "Privacy Policy", labelJa: "プライバシーポリシー", href: "#" },
-  { label: "Terms of Use", labelJa: "利用規約", href: "#" },
-  { label: "Other Policies", labelJa: "その他のポリシー", href: "#" },
+  { label: "Privacy Policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", href: "#" },
+  { label: "Terms of Use", labelJa: "利用規約", labelZh: "使用条款", href: "#" },
+  { label: "Other Policies", labelJa: "その他のポリシー", labelZh: "其他政策", href: "#" },
 ] as const;
 
 function buildMenu(): MenuGroup[] {
@@ -143,16 +163,19 @@ function buildMenu(): MenuGroup[] {
     {
       label: "Product",
       labelJa: "製品",
+      labelZh: "产品",
       links: [
         {
           label: "Overview",
           labelJa: "概要",
+          labelZh: "概览",
           href: "/",
           icon: { letter: "H", color: "#7b3fe4" },
         },
         {
           label: "News",
           labelJa: "ニュース",
+          labelZh: "新闻",
           href: "/news",
           icon: { letter: "N", color: "#146ef5" },
         },
@@ -166,21 +189,23 @@ function buildMenu(): MenuGroup[] {
     {
       label: "Resources",
       labelJa: "リソース",
+      labelZh: "资源",
       links: [
-        { label: "All news", labelJa: "すべてのニュース", href: "/news" },
-        { label: "Business", labelJa: "ビジネス", href: "#" },
-        { label: "Developer", labelJa: "開発者", href: "#" },
-        { label: "Help docs", labelJa: "ヘルプドキュメント", href: "#" },
+        { label: "All news", labelJa: "すべてのニュース", labelZh: "全部新闻", href: "/news" },
+        { label: "Business", labelJa: "ビジネス", labelZh: "商业", href: "#" },
+        { label: "Developer", labelJa: "開発者", labelZh: "开发者", href: "#" },
+        { label: "Help docs", labelJa: "ヘルプドキュメント", labelZh: "帮助文档", href: "#" },
       ],
     },
     {
       label: "Company",
       labelJa: "会社",
+      labelZh: "公司",
       links: [
-        { label: "About", labelJa: "会社概要", href: "#" },
-        { label: "Support", labelJa: "サポート", href: "#" },
-        { label: "Advertise with us", labelJa: "広告掲載", href: "#" },
-        { label: "Wall of love", labelJa: "お客様の声", href: "#" },
+        { label: "About", labelJa: "会社概要", labelZh: "关于我们", href: "#" },
+        { label: "Support", labelJa: "サポート", labelZh: "支持", href: "#" },
+        { label: "Advertise with us", labelJa: "広告掲載", labelZh: "与我们合作推广", href: "#" },
+        { label: "Wall of love", labelJa: "お客様の声", labelZh: "用户评价", href: "#" },
       ],
     },
   ];
@@ -190,7 +215,9 @@ function toNewsRow(post: NewsPostSummary, locale: string): PreviewRow {
   const meta =
     locale === "ja"
       ? `${post.tag?.name ?? "タグなし"} · ${post.read_time_minutes}分`
-      : `${post.tag?.name ?? "untagged"} · ${post.read_time_minutes} min`;
+      : locale === "zh-CN"
+        ? `${post.tag?.name ?? "未分类"} · ${post.read_time_minutes} 分钟`
+        : `${post.tag?.name ?? "untagged"} · ${post.read_time_minutes} min`;
   return {
     id: post.id,
     slug: post.slug,
@@ -560,7 +587,13 @@ export default function Navbar() {
       <LocalizedLink
         className={styles.logo}
         href="/"
-        aria-label="Nexxupp home"
+        aria-label={
+          locale === "ja"
+            ? "Nexxupp ホーム"
+            : locale === "zh-CN"
+              ? "Nexxupp 首页"
+              : "Nexxupp home"
+        }
         onClick={() => setMenuOpen(false)}
       >
         <Image
@@ -574,8 +607,12 @@ export default function Navbar() {
 
       <div className={styles.tabs}>
         {TABS.map((tab, i) => {
-          const tabLabel =
-            locale === "ja" && tab.labelJa ? tab.labelJa : tab.label;
+          const tabLabel = pickLabel(
+            locale,
+            tab.label,
+            tab.labelJa,
+            tab.labelZh
+          );
           if (tab.menu) {
             return (
               <div
@@ -642,7 +679,8 @@ export default function Navbar() {
                                 {pickLabel(
                                   locale,
                                   product.description,
-                                  product.descriptionJa
+                                  product.descriptionJa,
+                                  product.descriptionZh
                                 )}
                               </span>
                             </span>
@@ -696,14 +734,20 @@ export default function Navbar() {
         <div
           className={styles.pill}
           role="group"
-          aria-label={locale === "ja" ? "検索タイプ" : "Search type"}
+          aria-label={
+            locale === "ja"
+              ? "検索タイプ"
+              : locale === "zh-CN"
+                ? "搜索类型"
+                : "Search type"
+          }
         >
           {MODES.map((mode, i) => (
             <motion.button
               key={mode.label}
               type="button"
               className={mode.className}
-              aria-label={pickLabel(locale, mode.label, mode.labelJa)}
+              aria-label={pickLabel(locale, mode.label, mode.labelJa, mode.labelZh)}
               aria-pressed={i === active}
               onClick={() => {
                 setActive(i);
@@ -742,9 +786,12 @@ export default function Navbar() {
           placeholder={pickLabel(
             locale,
             MODES[active].placeholder,
-            MODES[active].placeholderJa
+            MODES[active].placeholderJa,
+            MODES[active].placeholderZh
           )}
-          aria-label={locale === "ja" ? "検索" : "Search"}
+          aria-label={
+            locale === "ja" ? "検索" : locale === "zh-CN" ? "搜索" : "Search"
+          }
           autoComplete="off"
           onChange={(e) => {
             setQuery(e.target.value);
@@ -780,7 +827,13 @@ export default function Navbar() {
             <motion.div
               className={styles.results}
               role="listbox"
-              aria-label={locale === "ja" ? "検索結果" : "Search results"}
+              aria-label={
+                locale === "ja"
+                  ? "検索結果"
+                  : locale === "zh-CN"
+                    ? "搜索结果"
+                    : "Search results"
+              }
               aria-busy={searching || latestLoading}
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
@@ -792,10 +845,14 @@ export default function Navbar() {
                   {active === 1
                     ? locale === "ja"
                       ? "法務・ポリシー検索はまだ利用できません。"
-                      : "Legal and policy search isn\u2019t available yet."
+                      : locale === "zh-CN"
+                        ? "法律与政策搜索暂不可用。"
+                        : "Legal and policy search isn\u2019t available yet."
                     : locale === "ja"
                       ? "動画検索はまだ利用できません。"
-                      : "Video search isn\u2019t available yet."}
+                      : locale === "zh-CN"
+                        ? "视频搜索暂不可用。"
+                        : "Video search isn\u2019t available yet."}
                 </div>
               ) : trimmedQuery === "" ? (
                 displayed.length === 0 ? <SkeletonRows count={4} /> : null
@@ -803,7 +860,9 @@ export default function Navbar() {
                 <div className={styles.noResults}>
                   {locale === "ja"
                     ? "現在検索を利用できません。もう一度お試しください。"
-                    : "Search is unavailable right now. Try again."}
+                    : locale === "zh-CN"
+                      ? "搜索当前不可用，请稍后重试。"
+                      : "Search is unavailable right now. Try again."}
                 </div>
               ) : displayed.length === 0 ? (
                 searching ? (
@@ -812,7 +871,9 @@ export default function Navbar() {
                   <div className={styles.noResults}>
                     {locale === "ja"
                       ? `「${query.trim()}」の結果はありません`
-                      : `No results for \u201c${query.trim()}\u201d`}
+                      : locale === "zh-CN"
+                        ? `没有找到“${query.trim()}”的结果`
+                        : `No results for \u201c${query.trim()}\u201d`}
                   </div>
                 )
               ) : null}
@@ -858,7 +919,11 @@ export default function Navbar() {
               {productRows !== null && (
                   <div className={styles.railSection}>
                     <div className={styles.railTitle}>
-                      {locale === "ja" ? "製品" : "Products"}
+                      {locale === "ja"
+                        ? "製品"
+                        : locale === "zh-CN"
+                          ? "产品"
+                          : "Products"}
                     </div>
                     {productRows.length === 0 ? (
                       <div className={styles.rail} aria-hidden="true" {...railDrag}>
@@ -912,7 +977,13 @@ export default function Navbar() {
         {/* eslint-disable-next-line @next/next/no-img-element -- random redirect */}
         <img
           src="/api/avatar"
-          alt={locale === "ja" ? "プロフィール" : "Profile"}
+          alt={
+            locale === "ja"
+              ? "プロフィール"
+              : locale === "zh-CN"
+                ? "个人资料"
+                : "Profile"
+          }
           className={styles.toggle}
         />
       </div>
@@ -921,6 +992,10 @@ export default function Navbar() {
         {locale === "ja" ? (
           <span>
             <b>Cortex</b>を試す
+          </span>
+        ) : locale === "zh-CN" ? (
+          <span>
+            体验<b>Cortex</b>
           </span>
         ) : (
           <>
@@ -937,9 +1012,13 @@ export default function Navbar() {
             ? menuOpen
               ? "メニューを閉じる"
               : "メニューを開く"
-            : menuOpen
-              ? "Close menu"
-              : "Open menu"
+            : locale === "zh-CN"
+              ? menuOpen
+                ? "关闭菜单"
+                : "打开菜单"
+              : menuOpen
+                ? "Close menu"
+                : "Open menu"
         }
         aria-expanded={menuOpen}
         aria-controls="site-menu"
@@ -970,7 +1049,13 @@ export default function Navbar() {
             id="site-menu"
             ref={menuRef}
             className={styles.menuDropdown}
-            aria-label={locale === "ja" ? "サイトメニュー" : "Site menu"}
+            aria-label={
+              locale === "ja"
+                ? "サイトメニュー"
+                : locale === "zh-CN"
+                  ? "网站菜单"
+                  : "Site menu"
+            }
             variants={reduceMotion ? undefined : MENU_PANEL_VARIANTS}
             initial={reduceMotion ? false : "hidden"}
             animate={reduceMotion ? undefined : "visible"}
@@ -981,7 +1066,7 @@ export default function Navbar() {
               {menu.map((group) => (
                 <div key={group.label} className={styles.menuCol}>
                   <h3 className={styles.menuColTitle}>
-                    {pickLabel(locale, group.label, group.labelJa)}
+                    {pickLabel(locale, group.label, group.labelJa, group.labelZh)}
                   </h3>
                   <ul className={styles.menuColList}>
                     {group.links.map((link) => (
@@ -1007,7 +1092,12 @@ export default function Navbar() {
                                 {link.icon.letter}
                               </span>
                             )}
-                            {pickLabel(locale, link.label, link.labelJa)}
+                            {pickLabel(
+                              locale,
+                              link.label,
+                              link.labelJa,
+                              link.labelZh
+                            )}
                           </span>
                         </MotionLink>
                       </li>
@@ -1021,7 +1111,9 @@ export default function Navbar() {
                         aria-label={
                           locale === "ja"
                             ? "NexxuppのInstagram"
-                            : "Nexxupp on Instagram"
+                            : locale === "zh-CN"
+                              ? "Nexxupp 的 Instagram"
+                              : "Nexxupp on Instagram"
                         }
                         whileHover={reduceMotion ? undefined : { color: "#fff" }}
                         transition={{ duration: 0.15 }}
@@ -1044,7 +1136,11 @@ export default function Navbar() {
                         className={styles.menuSocial}
                         href="#"
                         aria-label={
-                          locale === "ja" ? "NexxuppのX" : "Nexxupp on X"
+                          locale === "ja"
+                            ? "NexxuppのX"
+                            : locale === "zh-CN"
+                              ? "Nexxupp 的 X"
+                              : "Nexxupp on X"
                         }
                         whileHover={reduceMotion ? undefined : { color: "#fff" }}
                         transition={{ duration: 0.15 }}
@@ -1074,7 +1170,13 @@ export default function Navbar() {
               </div>
               <nav
                 className={styles.menuFootNav}
-                aria-label={locale === "ja" ? "法的情報" : "Legal"}
+                aria-label={
+                  locale === "ja"
+                    ? "法的情報"
+                    : locale === "zh-CN"
+                      ? "法律信息"
+                      : "Legal"
+                }
               >
                 {LEGAL_LINKS.map((link) => (
                   <motion.a
@@ -1084,7 +1186,7 @@ export default function Navbar() {
                     whileHover={reduceMotion ? undefined : { color: "#fff" }}
                     transition={{ duration: 0.15 }}
                   >
-                    {pickLabel(locale, link.label, link.labelJa)}
+                    {pickLabel(locale, link.label, link.labelJa, link.labelZh)}
                   </motion.a>
                 ))}
               </nav>

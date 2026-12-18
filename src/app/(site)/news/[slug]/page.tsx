@@ -102,11 +102,14 @@ function formatDate(iso: string | null, locale: string): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString(locale === "ja" ? "ja-JP" : "en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  return d.toLocaleDateString(
+    locale === "ja" ? "ja-JP" : locale === "zh-CN" ? "zh-CN" : "en-US",
+    {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }
+  );
 }
 
 /** Uppercase the first character only (tag names arrive lowercase). */
@@ -135,7 +138,9 @@ export async function generateMetadata({
       title:
         locale === "ja"
           ? "記事が見つかりません \\ Nexxupp"
-          : "Post not found \\ Nexxupp",
+          : locale === "zh-CN"
+            ? "找不到文章 \\ Nexxupp"
+            : "Post not found \\ Nexxupp",
     };
   }
   const title = `${post.seo_title || post.title} \\ Nexxupp`;
@@ -158,10 +163,15 @@ export default async function NewsPostPage({
   const post = await resolvePost(slug, locale).catch(() => null);
   if (!post) notFound();
   const isJa = locale === "ja";
+  const isZh = locale === "zh-CN";
 
   const published = formatDate(post.published_at, locale);
   const minRead = (minutes: number) =>
-    isJa ? `${minutes}分で読了` : `${minutes} min read`;
+    isJa
+      ? `${minutes}分で読了`
+      : isZh
+        ? `${minutes} 分钟阅读`
+        : `${minutes} min read`;
   const meta = [
     published,
     post.tag ? capitalize(post.tag.name) : null,
@@ -188,7 +198,11 @@ export default async function NewsPostPage({
               <div className={styles.audioHead}>
                 <span className={styles.audioTitle}>
                   {post.audio.title ||
-                    (isJa ? "この記事を聴く" : "Listen to this article")}
+                    (isJa
+                      ? "この記事を聴く"
+                      : isZh
+                        ? "收听本文"
+                        : "Listen to this article")}
                 </span>
                 {audioDuration && (
                   <span className={styles.audioDuration}>{audioDuration}</span>
@@ -223,13 +237,21 @@ export default async function NewsPostPage({
       {post.content_blocks && post.content_blocks.length > 0 && (
         <section
           className={styles.blocksSection}
-          aria-label={isJa ? "チャートとデータ" : "Charts and data"}
+          aria-label={
+            isJa
+              ? "チャートとデータ"
+              : isZh
+                ? "图表与数据"
+                : "Charts and data"
+          }
         >
           {post.content_blocks_fallback && (
             <p className={styles.blocksFallback}>
               {isJa
                 ? "以下のチャートと表は英語で表示されています。"
-                : "Charts and tables below are shown in English."}
+                : isZh
+                  ? "以下图表与表格以英文显示。"
+                  : "Charts and tables below are shown in English."}
             </p>
           )}
           <ContentBlocks blocks={post.content_blocks} locale={locale} />
@@ -243,7 +265,11 @@ export default async function NewsPostPage({
               ? post.tag?.name
                 ? `${capitalize(post.tag.name)}のその他の記事`
                 : "その他のストーリー"
-              : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
+              : isZh
+                ? post.tag?.name
+                  ? `${capitalize(post.tag.name)}的相关文章`
+                  : "更多文章"
+                : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
           </h2>
           <div className={styles.grid}>
             {related.map((rel) => {

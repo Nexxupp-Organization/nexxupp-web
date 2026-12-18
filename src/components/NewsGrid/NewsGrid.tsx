@@ -128,7 +128,9 @@ export default function NewsGrid() {
   return (
     <section className={styles.section}>
       <div className={styles.head}>
-        <h2>{locale === "ja" ? "最新" : "Latest"}</h2>
+        <h2>
+          {locale === "ja" ? "最新" : locale === "zh-CN" ? "最新" : "Latest"}
+        </h2>
       </div>
       <div className={styles.grid}>
         {feature ? (

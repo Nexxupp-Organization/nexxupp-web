@@ -11,13 +11,15 @@ import { NewsPageProvider } from "@/features/news/NewsPageContext";
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata(
     { title: "News \\ Nexxupp" },
-    { title: "ニュース \\ Nexxupp" }
+    { title: "ニュース \\ Nexxupp" },
+    { title: "新闻 \\ Nexxupp" }
   );
 }
 
 export default async function NewsPage() {
   const locale = await getServerLocale();
   const isJa = locale === "ja";
+  const isZh = locale === "zh-CN";
   return (
     <main>
       <NewsPageProvider>
@@ -31,17 +33,27 @@ export default async function NewsPage() {
                   <br key="break" />,
                   "Nexxuppチームから",
                 ]
-              : [
-                  "Latest news & product updates",
-                  <br key="break" />,
-                  "from the Nexxupp team",
-                ]
+              : isZh
+                ? [
+                    "最新新闻与产品动态",
+                    <br key="break" />,
+                    "来自 Nexxupp 团队",
+                  ]
+                : [
+                    "Latest news & product updates",
+                    <br key="break" />,
+                    "from the Nexxupp team",
+                  ]
           }
           subtitle={
             isJa ? (
               <>
                 私たちの歩みのあらゆるステップについて、お知らせやリリース、
                 インサイトをお届けします。
+              </>
+            ) : isZh ? (
+              <>
+                我们分享公告、发布与洞察，让你随时了解我们旅程的每一步。
               </>
             ) : (
               <>

@@ -180,7 +180,9 @@ export default function LanguageSelector({
           data-language-popup={portal ? "" : undefined}
           style={portal ? portalPos ?? undefined : undefined}
           role="listbox"
-          aria-label={locale === "ja" ? "言語" : "Language"}
+          aria-label={
+            locale === "ja" ? "言語" : locale === "zh-CN" ? "语言" : "Language"
+          }
           initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduce ? undefined : { opacity: 0, y: 6, scale: 0.98 }}
@@ -235,7 +237,9 @@ export default function LanguageSelector({
         aria-label={
           locale === "ja"
             ? `言語を変更、現在: ${current.label}`
-            : `Change language, current: ${current.label}`
+            : locale === "zh-CN"
+              ? `更改语言，当前：${current.label}`
+              : `Change language, current: ${current.label}`
         }
         onClick={toggleOpen}
         whileHover={reduce ? undefined : { backgroundColor: "#151515" }}

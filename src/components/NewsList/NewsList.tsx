@@ -18,13 +18,19 @@ export default function NewsList() {
     ? heroPost
       ? locale === "ja"
         ? `「${selected.name}」のストーリーはこれで全部です。`
-        : `That’s all the stories tagged “${selected.name}” for now.`
+        : locale === "zh-CN"
+          ? `“${selected.name}”标签下的文章就是这些了。`
+          : `That’s all the stories tagged “${selected.name}” for now.`
       : locale === "ja"
         ? `「${selected.name}」のストーリーはまだありません。`
-        : `No stories tagged “${selected.name}” yet.`
+        : locale === "zh-CN"
+          ? `“${selected.name}”标签下还没有文章。`
+          : `No stories tagged “${selected.name}” yet.`
     : locale === "ja"
       ? "ストーリーはこれ以上ありません。"
-      : "No more stories yet.";
+      : locale === "zh-CN"
+        ? "暂时没有更多文章了。"
+        : "No more stories yet.";
 
   return (
     <section className={styles.section} aria-labelledby={headingId}>
@@ -34,6 +40,8 @@ export default function NewsList() {
             <span className={styles.tagName}>{selected.name}</span>
           ) : locale === "ja" ? (
             "すべてのストーリー"
+          ) : locale === "zh-CN" ? (
+            "全部文章"
           ) : (
             "All stories"
           )}
@@ -78,10 +86,14 @@ export default function NewsList() {
             {loadingMore
               ? locale === "ja"
                 ? "読み込み中…"
-                : "Loading…"
+                : locale === "zh-CN"
+                  ? "加载中…"
+                  : "Loading…"
               : locale === "ja"
                 ? "もっと見る"
-                : "View more"}
+                : locale === "zh-CN"
+                  ? "查看更多"
+                  : "View more"}
           </motion.button>
         </div>
       )}

@@ -3,6 +3,7 @@
 :root {
   /* One type system for the marketing pages. */
   --site-font: var(--font-inter), "Inter", "Noto Sans CJK JP", "Noto Sans JP",
+    "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
     "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --site-text-sm: 0.8125rem; /* 13px */
@@ -11,6 +12,13 @@
   --site-text-display: clamp(2.15rem, 4.5vw, 2.55rem);
   /* Vertical rhythm between stacked marketing sections. */
   --site-section-gap: clamp(80px, 9vw, 128px);
+}
+
+/* Prefer Simplified Chinese glyph forms when the site is in zh-CN. */
+html[lang="zh-CN"] {
+  --site-font: var(--font-inter), "Inter", "Noto Sans CJK SC", "Noto Sans SC",
+    "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 html,

@@ -14,8 +14,10 @@ const MODES = ["Cortex", "Luna"];
 const COPY: {
   headline: ReactNode;
   headlineJa: ReactNode;
+  headlineZh: ReactNode;
   subtitle: string;
   subtitleJa: string;
+  subtitleZh: string;
 }[] = [
   {
     headline: (
@@ -31,16 +33,27 @@ const COPY: {
         で構築する
       </span>
     ),
+    headlineZh: (
+      <span key="cortex-headline-zh">
+        使用持久学习系统
+        <LocalizedLink href="/cortex">Cortex</LocalizedLink>
+        构建
+      </span>
+    ),
     subtitle:
       "Memory that learns as you work and retrieves exactly what you need, when you need it.",
     subtitleJa:
       "働くほどに学習する記憶が、必要なときに必要な情報を正確に引き出します。",
+    subtitleZh:
+      "随着工作不断学习的记忆，在需要时准确检索你需要的内容。",
   },
   {
     headline: <span key="luna-headline">Build with Luna</span>,
     headlineJa: <span key="luna-headline-ja">Lunaで構築する</span>,
+    headlineZh: <span key="luna-headline-zh">使用 Luna 构建</span>,
     subtitle: "Luna is on the way.",
     subtitleJa: "Lunaは近日公開予定です。",
+    subtitleZh: "Luna 即将推出。",
   },
 ];
 
@@ -148,8 +161,14 @@ func main() {
 function CopyButton({ value, label }: { value: string; label: string }) {
   const { locale } = useLocale();
   const [copied, setCopied] = useState(false);
-  const copiedText = locale === "ja" ? "コピーしました" : "Copied";
-  const copyText = locale === "ja" ? "コピー" : "Copy";
+  const copiedText =
+    locale === "ja"
+      ? "コピーしました"
+      : locale === "zh-CN"
+        ? "已复制"
+        : "Copied";
+  const copyText =
+    locale === "ja" ? "コピー" : locale === "zh-CN" ? "复制" : "Copy";
 
   return (
     <motion.button
@@ -175,6 +194,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 function SdkPanel() {
   const { locale } = useLocale();
   const isJa = locale === "ja";
+  const isZh = locale === "zh-CN";
   const [active, setActive] = useState(0);
   const sdk = SDKS[active];
 
@@ -184,7 +204,9 @@ function SdkPanel() {
         <div
           className={styles.railPill}
           role="tablist"
-          aria-label={isJa ? "SDKの言語" : "SDK language"}
+          aria-label={
+            isJa ? "SDKの言語" : isZh ? "SDK 语言" : "SDK language"
+          }
           aria-orientation="vertical"
         >
           {SDKS.map((item, i) => (
@@ -217,12 +239,16 @@ function SdkPanel() {
         <div className={styles.install}>
           <div className={styles.codeHead}>
             <span className={styles.headerLabel}>
-              {isJa ? "ターミナル" : "Terminal"}
+              {isJa ? "ターミナル" : isZh ? "终端" : "Terminal"}
             </span>
             <CopyButton
               value={`${sdk.manager} ${sdk.pkg}`}
               label={
-                isJa ? "インストールコマンドをコピー" : "Copy install command"
+                isJa
+                  ? "インストールコマンドをコピー"
+                  : isZh
+                    ? "复制安装命令"
+                    : "Copy install command"
               }
             />
           </div>
@@ -242,7 +268,13 @@ function SdkPanel() {
             <span className={styles.headerLabel}>{sdk.file}</span>
             <CopyButton
               value={sdk.code}
-              label={isJa ? "サンプルコードをコピー" : "Copy example code"}
+              label={
+                isJa
+                  ? "サンプルコードをコピー"
+                  : isZh
+                    ? "复制示例代码"
+                    : "Copy example code"
+              }
             />
           </div>
           <div className={styles.code}>
@@ -284,6 +316,7 @@ function SdkPanel() {
 export default function ApiHero() {
   const { locale } = useLocale();
   const isJa = locale === "ja";
+  const isZh = locale === "zh-CN";
   const [active, setActive] = useState(0);
   const copy = COPY[active];
 
@@ -293,8 +326,16 @@ export default function ApiHero() {
         aboveHeader={
           <ModeSelector modes={MODES} value={active} onChange={setActive} />
         }
-        titleLines={[isJa ? copy.headlineJa : copy.headline]}
-        subtitle={isJa ? copy.subtitleJa : copy.subtitle}
+        titleLines={[
+          isJa ? copy.headlineJa : isZh ? copy.headlineZh : copy.headline,
+        ]}
+        subtitle={
+          isJa
+            ? copy.subtitleJa
+            : isZh
+              ? copy.subtitleZh
+              : copy.subtitle
+        }
         media={active === 0 ? <SdkPanel /> : <LunaPanel />}
         panelAuto={active === 0}
       />
@@ -305,15 +346,22 @@ export default function ApiHero() {
 function LunaPanel() {
   const { locale } = useLocale();
   const isJa = locale === "ja";
+  const isZh = locale === "zh-CN";
   return (
     <div className={styles.luna}>
       <p className={styles.lunaTitle}>
-        {isJa ? "LunaのSDKは近日公開予定です。" : "Luna SDKs are on the way."}
+        {isJa
+          ? "LunaのSDKは近日公開予定です。"
+          : isZh
+            ? "Luna SDK 即将推出。"
+            : "Luna SDKs are on the way."}
       </p>
       <p className={styles.lunaBody}>
         {isJa
           ? "Cortexは現在4つの言語で利用可能です。"
-          : "Cortex is available today in four languages."}
+          : isZh
+            ? "Cortex 目前已支持四种语言。"
+            : "Cortex is available today in four languages."}
       </p>
     </div>
   );

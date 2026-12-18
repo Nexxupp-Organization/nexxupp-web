@@ -4,7 +4,8 @@ import { localizedMetadata } from "@/features/i18n/metadata";
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata(
     { title: "Contact \\ Nexxupp" },
-    { title: "お問い合わせ \\ Nexxupp" }
+    { title: "お問い合わせ \\ Nexxupp" },
+    { title: "联系我们 \\ Nexxupp" }
   );
 }
 
