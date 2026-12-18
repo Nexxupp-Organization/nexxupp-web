@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -86,3 +86,11 @@ That is not cleanup. It is a separate decision requiring explicit human approval
 # Animation Rules (always applies)
 
 For any kind of animation in this project — entrance/exit, hover, scroll, layout, gestures, page transitions — always use Framer Motion (`framer-motion` package, already installed). Do not hand-roll animations with raw CSS transitions/keyframes, `setTimeout`/`requestAnimationFrame` loops, or other animation libraries, unless Framer Motion provably cannot do it (then flag it and ask first).
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

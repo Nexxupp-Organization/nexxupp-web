@@ -1,3 +1,4 @@
+import Image from "next/image";
 import styles from "./HeroImage.module.css";
 
 const DEFAULT_SRC =
@@ -22,11 +23,14 @@ export default function HeroImage({
 }: HeroImageProps) {
   return (
     <>
-      <img
+      <Image
         className={styles.image}
         src={src}
         alt=""
         aria-hidden="true"
+        fill
+        priority
+        sizes="100vw"
       />
       {overlay && (
         <>

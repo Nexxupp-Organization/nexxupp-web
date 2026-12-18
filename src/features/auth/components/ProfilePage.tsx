@@ -429,27 +429,46 @@ export default function ProfilePage({
                             onChange={(e) => stageAvatar(e.target.files?.[0])}
                           />
                           <div className={styles.avatarActions}>
-                            <button
-                              type="button"
-                              className={styles.secondary}
-                              disabled={avatarBusy}
-                              onClick={() => fileRef.current?.click()}
-                            >
-                              {avatarBusy
-                                ? "Uploading…"
-                                : profile?.avatar_url
-                                  ? "Change picture"
-                                  : "Upload picture"}
-                            </button>
-                            {profile?.avatar_url && (
-                              <button
-                                type="button"
-                                className={styles.ghostDanger}
-                                disabled={avatarBusy}
-                                onClick={() => void removeAvatar()}
-                              >
-                                Remove
-                              </button>
+                            {pendingAvatar ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className={styles.secondary}
+                                  disabled={avatarBusy}
+                                  onClick={() => void confirmAvatar()}
+                                >
+                                  {avatarBusy ? "Uploading…" : "Save picture"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.ghostDanger}
+                                  disabled={avatarBusy}
+                                  onClick={discardAvatar}
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  className={styles.secondary}
+                                  disabled={avatarBusy}
+                                  onClick={() => fileRef.current?.click()}
+                                >
+                                  Upload picture
+                                </button>
+                                {profile?.avatar_url && (
+                                  <button
+                                    type="button"
+                                    className={styles.ghostDanger}
+                                    disabled={avatarBusy}
+                                    onClick={() => void removeAvatar()}
+                                  >
+                                    Remove
+                                  </button>
+                                )}
+                              </>
                             )}
                           </div>
                           <p className={styles.hint}>
