@@ -1,0 +1,254 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import http from "node:http";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const APP_PORT = Number(process.env.TEST_PORT ?? 4310);
+const API_PORT = Number(process.env.TEST_API_PORT ?? 8080);
+const BASE_URL = `http://127.0.0.1:${APP_PORT}`;
+
+const tag = { id: "t1", name: "Build", slug: "build" };
+
+function postSummary(i) {
+  return {
+    id: `p${i}`,
+    title: `Mock story ${i}`,
+    slug: `mock-story-${i}`,
+    excerpt: `Excerpt for story ${i}`,
+    cover_image: null,
+    og_image: null,
+    tag,
+    read_time_minutes: 3,
+    status: "published",
+    canonical_url: null,
+    meta_robots: null,
+    published_at: "2026-01-01T00:00:00Z",
+    created_at: "2026-01-01T00:00:00Z",
+    locale: "en",
+    locale_fallback: false,
+  };
+}
+
+const posts = [postSummary(1), postSummary(2), postSummary(3)];
+
+function postDetail(i) {
+  return {
+    ...postSummary(i),
+    content: `# Mock story ${i}\n\nThis is the smoke-test article body.`,
+    seo_title: null,
+    seo_description: null,
+    structured_data: null,
+    content_blocks: [],
+    content_blocks_locale: "en",
+    content_blocks_fallback: false,
+    audio: null,
+  };
+}
+
+function pageBody(page = 1, perPage = 20) {
+  const start = (page - 1) * perPage;
+  return {
+    posts: posts.slice(start, start + perPage),
+    total: posts.length,
+    page,
+    per_page: perPage,
+    total_pages: Math.max(1, Math.ceil(posts.length / perPage)),
+  };
+}
+
+function startMockApi() {
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url ?? "/", `http://127.0.0.1:${API_PORT}`);
+    res.setHeader("Content-Type", "application/json");
+    let body = null;
+
+    if (url.pathname === "/news/home") {
+      body = {
+        slots: [1, 2, 3, 4, 5, 6].map((slot) => ({
+          slot,
+          post: posts[slot - 1] ?? null,
+          pinned: slot === 1,
+        })),
+        total_with_cover: posts.length,
+      };
+    } else if (url.pathname === "/news/tags") {
+      body = [tag];
+    } else if (url.pathname === "/news/posts") {
+      body = pageBody(
+        Number(url.searchParams.get("page") ?? 1),
+        Number(url.searchParams.get("per_page") ?? 20)
+      );
+    } else if (url.pathname.startsWith("/news/tags/") && url.pathname.endsWith("/posts")) {
+      body = pageBody(
+        Number(url.searchParams.get("page") ?? 1),
+        Number(url.searchParams.get("per_page") ?? 20)
+      );
+    } else if (url.pathname.startsWith("/news/posts/") && url.pathname.endsWith("/blocks")) {
+      body = {
+        post_id: "p1",
+        locale: "en",
+        locale_fallback: false,
+        blocks: [],
+      };
+    } else if (url.pathname.startsWith("/news/posts/")) {
+      const slug = decodeURIComponent(url.pathname.slice("/news/posts/".length));
+      const index = Number(slug.replace("mock-story-", ""));
+      body = Number.isInteger(index) && index > 0 ? postDetail(index) : null;
+    }
+
+    if (body === null) {
+      res.statusCode = 404;
+      res.end(JSON.stringify({ error: "not found" }));
+      return;
+    }
+    res.end(JSON.stringify(body));
+  });
+
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(API_PORT, "127.0.0.1", () => resolve(server));
+  });
+}
+
+function startNextServer() {
+  const child = spawn(
+    process.execPath,
+    [
+      path.join(ROOT, "node_modules/next/dist/bin/next"),
+      "start",
+      "-p",
+      String(APP_PORT),
+    ],
+    {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        NEXT_TELEMETRY_DISABLED: "1",
+        NEXT_PUBLIC_API_URL: `http://127.0.0.1:${API_PORT}`,
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    }
+  );
+  let output = "";
+  child.stdout.on("data", (chunk) => (output += chunk));
+  child.stderr.on("data", (chunk) => (output += chunk));
+  return { child, getOutput: () => output };
+}
+
+async function waitForServer(url, getOutput = () => "", timeoutMs = 45_000) {
+  const deadline = Date.now() + timeoutMs;
+  let lastError;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return;
+      lastError = new Error(`HTTP ${res.status}`);
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+  throw new Error(
+    `Server did not become ready at ${url}: ${lastError}\n${getOutput()}`
+  );
+}
+
+async function get(pathname) {
+  const res = await fetch(`${BASE_URL}${pathname}`, { redirect: "follow" });
+  return { res, html: await res.text() };
+}
+
+let apiServer;
+let nextProcess;
+
+before(async () => {
+  apiServer = await startMockApi();
+  const started = startNextServer();
+  nextProcess = started.child;
+  await waitForServer(`${BASE_URL}/api/health`, started.getOutput);
+});
+
+after(async () => {
+  if (nextProcess && !nextProcess.killed) {
+    nextProcess.kill("SIGTERM");
+  }
+  if (apiServer) {
+    await new Promise((resolve) => apiServer.close(resolve));
+  }
+});
+
+test("health endpoint reports ok without caching", async () => {
+  const res = await fetch(`${BASE_URL}/api/health`);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("cache-control") ?? "", /no-store/);
+  const body = await res.json();
+  assert.equal(body.status, "ok");
+  assert.equal(typeof body.uptime, "number");
+});
+
+test("security headers and powered-by removal are applied", async () => {
+  const { res } = await get("/");
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(res.headers.get("x-frame-options"), "DENY");
+  assert.equal(res.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+  assert.match(res.headers.get("strict-transport-security") ?? "", /max-age=/);
+  assert.match(
+    res.headers.get("content-security-policy") ?? "",
+    /frame-ancestors 'none'/
+  );
+  assert.equal(res.headers.get("x-powered-by"), null);
+});
+
+test("localized routes render their language", async () => {
+  const english = await get("/");
+  assert.equal(english.res.status, 200);
+  assert.match(english.html, /<html[^>]*lang="en"/);
+  assert.match(english.html, /<title>Home \\ Nexxupp<\/title>/);
+
+  const japanese = await get("/ja");
+  assert.equal(japanese.res.status, 200);
+  assert.match(japanese.html, /<html[^>]*lang="ja"/);
+  assert.match(japanese.html, /<title>ホーム \\ Nexxupp<\/title>/);
+
+  const chinese = await get("/zh-CN");
+  assert.equal(chinese.res.status, 200);
+  assert.match(chinese.html, /<html[^>]*lang="zh-CN"/);
+  assert.match(chinese.html, /<title>首页 \\ Nexxupp<\/title>/);
+});
+
+test("hero pages render localized copy", async () => {
+  const cases = [
+    ["/zh-CN/news", /<title>新闻 \\ Nexxupp<\/title>/, /最新新闻与产品动态/],
+    ["/zh-CN/cortex/companion", /拥有持久记忆与受控进化能力的智能助手/],
+    ["/zh-CN/careers", /<title>招聘 \\ Nexxupp<\/title>/, /打造有意义的 AI/],
+    ["/zh-CN/careers/jobs", /<title>职位 \\ Nexxupp<\/title>/, /在 Nexxupp 的职业发展/],
+    ["/zh-CN/api", /使用持久学习系统/, /终端/],
+    ["/zh-CN/company", /<title>公司简介 \\ Nexxupp<\/title>/],
+    ["/zh-CN/contact", /<title>联系我们 \\ Nexxupp<\/title>/],
+  ];
+
+  for (const [pathname, ...patterns] of cases) {
+    const { res, html } = await get(pathname);
+    assert.equal(res.status, 200, `${pathname} should return 200`);
+    for (const pattern of patterns) {
+      assert.match(html, pattern, `${pathname} should match ${pattern}`);
+    }
+  }
+});
+
+test("news article renders localized chrome and content from the API", async () => {
+  const { res, html } = await get("/zh-CN/news/mock-story-1");
+  assert.equal(res.status, 200);
+  assert.match(html, /Mock story 1/);
+  assert.match(html, /3 分钟阅读/);
+  assert.match(html, /相关文章/);
+
+  const english = await get("/news/mock-story-1");
+  assert.equal(english.res.status, 200);
+  assert.match(english.html, /3 min read/);
+  assert.match(english.html, /More in Build/);
+});

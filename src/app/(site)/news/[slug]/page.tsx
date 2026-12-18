@@ -219,6 +219,7 @@ export default async function NewsPostPage({
         )}
         {post.cover_image && (
           <div className={styles.coverWrap}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Cover images are backend-provided URLs from arbitrary hosts. */}
             <img className={styles.cover} src={post.cover_image} alt="" />
           </div>
         )}
@@ -285,6 +286,7 @@ export default async function NewsPostPage({
                 >
                   <div className={styles.thumbWrapper}>
                     {rel.cover_image ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- Cover images are backend-provided URLs from arbitrary hosts.
                       <img
                         className={styles.thumbImg}
                         src={rel.cover_image}

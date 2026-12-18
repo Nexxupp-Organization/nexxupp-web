@@ -266,6 +266,7 @@ export function SecuritySection() {
     setBusy(true);
     try {
       await logoutAllSessions({ password });
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Full reload clears in-memory session state.
       window.location.href = "/";
     } catch (err: unknown) {
       setNotice(errMsg(err));
@@ -419,6 +420,7 @@ function MfaBlock({ onNotice }: { onNotice: (m: string) => void }) {
       {!enabled && setup && (
         <>
           {setup.qr_code && (
+            // eslint-disable-next-line @next/next/no-img-element -- MFA QR code is an inline data URL.
             <img
               src={`data:image/png;base64,${setup.qr_code}`}
               alt="Authenticator QR code"
@@ -552,6 +554,7 @@ export function DangerSection() {
       return;
     try {
       await deleteAccount({ password });
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Full reload clears in-memory session state.
       window.location.href = "/";
     } catch (err: unknown) {
       setNotice(errMsg(err));
