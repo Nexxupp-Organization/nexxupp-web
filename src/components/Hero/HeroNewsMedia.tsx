@@ -28,8 +28,12 @@ export default function HeroNewsMedia() {
     return (
       <div className={styles.empty}>
         {selected
-          ? `No stories tagged “${selected.name}” yet.`
-          : "No stories yet."}
+          ? locale === "ja"
+            ? `「${selected.name}」のストーリーはまだありません。`
+            : `No stories tagged “${selected.name}” yet.`
+          : locale === "ja"
+            ? "ストーリーはまだありません。"
+            : "No stories yet."}
       </div>
     );
   }

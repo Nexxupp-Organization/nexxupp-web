@@ -1,15 +1,17 @@
 "use client";
 
 import ModeSelector from "@/components/ModeSelector/ModeSelector";
+import { useLocale } from "@/features/i18n/useLocale";
 import { CORTEX_MODES, cortexModeHref } from "./modes";
 
 export default function CortexModeToggle({ active }: { active: number }) {
+  const { locale } = useLocale();
   return (
     <ModeSelector
       modes={CORTEX_MODES.map((mode) => mode.label)}
       hrefs={CORTEX_MODES.map((mode) => cortexModeHref(mode.slug))}
       value={active}
-      label="Cortex product"
+      label={locale === "ja" ? "Cortex製品" : "Cortex product"}
     />
   );
 }

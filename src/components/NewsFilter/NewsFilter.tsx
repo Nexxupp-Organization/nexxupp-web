@@ -59,7 +59,9 @@ export default function NewsFilter() {
     );
   }
 
-  const modes = tags ? ["All", ...tags.map((tag) => tag.name)] : [];
+  const modes = tags
+    ? [locale === "ja" ? "すべて" : "All", ...tags.map((tag) => tag.name)]
+    : [];
   const selectedIndex =
     selected && tags ? tags.findIndex((tag) => tag.id === selected.id) : -1;
   const value = selectedIndex >= 0 ? selectedIndex + 1 : 0;
@@ -69,14 +71,16 @@ export default function NewsFilter() {
       {tags === null ? (
         <div className={styles.skeleton} aria-hidden="true" />
       ) : tags.length === 0 ? (
-        <div className={styles.noResults}>No tags yet.</div>
+        <div className={styles.noResults}>
+          {locale === "ja" ? "タグはまだありません。" : "No tags yet."}
+        </div>
       ) : (
         <div className={styles.scroller}>
           <ModeSelector
             modes={modes}
             value={value}
             onChange={pick}
-            label="Filter by tag"
+            label={locale === "ja" ? "タグで絞り込む" : "Filter by tag"}
             layoutId="news-filter-disc"
           />
         </div>

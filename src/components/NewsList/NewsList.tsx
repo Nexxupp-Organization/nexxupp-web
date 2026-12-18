@@ -4,9 +4,11 @@ import { useId } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import NewsCard, { NewsCardSkeleton } from "@/components/NewsCard/NewsCard";
 import { PAGE_SIZE, useNewsPage } from "@/features/news/NewsPageContext";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./NewsList.module.css";
 
 export default function NewsList() {
+  const { locale } = useLocale();
   const { selected, heroPost, stories, loading, loadingMore, hasMore, loadMore } =
     useNewsPage();
   const headingId = useId();
@@ -14,9 +16,15 @@ export default function NewsList() {
 
   const emptyMessage = selected
     ? heroPost
-      ? `That’s all the stories tagged “${selected.name}” for now.`
-      : `No stories tagged “${selected.name}” yet.`
-    : "No more stories yet.";
+      ? locale === "ja"
+        ? `「${selected.name}」のストーリーはこれで全部です。`
+        : `That’s all the stories tagged “${selected.name}” for now.`
+      : locale === "ja"
+        ? `「${selected.name}」のストーリーはまだありません。`
+        : `No stories tagged “${selected.name}” yet.`
+    : locale === "ja"
+      ? "ストーリーはこれ以上ありません。"
+      : "No more stories yet.";
 
   return (
     <section className={styles.section} aria-labelledby={headingId}>
@@ -24,6 +32,8 @@ export default function NewsList() {
         <h2 id={headingId} className={styles.heading}>
           {selected ? (
             <span className={styles.tagName}>{selected.name}</span>
+          ) : locale === "ja" ? (
+            "すべてのストーリー"
           ) : (
             "All stories"
           )}
@@ -65,7 +75,13 @@ export default function NewsList() {
             whileTap={reduce || loadingMore ? undefined : { scale: 0.98 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
           >
-            {loadingMore ? "Loading…" : "View more"}
+            {loadingMore
+              ? locale === "ja"
+                ? "読み込み中…"
+                : "Loading…"
+              : locale === "ja"
+                ? "もっと見る"
+                : "View more"}
           </motion.button>
         </div>
       )}

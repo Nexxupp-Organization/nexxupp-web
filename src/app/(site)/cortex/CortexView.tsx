@@ -1,10 +1,17 @@
 import Hero from "@/components/Hero/Hero";
 import HeroImage from "@/components/Hero/HeroImage";
 import CortexModeToggle from "./CortexModeToggle";
-import { CORTEX_MODES } from "./modes";
+import { CORTEX_MODES, localizedCortexMode } from "./modes";
 
-export default function CortexView({ active }: { active: number }) {
-  const mode = CORTEX_MODES[active];
+export default function CortexView({
+  active,
+  locale = "en",
+}: {
+  active: number;
+  locale?: string;
+}) {
+  const mode = localizedCortexMode(CORTEX_MODES[active], locale);
+  const isJa = locale === "ja";
 
   return (
     <main>
@@ -16,7 +23,13 @@ export default function CortexView({ active }: { active: number }) {
           <HeroImage
             src="https://res.cloudinary.com/dzulab559/image/upload/v1797456407/Abstract_Vortex_e6xrcy.png"
             overlay={
-              mode.slug === "eon" ? "Coming soon" : `Learn about ${mode.label}`
+              mode.slug === "eon"
+                ? isJa
+                  ? "近日公開"
+                  : "Coming soon"
+                : isJa
+                  ? `${mode.label}について詳しく見る`
+                  : `Learn about ${mode.label}`
             }
           />
         }
