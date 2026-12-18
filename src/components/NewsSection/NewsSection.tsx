@@ -44,7 +44,11 @@ export default function NewsSection({
         </h2>
         {viewAllHref && (
           <LocalizedLink href={viewAllHref} className={styles.viewAll}>
-            {locale === "ja" ? "すべて見る" : "View all"}
+            {locale === "ja"
+              ? "すべて見る"
+              : locale === "zh-CN"
+                ? "查看全部"
+                : "View all"}
           </LocalizedLink>
         )}
       </header>

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { getServerLocale } from "./server";
 
-/** Return the Japanese metadata on `/ja` routes, English otherwise. */
+/** Return the metadata matching the active locale, English otherwise. */
 export async function localizedMetadata(
   en: Metadata,
-  ja: Metadata
+  ja: Metadata,
+  zh?: Metadata
 ): Promise<Metadata> {
   const locale = await getServerLocale();
-  return locale === "ja" ? ja : en;
+  if (locale === "ja") return ja;
+  if (locale === "zh-CN" && zh) return zh;
+  return en;
 }

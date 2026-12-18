@@ -3,6 +3,7 @@
 :root {
   /* One type system for the marketing pages. */
   --site-font: var(--font-inter), "Inter", "Noto Sans CJK JP", "Noto Sans JP",
+    "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
     "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --site-text-sm: 0.8125rem; /* 13px */

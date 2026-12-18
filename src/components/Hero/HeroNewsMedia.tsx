@@ -30,10 +30,14 @@ export default function HeroNewsMedia() {
         {selected
           ? locale === "ja"
             ? `「${selected.name}」のストーリーはまだありません。`
-            : `No stories tagged “${selected.name}” yet.`
+            : locale === "zh-CN"
+              ? `“${selected.name}”标签下还没有文章。`
+              : `No stories tagged “${selected.name}” yet.`
           : locale === "ja"
             ? "ストーリーはまだありません。"
-            : "No stories yet."}
+            : locale === "zh-CN"
+              ? "还没有文章。"
+              : "No stories yet."}
       </div>
     );
   }
