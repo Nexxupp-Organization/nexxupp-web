@@ -35,7 +35,7 @@ export default function BackButton() {
       >
         <path d="M10 6H2M5.5 2.5L2 6l3.5 3.5" />
       </svg>
-      Go back
+      {locale === "ko" ? "뒤로 가기" : "Go back"}
     </motion.button>
   );
 }
