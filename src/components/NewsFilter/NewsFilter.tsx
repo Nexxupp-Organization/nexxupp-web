@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getNewsTags } from "@/features/news/api";
 import type { NewsTag } from "@/features/news/types";
 import { localizePath } from "@/features/i18n/paths";
+import { localizedNewsTag } from "@/features/i18n/tags";
 import { useLocale } from "@/features/i18n/useLocale";
 import { useNewsPage } from "@/features/news/NewsPageContext";
 import ModeSelector from "@/components/ModeSelector/ModeSelector";
@@ -68,7 +69,7 @@ export default function NewsFilter() {
             : locale === "ko"
               ? "전체"
               : "All",
-        ...tags.map((tag) => tag.name),
+        ...tags.map((tag) => localizedNewsTag(tag, locale)),
       ]
     : [];
   const selectedIndex =

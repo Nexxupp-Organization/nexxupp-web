@@ -15,6 +15,7 @@ import {
   getNewsPostsByTag,
 } from "@/features/news/api";
 import type { NewsPost, NewsPostSummary } from "@/features/news/types";
+import { localizedNewsTag } from "@/features/i18n/tags";
 import { getServerLocale } from "@/features/i18n/server";
 import { ApiError } from "@/lib/api-client";
 import styles from "./page.module.css";
@@ -173,6 +174,10 @@ export default async function NewsPostPage({
   const isJa = locale === "ja";
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
+  const localizedTag = (tag: { name: string; slug: string }) =>
+    isJa || isZh || isKo
+      ? localizedNewsTag(tag, locale)
+      : capitalize(tag.name);
 
   const published = formatDate(post.published_at, locale);
   const minRead = (minutes: number) =>
@@ -185,7 +190,7 @@ export default async function NewsPostPage({
           : `${minutes} min read`;
   const meta = [
     published,
-    post.tag ? capitalize(post.tag.name) : null,
+    post.tag ? localizedTag(post.tag) : null,
     minRead(post.read_time_minutes),
   ].filter((v): v is string => Boolean(v));
   const audioDuration = formatDuration(post.audio?.duration_seconds);
@@ -280,15 +285,15 @@ export default async function NewsPostPage({
           <h2 className={styles.relatedTitle}>
             {isJa
               ? post.tag?.name
-                ? `${capitalize(post.tag.name)}のその他の記事`
+                ? `${localizedTag(post.tag)}のその他の記事`
                 : "その他のストーリー"
               : isZh
                 ? post.tag?.name
-                  ? `${capitalize(post.tag.name)}的相关文章`
+                  ? `${localizedTag(post.tag)}的相关文章`
                   : "更多文章"
                 : isKo
                   ? post.tag?.name
-                    ? `${capitalize(post.tag.name)}의 다른 기사`
+                    ? `${localizedTag(post.tag)}의 다른 기사`
                     : "더 많은 기사"
                   : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
           </h2>
@@ -324,7 +329,7 @@ export default async function NewsPostPage({
                     <p className={styles.cardMeta}>
                       {date && <span>{date}</span>}
                       {rel.tag?.name && (
-                        <span>{capitalize(rel.tag.name)}</span>
+                        <span>{localizedTag(rel.tag)}</span>
                       )}
                       <span>{minRead(rel.read_time_minutes)}</span>
                     </p>

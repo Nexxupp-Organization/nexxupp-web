@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { getNewsPostsByTag } from "@/features/news/api";
+import { localizedNewsTag } from "@/features/i18n/tags";
 import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import { gradientFor, postedOn } from "@/components/NewsCard/NewsCard";
@@ -61,7 +62,9 @@ function AnnouncementCard({ post }: { post: NewsPostSummary }) {
         </motion.h3>
         <div className={styles.meta}>
           {post.tag?.name && (
-            <span className={styles.tag}>{post.tag.name}</span>
+            <span className={styles.tag}>
+              {localizedNewsTag(post.tag, locale)}
+            </span>
           )}
           <span className={styles.date}>{postedOn(post, locale)}</span>
         </div>

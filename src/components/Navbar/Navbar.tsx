@@ -9,6 +9,7 @@ import { getNewsPosts, getNewsPostsByTag, searchNewsPosts } from "@/features/new
 import LocalizedLink from "@/features/i18n/LocalizedLink";
 import LanguageSelector from "@/components/Footer/LanguageSelector";
 import { localizePath, stripLocalePrefix } from "@/features/i18n/paths";
+import { localizedNewsTag } from "@/features/i18n/tags";
 import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import styles from "./Navbar.module.css";
@@ -232,14 +233,15 @@ function buildMenu(): MenuGroup[] {
 }
 
 function toNewsRow(post: NewsPostSummary, locale: string): PreviewRow {
+  const tagName = post.tag ? localizedNewsTag(post.tag, locale) : null;
   const meta =
     locale === "ja"
-      ? `${post.tag?.name ?? "タグなし"} · ${post.read_time_minutes}分`
+      ? `${tagName ?? "タグなし"} · ${post.read_time_minutes}分`
       : locale === "zh-CN"
-        ? `${post.tag?.name ?? "未分类"} · ${post.read_time_minutes} 分钟`
+        ? `${tagName ?? "未分类"} · ${post.read_time_minutes} 分钟`
         : locale === "ko"
-          ? `${post.tag?.name ?? "태그 없음"} · ${post.read_time_minutes}분`
-          : `${post.tag?.name ?? "untagged"} · ${post.read_time_minutes} min`;
+          ? `${tagName ?? "태그 없음"} · ${post.read_time_minutes}분`
+          : `${tagName ?? "untagged"} · ${post.read_time_minutes} min`;
   return {
     id: post.id,
     slug: post.slug,
