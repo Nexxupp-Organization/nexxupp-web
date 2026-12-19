@@ -585,7 +585,7 @@ export default function Navbar() {
     <>
       <header className={styles.nav}>
       <LocalizedLink
-        className={styles.logo}
+        className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : ""}`}
         href="/"
         aria-label={
           locale === "ja"
@@ -597,10 +597,16 @@ export default function Navbar() {
         onClick={() => setMenuOpen(false)}
       >
         <Image
-          src={locale === "ja" ? "/jp-logo.png" : "/nexxupp-logo.png"}
+          src={
+            locale === "ja"
+              ? "/jp-logo.png"
+              : locale === "zh-CN"
+                ? "/ch-logo.png"
+                : "/nexxupp-logo.png"
+          }
           alt="Nexxupp logo"
           width={364}
-          height={locale === "ja" ? 89 : 87}
+          height={locale === "ja" ? 89 : locale === "zh-CN" ? 102 : 87}
           priority
         />
       </LocalizedLink>
