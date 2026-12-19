@@ -15,6 +15,8 @@ interface TaggedNewsProps {
   titleJa?: string;
   /** Simplified Chinese section heading, used when the active locale is `zh-CN`. */
   titleZh?: string;
+  /** Korean section heading, used when the active locale is `ko`. */
+  titleKo?: string;
   /** Maximum number of cards to load. Defaults to 3. */
   perPage?: number;
   /** Drop the top padding when the section follows another one. */
@@ -29,6 +31,7 @@ export default function TaggedNews({
   title,
   titleJa,
   titleZh,
+  titleKo,
   perPage = 3,
   flushTop = false,
   viewAllHref = "/news",
@@ -65,7 +68,9 @@ export default function TaggedNews({
           ? titleJa
           : locale === "zh-CN" && titleZh
             ? titleZh
-            : title
+            : locale === "ko" && titleKo
+              ? titleKo
+              : title
       }
       viewAllHref={viewAllHref}
       posts={visiblePosts}

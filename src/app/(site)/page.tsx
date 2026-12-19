@@ -12,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata(
     { title: "Home \\ Nexxupp" },
     { title: "ホーム \\ Nexxupp" },
-    { title: "首页 \\ Nexxupp" }
+    { title: "首页 \\ Nexxupp" },
+    { title: "홈 \\ Nexxupp" }
   );
 }
 
@@ -26,6 +27,7 @@ export default function Home() {
         title="Product updates"
         titleJa="製品アップデート"
         titleZh="产品更新"
+        titleKo="제품 업데이트"
         viewAllHref="/news?tag=product"
         flushTop
       />
@@ -35,6 +37,7 @@ export default function Home() {
         title="Startups"
         titleJa="スタートアップ"
         titleZh="初创企业"
+        titleKo="스타트업"
         viewAllHref="/news?tag=startups"
         flushTop
       />
