@@ -103,7 +103,13 @@ function formatDate(iso: string | null, locale: string): string | null {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
   return d.toLocaleDateString(
-    locale === "ja" ? "ja-JP" : locale === "zh-CN" ? "zh-CN" : "en-US",
+    locale === "ja"
+      ? "ja-JP"
+      : locale === "zh-CN"
+        ? "zh-CN"
+        : locale === "ko"
+          ? "ko-KR"
+          : "en-US",
     {
       year: "numeric",
       month: "long",
@@ -140,7 +146,9 @@ export async function generateMetadata({
           ? "記事が見つかりません \\ Nexxupp"
           : locale === "zh-CN"
             ? "找不到文章 \\ Nexxupp"
-            : "Post not found \\ Nexxupp",
+            : locale === "ko"
+              ? "게시물을 찾을 수 없습니다 \\ Nexxupp"
+              : "Post not found \\ Nexxupp",
     };
   }
   const title = `${post.seo_title || post.title} \\ Nexxupp`;
@@ -164,6 +172,7 @@ export default async function NewsPostPage({
   if (!post) notFound();
   const isJa = locale === "ja";
   const isZh = locale === "zh-CN";
+  const isKo = locale === "ko";
 
   const published = formatDate(post.published_at, locale);
   const minRead = (minutes: number) =>
@@ -171,7 +180,9 @@ export default async function NewsPostPage({
       ? `${minutes}分で読了`
       : isZh
         ? `${minutes} 分钟阅读`
-        : `${minutes} min read`;
+        : isKo
+          ? `${minutes}분 읽기`
+          : `${minutes} min read`;
   const meta = [
     published,
     post.tag ? capitalize(post.tag.name) : null,
@@ -202,7 +213,9 @@ export default async function NewsPostPage({
                       ? "この記事を聴く"
                       : isZh
                         ? "收听本文"
-                        : "Listen to this article")}
+                        : isKo
+                          ? "이 기사 듣기"
+                          : "Listen to this article")}
                 </span>
                 {audioDuration && (
                   <span className={styles.audioDuration}>{audioDuration}</span>
@@ -242,7 +255,9 @@ export default async function NewsPostPage({
               ? "チャートとデータ"
               : isZh
                 ? "图表与数据"
-                : "Charts and data"
+                : isKo
+                  ? "차트 및 데이터"
+                  : "Charts and data"
           }
         >
           {post.content_blocks_fallback && (
@@ -251,7 +266,9 @@ export default async function NewsPostPage({
                 ? "以下のチャートと表は英語で表示されています。"
                 : isZh
                   ? "以下图表与表格以英文显示。"
-                  : "Charts and tables below are shown in English."}
+                  : isKo
+                    ? "아래 차트와 표는 영어로 표시됩니다."
+                    : "Charts and tables below are shown in English."}
             </p>
           )}
           <ContentBlocks blocks={post.content_blocks} locale={locale} />
@@ -269,7 +286,11 @@ export default async function NewsPostPage({
                 ? post.tag?.name
                   ? `${capitalize(post.tag.name)}的相关文章`
                   : "更多文章"
-                : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
+                : isKo
+                  ? post.tag?.name
+                    ? `${capitalize(post.tag.name)}의 다른 기사`
+                    : "더 많은 기사"
+                  : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
           </h2>
           <div className={styles.grid}>
             {related.map((rel) => {

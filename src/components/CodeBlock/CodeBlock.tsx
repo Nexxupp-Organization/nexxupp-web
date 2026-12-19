@@ -22,6 +22,7 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
   const { locale } = useLocale();
   const isJa = locale === "ja";
   const isZh = locale === "zh-CN";
+  const isKo = locale === "ko";
   const [copied, setCopied] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const highlight = isHighlightLang(language);
@@ -66,7 +67,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                 ? "コードブロックをズーム"
                 : isZh
                   ? "缩放代码块"
-                  : "Zoom code block"
+                  : isKo
+                    ? "코드 블록 확대"
+                    : "Zoom code block"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -81,7 +84,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
               <circle cx="11" cy="11" r="7"></circle>
               <path d="M21 21l-4.3-4.3M11 8v6M8 11h6"></path>
             </svg>
-            <span>{isJa ? "ズーム" : isZh ? "缩放" : "Zoom"}</span>
+            <span>
+              {isJa ? "ズーム" : isZh ? "缩放" : isKo ? "확대" : "Zoom"}
+            </span>
           </motion.button>
           <motion.button
             type="button"
@@ -92,7 +97,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                 ? "コードをクリップボードにコピー"
                 : isZh
                   ? "复制代码到剪贴板"
-                  : "Copy code to clipboard"
+                  : isKo
+                    ? "코드를 클립보드에 복사"
+                    : "Copy code to clipboard"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -113,12 +120,16 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                   ? "コピーしました"
                   : isZh
                     ? "已复制"
-                    : "Copied"
+                    : isKo
+                      ? "복사됨"
+                      : "Copied"
                 : isJa
                   ? "コピー"
                   : isZh
                     ? "复制"
-                    : "Copy"}
+                    : isKo
+                      ? "복사"
+                      : "Copy"}
             </span>
           </motion.button>
         </div>
@@ -166,7 +177,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
             ? `ズーム表示: ${language} コードブロック`
             : isZh
               ? `缩放视图：${language} 代码块`
-              : `Zoomed ${language} code block`
+              : isKo
+                ? `확대 보기: ${language} 코드 블록`
+                : `Zoomed ${language} code block`
         }
       >
         <div className={styles.zoomBody}>

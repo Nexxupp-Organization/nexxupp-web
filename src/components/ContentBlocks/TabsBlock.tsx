@@ -24,7 +24,9 @@ export default function TabsBlock({
             ? "記事のセクション"
             : locale === "zh-CN"
               ? "文章章节"
-              : "Article sections"
+              : locale === "ko"
+                ? "기사 섹션"
+                : "Article sections"
         }
       >
         {tabs.map((t) => (
