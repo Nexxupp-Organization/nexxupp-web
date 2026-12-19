@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
@@ -28,6 +28,7 @@ const PORTAL_WIDTH = 220;
 const VIEWPORT_MARGIN = 8;
 const TRIGGER_GAP = 8;
 const PORTAL_MAX_HEIGHT = 360;
+const emptySubscribe = () => () => {};
 
 function computePortalPosition(
   trigger: HTMLButtonElement | null
@@ -91,17 +92,17 @@ export default function LanguageSelector({
   const router = useRouter();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [portalPos, setPortalPos] = useState<PortalPosition | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const current = LOCALES.find((item) => item.code === locale) ?? LOCALES[0];
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!open) return;

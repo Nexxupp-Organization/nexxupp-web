@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocale } from "@/features/i18n/useLocale";
 import { CAREERS_HERO_IMAGE } from "./heroImage";
@@ -589,11 +590,13 @@ function BenefitCard({
   return (
     <article className={styles.card}>
       {featured && (
-        <img
+        <Image
           className={styles.cardBg}
           src={CAREERS_HERO_IMAGE}
           alt=""
           aria-hidden="true"
+          fill
+          sizes="(max-width: 800px) 100vw, 60vw"
         />
       )}
       <span className={styles.n} aria-hidden="true">
