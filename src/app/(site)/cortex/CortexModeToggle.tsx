@@ -16,7 +16,9 @@ export default function CortexModeToggle({ active }: { active: number }) {
           ? "Cortex製品"
           : locale === "zh-CN"
             ? "Cortex 产品"
-            : "Cortex product"
+            : locale === "ko"
+              ? "Cortex 제품"
+              : "Cortex product"
       }
     />
   );
