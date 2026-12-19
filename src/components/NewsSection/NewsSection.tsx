@@ -48,7 +48,9 @@ export default function NewsSection({
               ? "すべて見る"
               : locale === "zh-CN"
                 ? "查看全部"
-                : "View all"}
+                : locale === "ko"
+                  ? "전체 보기"
+                  : "View all"}
           </LocalizedLink>
         )}
       </header>

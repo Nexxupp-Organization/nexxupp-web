@@ -17,6 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
     {
       title: "API \\ Nexxupp",
       description: "Cortex 是一个具备记忆与精准检索能力的持久学习系统。",
+    },
+    {
+      title: "API \\ Nexxupp",
+      description:
+        "Cortex는 기억과 정밀한 검색을 갖춘 영구 학습 시스템입니다.",
     }
   );
 }

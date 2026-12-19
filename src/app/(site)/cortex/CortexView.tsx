@@ -13,6 +13,7 @@ export default function CortexView({
   const mode = localizedCortexMode(CORTEX_MODES[active], locale);
   const isJa = locale === "ja";
   const isZh = locale === "zh-CN";
+  const isKo = locale === "ko";
 
   return (
     <main>
@@ -29,12 +30,16 @@ export default function CortexView({
                   ? "近日公開"
                   : isZh
                     ? "即将推出"
-                    : "Coming soon"
+                    : isKo
+                      ? "곧 출시 예정"
+                      : "Coming soon"
                 : isJa
                   ? `${mode.label}について詳しく見る`
                   : isZh
                     ? `详细了解 ${mode.label}`
-                    : `Learn about ${mode.label}`
+                    : isKo
+                      ? `${mode.label} 자세히 알아보기`
+                      : `Learn about ${mode.label}`
             }
           />
         }

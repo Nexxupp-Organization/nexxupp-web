@@ -95,6 +95,13 @@ export default function Hero({
     " AI",
     <br key="break" />,
     "为了更可靠的未来",
+  ] : locale === "ko" ? [
+    <LocalizedLink key="1" href="/news?tag=research">연구</LocalizedLink>,
+    "하고 ",
+    <LocalizedLink key="2" href="/news?tag=build">구축</LocalizedLink>,
+    "하는 AI",
+    <br key="break" />,
+    "더 신뢰할 수 있는 미래를 위해",
   ] : [
     <LocalizedLink key="1" href="/news?tag=research">Researching</LocalizedLink>,
     " and ",
@@ -111,6 +118,11 @@ export default function Hero({
   ) : locale === "zh-CN" ? (
     <>
       AI 将改变世界。我们正致力于构建一个让这场变革惠及每个人的未来。
+    </>
+  ) : locale === "ko" ? (
+    <>
+      AI는 세상을 바꿀 것입니다. 우리는 그 변화가 모두에게 혜택이 돌아가는
+      미래를 만들어 가고 있습니다.
     </>
   ) : (
     <>

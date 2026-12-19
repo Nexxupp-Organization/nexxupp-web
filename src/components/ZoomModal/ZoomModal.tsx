@@ -68,7 +68,9 @@ export default function ZoomModal({
                   ? "ズーム表示を閉じる"
                   : locale === "zh-CN"
                     ? "关闭缩放视图"
-                    : "Close zoomed view"
+                    : locale === "ko"
+                      ? "확대 보기 닫기"
+                      : "Close zoomed view"
               }
               whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
               whileTap={{ scale: 0.94 }}

@@ -43,6 +43,11 @@
   height: 26px;
 }
 
+.logoZh img,
+.logoKo img {
+  height: 34px;
+}
+
 .tagline {
   margin: 0;
   max-width: 230px;

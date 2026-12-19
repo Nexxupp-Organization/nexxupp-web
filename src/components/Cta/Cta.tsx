@@ -25,14 +25,18 @@ export default function Cta({
       ? "NEXXUPPを始めよう"
       : locale === "zh-CN"
         ? "开始使用 NEXXUPP"
-        : "Get started with NEXXUPP");
+        : locale === "ko"
+          ? "NEXXUPP 시작하기"
+          : "Get started with NEXXUPP");
   const resolvedLabel =
     label ??
     (locale === "ja"
       ? "ダウンロード"
       : locale === "zh-CN"
         ? "下载"
-        : "Download");
+        : locale === "ko"
+          ? "다운로드"
+          : "Download");
   return (
     <section className={styles.wrap}>
       <div className={styles.cta}>

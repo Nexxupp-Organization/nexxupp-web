@@ -34,6 +34,11 @@
   filter: brightness(1.04);
 }
 
+.logoZh img,
+.logoKo img {
+  height: 34px;
+}
+
 .tab {
   line-height: 20px;
   color: #fff;

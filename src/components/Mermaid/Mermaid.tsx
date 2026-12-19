@@ -18,6 +18,7 @@ export default function Mermaid({ chart }: MermaidProps) {
   const { locale } = useLocale();
   const isJa = locale === "ja";
   const isZh = locale === "zh-CN";
+  const isKo = locale === "ko";
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -57,7 +58,13 @@ export default function Mermaid({ chart }: MermaidProps) {
     <div className={styles.frame}>
       <div className={styles.header}>
         <span className={styles.title}>
-          {isJa ? "図" : isZh ? "图表" : "diagram"}
+          {isJa
+            ? "図"
+            : isZh
+              ? "图表"
+              : isKo
+                ? "다이어그램"
+                : "diagram"}
         </span>
         {svg && (
           <motion.button
@@ -65,7 +72,13 @@ export default function Mermaid({ chart }: MermaidProps) {
             className={styles.expand}
             onClick={() => setZoomed(true)}
             aria-label={
-              isJa ? "図をズーム" : isZh ? "缩放图表" : "Zoom diagram"
+              isJa
+                ? "図をズーム"
+                : isZh
+                  ? "缩放图表"
+                  : isKo
+                    ? "다이어그램 확대"
+                    : "Zoom diagram"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -80,7 +93,9 @@ export default function Mermaid({ chart }: MermaidProps) {
               <circle cx="11" cy="11" r="7"></circle>
               <path d="M21 21l-4.3-4.3M11 8v6M8 11h6"></path>
             </svg>
-            <span>{isJa ? "ズーム" : isZh ? "缩放" : "Zoom"}</span>
+            <span>
+              {isJa ? "ズーム" : isZh ? "缩放" : isKo ? "확대" : "Zoom"}
+            </span>
           </motion.button>
         )}
       </div>
@@ -90,7 +105,9 @@ export default function Mermaid({ chart }: MermaidProps) {
             ? "図を読み込み中…"
             : isZh
               ? "正在加载图表…"
-              : "Loading diagram…"}
+              : isKo
+                ? "다이어그램 불러오는 중…"
+                : "Loading diagram…"}
         </div>
       ) : (
         <motion.div
@@ -105,7 +122,13 @@ export default function Mermaid({ chart }: MermaidProps) {
         open={zoomed}
         onClose={() => setZoomed(false)}
         label={
-          isJa ? "ズーム表示の図" : isZh ? "缩放图表视图" : "Zoomed diagram"
+          isJa
+            ? "ズーム表示の図"
+            : isZh
+              ? "缩放图表视图"
+              : isKo
+                ? "확대된 다이어그램"
+                : "Zoomed diagram"
         }
       >
         {svg && (
