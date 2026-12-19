@@ -441,6 +441,144 @@ const FAQ_ITEMS_ZH: AccordionItem[] = [
   },
 ];
 
+const BENEFITS_KO: Benefit[] = [
+  {
+    n: "01",
+    title: "원격 근무",
+    body: "가장 생산성이 높은 곳에서 일하세요. 원격 우선 방식으로 유연성을 누리면서 협업과 소통을 통해 팀원들과 긴밀하게 연결될 수 있습니다.",
+  },
+  {
+    n: "02",
+    title: "의미 있는 주도권",
+    body: "실제 프로젝트를 책임지고 아이디어를 제안하며 의미 있는 기술적 결정을 내리세요. 우리는 주도성을 중시하며 스스로 업무를 이끌어가는 것을 신뢰합니다.",
+  },
+  {
+    n: "03",
+    title: "지속적인 성장",
+    body: "새로운 기술을 탐구하고 전문성을 키우며, 역량을 한 단계 더 끌어올리는 도전에 나서세요.",
+  },
+];
+
+const HIRING_ITEMS_KO: AccordionItem[] = [
+  {
+    question: "지원자를 위한 AI 활용 안내",
+    answer: (
+      <>
+        AI 도구로 면접을 준비하는 것은 환영합니다. 다만 실시간 면접에서는
+        면접관의 별도 안내가 없는 한 직접 과제를 완료해 주세요. 지원자의 사고
+        방식을 파악하기 위함입니다.
+      </>
+    ),
+  },
+  {
+    question: "우리가 찾는 인재",
+    answer: (
+      <>
+        장인 정신을 중요하게 여기고, 명확하게 소통하며, 어려운 문제에
+        주도적으로 임하는 호기심 많고 친절하며 유능한 사람. 전통적인 경로를
+        거치지 않았어도 괜찮습니다.
+      </>
+    ),
+  },
+  {
+    question: "면접 과정",
+    answer: (
+      <>
+        대부분 리크루터와의 면담, 채용 관리자와의 대화, 역량 기반 과제,
+        그리고 향후 함께 일할 팀원과의 최종 라운드로 진행됩니다. 정확한 절차는
+        미리 안내해 드립니다.
+      </>
+    ),
+  },
+  {
+    question: "지원자의 안전을 중요하게 생각합니다",
+    answer: (
+      <>
+        채용 과정에서 금전, 은행 정보, 민감한 서류를 절대 요구하지 않습니다.
+        공식 이메일은 검증된 회사 도메인에서만 발송됩니다.
+      </>
+    ),
+  },
+  {
+    question: "개인정보 처리방침",
+    answer: (
+      <>
+        지원 데이터는 채용 목적으로만 사용되며 지원자 개인정보 고지에 따라
+        처리됩니다. 언제든지 열람 또는 삭제를 요청할 수 있습니다.
+      </>
+    ),
+  },
+  {
+    question: "지원자 및 면접 편의 지원",
+    answer: (
+      <>
+        어느 단계에서든 조정이 필요하면 리크루터에게 알려 주세요. 지원자가
+        최선의 역량을 보여줄 수 있도록 과정을 조정해 드립니다.
+      </>
+    ),
+  },
+];
+
+const FAQ_ITEMS_KO: AccordionItem[] = [
+  {
+    question: "Nexxupp은 완전 원격 근무인가요?",
+    answer: (
+      <>
+        네. Nexxupp은 원격 우선 기업이며 대부분의 직무가 원격으로 수행되도록
+        설계되었습니다. 명확한 소통, 공유 문서, 정기적인 온라인 협업을 통해
+        모두가 연결되어 있습니다.
+      </>
+    ),
+  },
+  {
+    question: "다른 나라에서 일할 수 있나요?",
+    answer: (
+      <>
+        직무와 거주 지역에 따라 다릅니다. 고용과 규정 준수를 지원할 수 있는
+        지역에서 채용하며, 지원 국가의 세부 사항은 채용 과정에서 리크루터가
+        확인해 드립니다.
+      </>
+    ),
+  },
+  {
+    question: "근무 시간은 유연한가요?",
+    answer: (
+      <>
+        엄격한 일일 일정보다 결과를 중시합니다. 대부분의 팀은 유연하게
+        근무하며 회의와 협업을 위해 겹치는 시간을 조율하고, 기대 사항은 각
+        팀과 직무에 따라 설정됩니다.
+      </>
+    ),
+  },
+  {
+    question: "Nexxupp은 개발 장비를 제공하나요?",
+    answer: (
+      <>
+        네. 직무에 필요한 하드웨어, 소프트웨어, 개발 도구를 제공하므로
+        어디서든 효과적으로 일할 수 있습니다.
+      </>
+    ),
+  },
+  {
+    question: "직원이 오프라인 회의에 참석해야 하나요?",
+    answer: (
+      <>
+        아니요. 매일 사무실 출근은 필수가 아닙니다. 대면 모임을 할 때는
+        모두가 원격으로도 참여할 수 있도록 미리 계획합니다.
+      </>
+    ),
+  },
+  {
+    question: "팀은 원격에서 어떻게 협업하나요?",
+    answer: (
+      <>
+        서면 소통, 공유 문서, 온라인 회의, 정기적인 체크인으로 시간대를 넘어
+        협업합니다. 지식 공유와 명확한 역할 분담이 모두의 연결을 돕습니다.
+      </>
+    ),
+  },
+];
+
 function BenefitCard({
   benefit,
   featured = false,
@@ -576,15 +714,30 @@ export default function CareersSections() {
   const { locale } = useLocale();
   const isJa = locale === "ja";
   const isZh = locale === "zh-CN";
+  const isKo = locale === "ko";
   const reduce = useReducedMotion();
   const fade = fadeProps(reduce);
-  const benefits = isJa ? BENEFITS_JA : isZh ? BENEFITS_ZH : BENEFITS;
+  const benefits = isJa
+    ? BENEFITS_JA
+    : isZh
+      ? BENEFITS_ZH
+      : isKo
+        ? BENEFITS_KO
+        : BENEFITS;
   const hiringItems = isJa
     ? HIRING_ITEMS_JA
     : isZh
       ? HIRING_ITEMS_ZH
-      : HIRING_ITEMS;
-  const faqItems = isJa ? FAQ_ITEMS_JA : isZh ? FAQ_ITEMS_ZH : FAQ_ITEMS;
+      : isKo
+        ? HIRING_ITEMS_KO
+        : HIRING_ITEMS;
+  const faqItems = isJa
+    ? FAQ_ITEMS_JA
+    : isZh
+      ? FAQ_ITEMS_ZH
+      : isKo
+        ? FAQ_ITEMS_KO
+        : FAQ_ITEMS;
 
   return (
     <div className={styles.page}>
@@ -599,14 +752,18 @@ export default function CareersSections() {
               ? "私たちがサポートすること"
               : isZh
                 ? "我们如何支持你"
-                : "How we support you"}
+                : isKo
+                  ? "우리가 지원하는 것"
+                  : "How we support you"}
           </motion.h2>
           <motion.p className={styles.copy} {...fade}>
             {isJa
               ? "優れた仕事は地理的な制約に縛られません。最高のパフォーマンスを発揮するために必要な柔軟性、リソース、機会を提供することを大切にしています。"
               : isZh
                 ? "出色的工作不应受地域限制。我们相信要为人们提供所需的灵活性、资源和机会，让他们发挥最佳水平。"
-                : "Great work shouldn’t be limited by geography. We believe in giving people the flexibility, resources and opportunities they need to do their best work."}
+                : isKo
+                  ? "훌륭한 일은 지리적 제약에 묶여서는 안 됩니다. 사람들이 최고의 성과를 낼 수 있도록 필요한 유연성, 리소스, 기회를 제공한다고 믿습니다."
+                  : "Great work shouldn’t be limited by geography. We believe in giving people the flexibility, resources and opportunities they need to do their best work."}
           </motion.p>
         </div>
 
@@ -623,14 +780,22 @@ export default function CareersSections() {
 
       <AccordionSection
         title={
-          isJa ? "採用プロセス" : isZh ? "招聘流程" : "How we hire"
+          isJa
+            ? "採用プロセス"
+            : isZh
+              ? "招聘流程"
+              : isKo
+                ? "채용 방식"
+                : "How we hire"
         }
         intro={
           isJa
             ? "私たちの面接プロセスは、多様な専門性を持つ思慮深い人材を見極めるために設計されています。以下がその内容です。"
             : isZh
               ? "我们的面试流程旨在发掘拥有多元专业能力且有思考力的人才。以下是你可以期待的内容。"
-              : "Our interview process is designed to help thoughtful people with diverse expertise. Here’s what to expect."
+              : isKo
+                ? "우리의 면접 과정은 다양한 전문성을 갖춘 사려 깊은 인재를 발굴하기 위해 설계되었습니다. 아래에서 진행 방식을 확인하세요."
+                : "Our interview process is designed to help thoughtful people with diverse expertise. Here’s what to expect."
         }
         items={hiringItems}
       />
@@ -641,6 +806,8 @@ export default function CareersSections() {
             "よくある質問"
           ) : isZh ? (
             "常见问题"
+          ) : isKo ? (
+            "자주 묻는 질문"
           ) : (
             <>
               Frequently
