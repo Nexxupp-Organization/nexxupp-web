@@ -34,7 +34,8 @@
   filter: brightness(1.04);
 }
 
-.logoZh img {
+.logoZh img,
+.logoKo img {
   height: 34px;
 }
 

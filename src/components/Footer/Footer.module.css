@@ -43,7 +43,8 @@
   height: 26px;
 }
 
-.logoZh img {
+.logoZh img,
+.logoKo img {
   height: 34px;
 }
 
