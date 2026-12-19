@@ -40,6 +40,11 @@ const DATE_FORMATS: Record<string, Intl.DateTimeFormat> = {
     day: "numeric",
     year: "numeric",
   }),
+  ko: new Intl.DateTimeFormat("ko-KR", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }),
 };
 
 export function postedOn(post: NewsPostSummary, locale = "en"): string {

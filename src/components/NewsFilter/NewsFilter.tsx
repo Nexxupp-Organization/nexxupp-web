@@ -61,7 +61,13 @@ export default function NewsFilter() {
 
   const modes = tags
     ? [
-        locale === "ja" ? "すべて" : locale === "zh-CN" ? "全部" : "All",
+        locale === "ja"
+          ? "すべて"
+          : locale === "zh-CN"
+            ? "全部"
+            : locale === "ko"
+              ? "전체"
+              : "All",
         ...tags.map((tag) => tag.name),
       ]
     : [];
@@ -79,7 +85,9 @@ export default function NewsFilter() {
             ? "タグはまだありません。"
             : locale === "zh-CN"
               ? "还没有标签。"
-              : "No tags yet."}
+              : locale === "ko"
+                ? "아직 태그가 없습니다."
+                : "No tags yet."}
         </div>
       ) : (
         <div className={styles.scroller}>
@@ -92,7 +100,9 @@ export default function NewsFilter() {
                 ? "タグで絞り込む"
                 : locale === "zh-CN"
                   ? "按标签筛选"
-                  : "Filter by tag"
+                  : locale === "ko"
+                    ? "태그로 필터링"
+                    : "Filter by tag"
             }
             layoutId="news-filter-disc"
           />
