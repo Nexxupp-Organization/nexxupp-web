@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./BackToTop.module.css";
 
 // Appears once the page is scrolled past the first screen's worth of content.
@@ -12,6 +13,7 @@ const SHOW_AFTER = 400;
  * Mounted in the root layout so it is always available.
  */
 export default function BackToTop() {
+  const { locale } = useLocale();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function BackToTop() {
         <motion.button
           type="button"
           className={styles.button}
-          aria-label="Back to top"
+          aria-label={locale === "ko" ? "맨 위로" : "Back to top"}
           onClick={toTop}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
