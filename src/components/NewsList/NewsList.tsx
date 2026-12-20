@@ -22,21 +22,27 @@ export default function NewsList() {
           ? `“${selected.name}”标签下的文章就是这些了。`
           : locale === "ko"
             ? `“${selected.name}” 태그의 스토리는 지금이 전부입니다.`
-            : `That’s all the stories tagged “${selected.name}” for now.`
+            : locale === "hi"
+              ? `“${selected.name}” टैग की सभी कहानियाँ बस इतनी ही हैं।`
+              : `That’s all the stories tagged “${selected.name}” for now.`
       : locale === "ja"
         ? `「${selected.name}」のストーリーはまだありません。`
         : locale === "zh-CN"
           ? `“${selected.name}”标签下还没有文章。`
           : locale === "ko"
             ? `“${selected.name}” 태그의 스토리가 아직 없습니다.`
-            : `No stories tagged “${selected.name}” yet.`
+            : locale === "hi"
+              ? `“${selected.name}” टैग की अभी कोई कहानी नहीं है।`
+              : `No stories tagged “${selected.name}” yet.`
     : locale === "ja"
       ? "ストーリーはこれ以上ありません。"
       : locale === "zh-CN"
         ? "暂时没有更多文章了。"
         : locale === "ko"
           ? "아직 더 많은 스토리가 없습니다."
-          : "No more stories yet.";
+          : locale === "hi"
+            ? "अभी और कोई कहानी नहीं है।"
+            : "No more stories yet.";
 
   return (
     <section className={styles.section} aria-labelledby={headingId}>
@@ -50,6 +56,8 @@ export default function NewsList() {
             "全部文章"
           ) : locale === "ko" ? (
             "모든 스토리"
+          ) : locale === "hi" ? (
+            "सभी कहानियाँ"
           ) : (
             "All stories"
           )}
@@ -98,14 +106,18 @@ export default function NewsList() {
                   ? "加载中…"
                   : locale === "ko"
                     ? "불러오는 중…"
-                    : "Loading…"
+                    : locale === "hi"
+                      ? "लोड हो रहा है…"
+                      : "Loading…"
               : locale === "ja"
                 ? "もっと見る"
                 : locale === "zh-CN"
                   ? "查看更多"
                   : locale === "ko"
                     ? "더 보기"
-                    : "View more"}
+                    : locale === "hi"
+                      ? "और देखें"
+                      : "View more"}
           </motion.button>
         </div>
       )}
