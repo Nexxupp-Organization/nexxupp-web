@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "Careers \\ Nexxupp" },
     { title: "採用情報 \\ Nexxupp" },
     { title: "招聘 \\ Nexxupp" },
-    { title: "채용 \\ Nexxupp" }
+    { title: "채용 \\ Nexxupp" },
+    { title: "करियर \\ Nexxupp" }
   );
 }
 
@@ -23,6 +24,7 @@ export default async function CareersPage() {
   const isJa = locale === "ja";
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
+  const isHi = locale === "hi";
   return (
     <main>
       <Hero
@@ -46,7 +48,13 @@ export default async function CareersPage() {
                     <br key="break" />,
                     "커리어를 키워가세요.",
                   ]
-                : [
+                : isHi
+                  ? [
+                      "सार्थक AI बनाते हुए",
+                      <br key="break" />,
+                      "अपना करियर आगे बढ़ाएँ।",
+                    ]
+                  : [
                     "Grow your career building",
                     <br key="break" />,
                     "AI that matters.",
@@ -59,6 +67,8 @@ export default async function CareersPage() {
               ? "在 Nexxupp，我们汇聚充满好奇心与抱负的人才，共同打造可靠的 AI。作为一支远程优先的团队，我们主动担责，在任何地方解决有意义的难题，并在塑造 AI 未来的过程中共同成长。"
               : isKo
                 ? "Nexxupp에서는 호기심 많고 야심찬 인재들이 모여 신뢰할 수 있는 AI를 구축합니다. 원격 우선 팀으로서 주도권을 갖고 어디서든 의미 있는 문제를 해결하며, AI의 미래를 함께 만들어가며 성장합니다."
+                : isHi
+                  ? "Nexxupp में हम जिज्ञासु और महत्वाकांक्षी लोगों को एक साथ लाकर भरोसेमंद AI बना रहे हैं। रिमोट-फ़र्स्ट टीम के रूप में हम ज़िम्मेदारी लेते हैं, कहीं से भी सार्थक समस्याओं का समाधान करते हैं और AI के भविष्य को संवारते हुए साथ मिलकर आगे बढ़ते हैं।"
                 : "At Nexxupp, we’re bringing together curious, ambitious people to build dependable AI. As a remote-first team, we take ownership, solve meaningful problems from anywhere, and grow together while shaping the future of AI."
         }
         media={
@@ -73,7 +83,9 @@ export default async function CareersPage() {
                       ? "与我们一起创造下一个未来。"
                       : isKo
                         ? "우리와 함께 다음 미래를 만들어 보세요."
-                        : "Build what’s next with us."}
+                        : isHi
+                          ? "हमारे साथ अगला भविष्य बनाएँ।"
+                          : "Build what’s next with us."}
                 </span>
                 <LocalizedLink className={styles.rolesBtn} href="/careers/jobs">
                   {isJa
@@ -82,7 +94,9 @@ export default async function CareersPage() {
                       ? "查看开放职位"
                       : isKo
                         ? "열린 직무 살펴보기"
-                        : "Explore open roles"}
+                        : isHi
+                          ? "खुली भूमिकाएँ देखें"
+                          : "Explore open roles"}
                   <svg
                     viewBox="0 0 16 16"
                     fill="none"
