@@ -7,12 +7,14 @@ export async function localizedMetadata(
   ja: Metadata,
   zh?: Metadata,
   ko?: Metadata,
-  hi?: Metadata
+  hi?: Metadata,
+  ptBr?: Metadata
 ): Promise<Metadata> {
   const locale = await getServerLocale();
   if (locale === "ja") return ja;
   if (locale === "zh-CN" && zh) return zh;
   if (locale === "ko" && ko) return ko;
   if (locale === "hi" && hi) return hi;
+  if (locale === "pt-BR" && ptBr) return ptBr;
   return en;
 }

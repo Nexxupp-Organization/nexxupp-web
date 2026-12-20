@@ -7,14 +7,41 @@ type TagLike = Pick<NewsTag, "name" | "slug">;
  * take a locale, so without this map localized pages would show English tag
  * chips next to translated headings.
  */
-const TAG_NAMES: Record<string, { ja: string; zh: string; ko: string; hi: string }> = {
-  research: { ja: "研究", zh: "研究", ko: "리서치", hi: "रिसर्च" },
-  build: { ja: "構築", zh: "构建", ko: "빌드", hi: "बिल्ड" },
-  product: { ja: "製品アップデート", zh: "产品更新", ko: "제품 업데이트", hi: "उत्पाद अपडेट" },
-  startups: { ja: "スタートアップ", zh: "初创企业", ko: "스타트업", hi: "स्टार्टअप्स" },
-  announcement: { ja: "お知らせ", zh: "公告", ko: "공지사항", hi: "घोषणाएँ" },
-  docs: { ja: "ドキュメント", zh: "文档", ko: "문서", hi: "दस्तावेज़ीकरण" },
-  api: { ja: "API", zh: "API", ko: "API", hi: "API" },
+const TAG_NAMES: Record<
+  string,
+  { ja: string; zh: string; ko: string; hi: string; pt: string }
+> = {
+  research: { ja: "研究", zh: "研究", ko: "리서치", hi: "रिसर्च", pt: "Pesquisa" },
+  build: { ja: "構築", zh: "构建", ko: "빌드", hi: "बिल्ड", pt: "Construção" },
+  product: {
+    ja: "製品アップデート",
+    zh: "产品更新",
+    ko: "제품 업데이트",
+    hi: "उत्पाद अपडेट",
+    pt: "Atualizações do produto",
+  },
+  startups: {
+    ja: "スタートアップ",
+    zh: "初创企业",
+    ko: "스타트업",
+    hi: "स्टार्टअप्स",
+    pt: "Startups",
+  },
+  announcement: {
+    ja: "お知らせ",
+    zh: "公告",
+    ko: "공지사항",
+    hi: "घोषणाएँ",
+    pt: "Anúncios",
+  },
+  docs: {
+    ja: "ドキュメント",
+    zh: "文档",
+    ko: "문서",
+    hi: "दस्तावेज़ीकरण",
+    pt: "Documentação",
+  },
+  api: { ja: "API", zh: "API", ko: "API", hi: "API", pt: "API" },
 };
 
 /** Return the tag label for the active locale, falling back to the API name. */
@@ -25,5 +52,6 @@ export function localizedNewsTag(tag: TagLike, locale: string): string {
   if (locale === "zh-CN") return names.zh;
   if (locale === "ko") return names.ko;
   if (locale === "hi") return names.hi;
+  if (locale === "pt-BR") return names.pt;
   return tag.name;
 }
