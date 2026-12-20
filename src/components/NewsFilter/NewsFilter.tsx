@@ -70,7 +70,9 @@ export default function NewsFilter() {
               ? "전체"
               : locale === "hi"
                 ? "सभी"
-                : "All",
+                : locale === "pt-BR"
+                  ? "Todas"
+                  : "All",
         ...tags.map((tag) => localizedNewsTag(tag, locale)),
       ]
     : [];
@@ -92,7 +94,9 @@ export default function NewsFilter() {
                 ? "아직 태그가 없습니다."
                 : locale === "hi"
                   ? "अभी कोई टैग नहीं।"
-                  : "No tags yet."}
+                  : locale === "pt-BR"
+                    ? "Ainda não há tags."
+                    : "No tags yet."}
         </div>
       ) : (
         <div className={styles.scroller}>
@@ -109,7 +113,9 @@ export default function NewsFilter() {
                     ? "태그로 필터링"
                     : locale === "hi"
                       ? "टैग से फ़िल्टर करें"
-                      : "Filter by tag"
+                      : locale === "pt-BR"
+                        ? "Filtrar por tag"
+                        : "Filter by tag"
             }
             layoutId="news-filter-disc"
           />

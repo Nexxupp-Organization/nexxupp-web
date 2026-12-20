@@ -24,7 +24,9 @@ export default function NewsList() {
             ? `“${selected.name}” 태그의 스토리는 지금이 전부입니다.`
             : locale === "hi"
               ? `“${selected.name}” टैग की सभी कहानियाँ बस इतनी ही हैं।`
-              : `That’s all the stories tagged “${selected.name}” for now.`
+              : locale === "pt-BR"
+                ? `Essas são todas as histórias com a tag “${selected.name}” por enquanto.`
+                : `That’s all the stories tagged “${selected.name}” for now.`
       : locale === "ja"
         ? `「${selected.name}」のストーリーはまだありません。`
         : locale === "zh-CN"
@@ -33,7 +35,9 @@ export default function NewsList() {
             ? `“${selected.name}” 태그의 스토리가 아직 없습니다.`
             : locale === "hi"
               ? `“${selected.name}” टैग की अभी कोई कहानी नहीं है।`
-              : `No stories tagged “${selected.name}” yet.`
+              : locale === "pt-BR"
+                ? `Ainda não há histórias com a tag “${selected.name}”.`
+                : `No stories tagged “${selected.name}” yet.`
     : locale === "ja"
       ? "ストーリーはこれ以上ありません。"
       : locale === "zh-CN"
@@ -42,7 +46,9 @@ export default function NewsList() {
           ? "아직 더 많은 스토리가 없습니다."
           : locale === "hi"
             ? "अभी और कोई कहानी नहीं है।"
-            : "No more stories yet.";
+            : locale === "pt-BR"
+              ? "Ainda não há mais histórias."
+              : "No more stories yet.";
 
   return (
     <section className={styles.section} aria-labelledby={headingId}>
@@ -58,6 +64,8 @@ export default function NewsList() {
             "모든 스토리"
           ) : locale === "hi" ? (
             "सभी कहानियाँ"
+          ) : locale === "pt-BR" ? (
+            "Todas as histórias"
           ) : (
             "All stories"
           )}
@@ -108,7 +116,9 @@ export default function NewsList() {
                     ? "불러오는 중…"
                     : locale === "hi"
                       ? "लोड हो रहा है…"
-                      : "Loading…"
+                      : locale === "pt-BR"
+                        ? "Carregando…"
+                        : "Loading…"
               : locale === "ja"
                 ? "もっと見る"
                 : locale === "zh-CN"
@@ -117,7 +127,9 @@ export default function NewsList() {
                     ? "더 보기"
                     : locale === "hi"
                       ? "और देखें"
-                      : "View more"}
+                      : locale === "pt-BR"
+                        ? "Ver mais"
+                        : "View more"}
           </motion.button>
         </div>
       )}
