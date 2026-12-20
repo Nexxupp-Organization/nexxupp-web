@@ -112,7 +112,9 @@ function formatDate(iso: string | null, locale: string): string | null {
           ? "ko-KR"
           : locale === "hi"
             ? "hi-IN"
-            : "en-US",
+            : locale === "pt-BR"
+              ? "pt-BR"
+              : "en-US",
     {
       year: "numeric",
       month: "long",
@@ -153,7 +155,9 @@ export async function generateMetadata({
               ? "게시물을 찾을 수 없습니다 \\ Nexxupp"
               : locale === "hi"
                 ? "पोस्ट नहीं मिली \\ Nexxupp"
-                : "Post not found \\ Nexxupp",
+                : locale === "pt-BR"
+                  ? "Artigo não encontrado \\ Nexxupp"
+                  : "Post not found \\ Nexxupp",
     };
   }
   const title = `${post.seo_title || post.title} \\ Nexxupp`;
@@ -179,8 +183,9 @@ export default async function NewsPostPage({
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
   const isHi = locale === "hi";
+  const isPt = locale === "pt-BR";
   const localizedTag = (tag: { name: string; slug: string }) =>
-    isJa || isZh || isKo || isHi
+    isJa || isZh || isKo || isHi || isPt
       ? localizedNewsTag(tag, locale)
       : capitalize(tag.name);
 
@@ -194,7 +199,9 @@ export default async function NewsPostPage({
           ? `${minutes}분 읽기`
           : isHi
             ? `${minutes} मिनट पढ़ें`
-            : `${minutes} min read`;
+            : isPt
+              ? `${minutes} min de leitura`
+              : `${minutes} min read`;
   const meta = [
     published,
     post.tag ? localizedTag(post.tag) : null,
@@ -229,7 +236,9 @@ export default async function NewsPostPage({
                           ? "이 기사 듣기"
                           : isHi
                             ? "यह लेख सुनें"
-                            : "Listen to this article")}
+                            : isPt
+                              ? "Ouvir este artigo"
+                              : "Listen to this article")}
                 </span>
                 {audioDuration && (
                   <span className={styles.audioDuration}>{audioDuration}</span>
@@ -274,7 +283,9 @@ export default async function NewsPostPage({
                   ? "차트 및 데이터"
                   : isHi
                     ? "चार्ट और डेटा"
-                    : "Charts and data"
+                    : isPt
+                      ? "Gráficos e dados"
+                      : "Charts and data"
           }
         >
           {post.content_blocks_fallback && (
@@ -287,7 +298,9 @@ export default async function NewsPostPage({
                     ? "아래 차트와 표는 영어로 표시됩니다."
                     : isHi
                       ? "नीचे दिए गए चार्ट और टेबल अंग्रेज़ी में दिखाए गए हैं।"
-                      : "Charts and tables below are shown in English."}
+                      : isPt
+                        ? "Os gráficos e tabelas abaixo estão em inglês."
+                        : "Charts and tables below are shown in English."}
             </p>
           )}
           <ContentBlocks blocks={post.content_blocks} locale={locale} />
@@ -313,7 +326,11 @@ export default async function NewsPostPage({
                     ? post.tag?.name
                       ? `${localizedTag(post.tag)} की अन्य कहानियाँ`
                       : "और कहानियाँ"
-                    : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
+                    : isPt
+                      ? post.tag?.name
+                        ? `Mais em ${localizedTag(post.tag)}`
+                        : "Mais histórias"
+                      : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
           </h2>
           <div className={styles.grid}>
             {related.map((rel) => {

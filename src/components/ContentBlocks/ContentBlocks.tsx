@@ -205,7 +205,9 @@ function Media({
                 ? "삽입된 콘텐츠"
                 : locale === "hi"
                   ? "एम्बेडेड सामग्री"
-                  : "Embedded content")
+                  : locale === "pt-BR"
+                    ? "Conteúdo incorporado"
+                    : "Embedded content")
         }
         loading="lazy"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"
