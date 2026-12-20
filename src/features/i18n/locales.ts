@@ -10,7 +10,6 @@ export const LOCALES = [
   { code: "pt-BR", label: "Português (Brasil)" },
   { code: "hi", label: "हिन्दी" },
   { code: "ja", label: "日本語" },
-  { code: "ar", label: "العربية" },
   { code: "zh-CN", label: "简体中文" },
   { code: "ko", label: "한국어" },
 ] as const;
@@ -27,6 +26,3 @@ export function normalizeLocale(value: string | null | undefined): LocaleCode {
   return match ? match.code : DEFAULT_LOCALE;
 }
 
-export function isRtlLocale(locale: LocaleCode): boolean {
-  return locale === "ar";
-}

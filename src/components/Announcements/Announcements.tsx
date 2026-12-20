@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { getNewsPostsByTag } from "@/features/news/api";
+import { localizedNewsTag } from "@/features/i18n/tags";
 import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import { gradientFor, postedOn } from "@/components/NewsCard/NewsCard";
@@ -61,7 +62,9 @@ function AnnouncementCard({ post }: { post: NewsPostSummary }) {
         </motion.h3>
         <div className={styles.meta}>
           {post.tag?.name && (
-            <span className={styles.tag}>{post.tag.name}</span>
+            <span className={styles.tag}>
+              {localizedNewsTag(post.tag, locale)}
+            </span>
           )}
           <span className={styles.date}>{postedOn(post, locale)}</span>
         </div>
@@ -139,7 +142,9 @@ export default function Announcements({ flushTop = false }: AnnouncementsProps) 
               ? "公告"
               : locale === "ko"
                 ? "공지사항"
-                : "Announcements"}
+                : locale === "hi"
+                  ? "घोषणाएँ"
+                  : "Announcements"}
         </h2>
         <LocalizedLink href={`/news?tag=${TAG}`} className={styles.viewAll}>
           {locale === "ja"
@@ -148,7 +153,9 @@ export default function Announcements({ flushTop = false }: AnnouncementsProps) 
               ? "查看全部"
               : locale === "ko"
                 ? "전체 보기"
-                : "View all"}
+                : locale === "hi"
+                  ? "सभी देखें"
+                  : "View all"}
         </LocalizedLink>
       </header>
       <div className={styles.grid}>

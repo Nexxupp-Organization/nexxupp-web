@@ -70,7 +70,9 @@ export default function ZoomModal({
                     ? "关闭缩放视图"
                     : locale === "ko"
                       ? "확대 보기 닫기"
-                      : "Close zoomed view"
+                      : locale === "hi"
+                        ? "ज़ूम व्यू बंद करें"
+                        : "Close zoomed view"
               }
               whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
               whileTap={{ scale: 0.94 }}

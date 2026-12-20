@@ -16,6 +16,8 @@ interface LinkDef {
   labelZh?: string;
   /** Korean label, used when the active locale is `ko`. */
   labelKo?: string;
+  /** Hindi label, used when the active locale is `hi`. */
+  labelHi?: string;
   /** Internal route (starts with "/") or an external/placeholder URL. */
   href?: string;
   external?: boolean;
@@ -29,6 +31,8 @@ interface GroupDef {
   titleZh?: string;
   /** Korean group heading, used when the active locale is `ko`. */
   titleKo?: string;
+  /** Hindi group heading, used when the active locale is `hi`. */
+  titleHi?: string;
   links: LinkDef[];
 }
 
@@ -42,6 +46,7 @@ const GROUPS: GroupDef[] = [
     titleJa: "製品",
     titleZh: "产品",
     titleKo: "제품",
+    titleHi: "उत्पाद",
     links: [
       { label: "Companion", href: "/cortex/companion" },
       { label: "Enterprise", href: "/cortex/enterprise" },
@@ -55,12 +60,13 @@ const GROUPS: GroupDef[] = [
     titleJa: "ソリューション",
     titleZh: "解决方案",
     titleKo: "솔루션",
+    titleHi: "समाधान",
     links: [
-      { label: "Business", labelJa: "ビジネス", labelZh: "商业", labelKo: "비즈니스" },
-      { label: "Startups", labelJa: "スタートアップ", labelZh: "初创企业", labelKo: "스타트업" },
-      { label: "Research", labelJa: "研究", labelZh: "研究", labelKo: "리서치" },
-      { label: "Education", labelJa: "教育", labelZh: "教育", labelKo: "교육" },
-      { label: "Government", labelJa: "政府・公共", labelZh: "政府与公共部门", labelKo: "정부·공공" },
+      { label: "Business", labelJa: "ビジネス", labelZh: "商业", labelKo: "비즈니스", labelHi: "बिज़नेस" },
+      { label: "Startups", labelJa: "スタートアップ", labelZh: "初创企业", labelKo: "스타트업", labelHi: "स्टार्टअप्स" },
+      { label: "Research", labelJa: "研究", labelZh: "研究", labelKo: "리서치", labelHi: "रिसर्च" },
+      { label: "Education", labelJa: "教育", labelZh: "教育", labelKo: "교육", labelHi: "शिक्षा" },
+      { label: "Government", labelJa: "政府・公共", labelZh: "政府与公共部门", labelKo: "정부·공공", labelHi: "सरकार व सार्वजनिक क्षेत्र" },
     ],
   },
   {
@@ -68,12 +74,13 @@ const GROUPS: GroupDef[] = [
     titleJa: "開発者",
     titleZh: "开发者",
     titleKo: "개발자",
+    titleHi: "डेवलपर्स",
     links: [
-      { label: "API overview", labelJa: "API概要", labelZh: "API 概览", labelKo: "API 개요", href: "/api" },
-      { label: "Documentation", labelJa: "ドキュメント", labelZh: "文档", labelKo: "문서", external: true },
-      { label: "Platform", labelJa: "プラットフォーム", labelZh: "平台", labelKo: "플랫폼", external: true },
-      { label: "Changelog", labelJa: "変更履歴", labelZh: "更新日志", labelKo: "변경 이력", external: true },
-      { label: "Status", labelJa: "ステータス", labelZh: "状态", labelKo: "상태", external: true },
+      { label: "API overview", labelJa: "API概要", labelZh: "API 概览", labelKo: "API 개요", labelHi: "API का अवलोकन", href: "/api" },
+      { label: "Documentation", labelJa: "ドキュメント", labelZh: "文档", labelKo: "문서", labelHi: "दस्तावेज़ीकरण", external: true },
+      { label: "Platform", labelJa: "プラットフォーム", labelZh: "平台", labelKo: "플랫폼", labelHi: "प्लेटफ़ॉर्म", external: true },
+      { label: "Changelog", labelJa: "変更履歴", labelZh: "更新日志", labelKo: "변경 이력", labelHi: "चेंजलॉग", external: true },
+      { label: "Status", labelJa: "ステータス", labelZh: "状态", labelKo: "상태", labelHi: "स्थिति", external: true },
     ],
   },
   {
@@ -81,11 +88,12 @@ const GROUPS: GroupDef[] = [
     titleJa: "会社",
     titleZh: "公司",
     titleKo: "회사",
+    titleHi: "कंपनी",
     links: [
-      { label: "About", labelJa: "会社概要", labelZh: "关于我们", labelKo: "회사 소개", href: "/company" },
-      { label: "Careers", labelJa: "採用情報", labelZh: "招聘", labelKo: "채용", href: "/careers" },
-      { label: "News", labelJa: "ニュース", labelZh: "新闻", labelKo: "뉴스", href: "/news" },
-      { label: "Contact", labelJa: "お問い合わせ", labelZh: "联系我们", labelKo: "문의하기", href: "/contact" },
+      { label: "About", labelJa: "会社概要", labelZh: "关于我们", labelKo: "회사 소개", labelHi: "हमारे बारे में", href: "/company" },
+      { label: "Careers", labelJa: "採用情報", labelZh: "招聘", labelKo: "채용", labelHi: "करियर", href: "/careers" },
+      { label: "News", labelJa: "ニュース", labelZh: "新闻", labelKo: "뉴스", labelHi: "समाचार", href: "/news" },
+      { label: "Contact", labelJa: "お問い合わせ", labelZh: "联系我们", labelKo: "문의하기", labelHi: "संपर्क करें", href: "/contact" },
     ],
   },
   {
@@ -93,12 +101,13 @@ const GROUPS: GroupDef[] = [
     titleJa: "法的情報",
     titleZh: "法律",
     titleKo: "법률",
+    titleHi: "कानूनी",
     links: [
-      { label: "Terms of use", labelJa: "利用規約", labelZh: "使用条款", labelKo: "이용 약관" },
-      { label: "Privacy policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", labelKo: "개인정보 처리방침" },
-      { label: "Other policies", labelJa: "その他のポリシー", labelZh: "其他政策", labelKo: "기타 정책" },
-      { label: "Cookies", labelJa: "Cookie", labelZh: "Cookie", labelKo: "쿠키" },
-      { label: "Acceptable use", labelJa: "利用ポリシー", labelZh: "可接受使用政策", labelKo: "허용 사용 정책" },
+      { label: "Terms of use", labelJa: "利用規約", labelZh: "使用条款", labelKo: "이용 약관", labelHi: "उपयोग की शर्तें" },
+      { label: "Privacy policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", labelKo: "개인정보 처리방침", labelHi: "गोपनीयता नीति" },
+      { label: "Other policies", labelJa: "その他のポリシー", labelZh: "其他政策", labelKo: "기타 정책", labelHi: "अन्य नीतियाँ" },
+      { label: "Cookies", labelJa: "Cookie", labelZh: "Cookie", labelKo: "쿠키", labelHi: "कुकीज़" },
+      { label: "Acceptable use", labelJa: "利用ポリシー", labelZh: "可接受使用政策", labelKo: "허용 사용 정책", labelHi: "स्वीकार्य उपयोग नीति" },
     ],
   },
   {
@@ -106,15 +115,17 @@ const GROUPS: GroupDef[] = [
     titleJa: "リソース",
     titleZh: "资源",
     titleKo: "리소스",
+    titleHi: "संसाधन",
     links: [
-      { label: "All news", labelJa: "すべてのニュース", labelZh: "全部新闻", labelKo: "모든 뉴스", href: "/news" },
-      { label: "Research", labelJa: "研究", labelZh: "研究", labelKo: "리서치", href: "/news?tag=research" },
-      { label: "Building", labelJa: "構築", labelZh: "构建", labelKo: "빌드", href: "/news?tag=build" },
+      { label: "All news", labelJa: "すべてのニュース", labelZh: "全部新闻", labelKo: "모든 뉴스", labelHi: "सभी समाचार", href: "/news" },
+      { label: "Research", labelJa: "研究", labelZh: "研究", labelKo: "리서치", labelHi: "रिसर्च", href: "/news?tag=research" },
+      { label: "Building", labelJa: "構築", labelZh: "构建", labelKo: "빌드", labelHi: "बिल्ड", href: "/news?tag=build" },
       {
         label: "Product updates",
         labelJa: "製品アップデート",
         labelZh: "产品更新",
         labelKo: "제품 업데이트",
+        labelHi: "उत्पाद अपडेट",
         href: "/news?tag=product",
       },
       {
@@ -122,6 +133,7 @@ const GROUPS: GroupDef[] = [
         labelJa: "スタートアップ",
         labelZh: "初创企业",
         labelKo: "스타트업",
+        labelHi: "स्टार्टअप्स",
         href: "/news?tag=startups",
       },
     ],
@@ -131,11 +143,12 @@ const GROUPS: GroupDef[] = [
     titleJa: "サポート",
     titleZh: "支持",
     titleKo: "지원",
+    titleHi: "सहायता",
     links: [
-      { label: "Help center", labelJa: "ヘルプセンター", labelZh: "帮助中心", labelKo: "도움말 센터" },
-      { label: "Contact support", labelJa: "サポートに問い合わせる", labelZh: "联系支持", labelKo: "지원팀 문의" },
-      { label: "FAQs", labelJa: "よくある質問", labelZh: "常见问题", labelKo: "자주 묻는 질문" },
-      { label: "Community", labelJa: "コミュニティ", labelZh: "社区", labelKo: "커뮤니티" },
+      { label: "Help center", labelJa: "ヘルプセンター", labelZh: "帮助中心", labelKo: "도움말 센터", labelHi: "सहायता केंद्र" },
+      { label: "Contact support", labelJa: "サポートに問い合わせる", labelZh: "联系支持", labelKo: "지원팀 문의", labelHi: "सहायता से संपर्क करें" },
+      { label: "FAQs", labelJa: "よくある質問", labelZh: "常见问题", labelKo: "자주 묻는 질문", labelHi: "अक्सर पूछे जाने वाले सवाल" },
+      { label: "Community", labelJa: "コミュニティ", labelZh: "社区", labelKo: "커뮤니티", labelHi: "कम्युनिटी" },
     ],
   },
   {
@@ -143,6 +156,7 @@ const GROUPS: GroupDef[] = [
     titleJa: "ソーシャル",
     titleZh: "社交",
     titleKo: "소셜",
+    titleHi: "सोशल",
     links: [
       { label: "X", href: "https://x.com", external: true },
       { label: "LinkedIn", href: "https://www.linkedin.com", external: true },
@@ -155,12 +169,13 @@ const GROUPS: GroupDef[] = [
     titleJa: "その他",
     titleZh: "更多",
     titleKo: "더보기",
+    titleHi: "और देखें",
     links: [
-      { label: "Stories", labelJa: "ストーリー", labelZh: "故事", labelKo: "스토리" },
-      { label: "Academy", labelJa: "アカデミー", labelZh: "学院", labelKo: "아카데미" },
-      { label: "Podcast", labelJa: "ポッドキャスト", labelZh: "播客", labelKo: "팟캐스트" },
+      { label: "Stories", labelJa: "ストーリー", labelZh: "故事", labelKo: "스토리", labelHi: "कहानियाँ" },
+      { label: "Academy", labelJa: "アカデミー", labelZh: "学院", labelKo: "아카데미", labelHi: "अकादमी" },
+      { label: "Podcast", labelJa: "ポッドキャスト", labelZh: "播客", labelKo: "팟캐스트", labelHi: "पॉडकास्ट" },
       { label: "RSS" },
-      { label: "Brand", labelJa: "ブランド", labelZh: "品牌", labelKo: "브랜드" },
+      { label: "Brand", labelJa: "ブランド", labelZh: "品牌", labelKo: "브랜드", labelHi: "ब्रांड" },
     ],
   },
 ];
@@ -180,7 +195,7 @@ function ExtArrow() {
   );
 }
 
-function FooterLink({ label, labelJa, labelZh, labelKo, href = "#", external }: LinkDef) {
+function FooterLink({ label, labelJa, labelZh, labelKo, labelHi, href = "#", external }: LinkDef) {
   const { locale } = useLocale();
   const content = (
     <>
@@ -190,7 +205,9 @@ function FooterLink({ label, labelJa, labelZh, labelKo, href = "#", external }: 
           ? labelZh
           : locale === "ko" && labelKo
             ? labelKo
-            : label}
+            : locale === "hi" && labelHi
+              ? labelHi
+              : label}
       {external && <ExtArrow />}
     </>
   );
@@ -234,7 +251,7 @@ export default function Footer() {
         <div className={styles.brand}>
           <div className={styles.brandTop}>
             <Link
-              className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : locale === "ko" ? ` ${styles.logoKo}` : ""}`}
+              className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : locale === "ko" ? ` ${styles.logoKo}` : locale === "hi" ? ` ${styles.logoHi}` : ""}`}
               href={localizePath(locale, "/")}
               aria-label={
                 locale === "ja"
@@ -243,7 +260,9 @@ export default function Footer() {
                     ? "Nexxupp 首页"
                     : locale === "ko"
                       ? "Nexxupp 홈"
-                      : "Nexxupp home"
+                      : locale === "hi"
+                        ? "Nexxupp होम"
+                        : "Nexxupp home"
               }
             >
               <Image
@@ -254,7 +273,9 @@ export default function Footer() {
                       ? "/ch-logo.png"
                       : locale === "ko"
                         ? "/ko-logo.png"
-                        : "/nexxupp-logo.png"
+                        : locale === "hi"
+                          ? "/hi-logo.png"
+                          : "/nexxupp-logo.png"
                 }
                 alt="Nexxupp"
                 width={364}
@@ -265,7 +286,9 @@ export default function Footer() {
                       ? 102
                       : locale === "ko"
                         ? 121
-                        : 87
+                        : locale === "hi"
+                          ? 127
+                          : 87
                 }
               />
             </Link>
@@ -276,7 +299,9 @@ export default function Footer() {
                   ? "一个账号，管理团队每天使用的所有工具。"
                   : locale === "ko"
                     ? "팀이 매일 사용하는 모든 도구를 하나의 계정으로."
-                    : "One account for the tools your team uses every day."}
+                    : locale === "hi"
+                      ? "आपकी टीम जिन टूल्स को रोज़ाना इस्तेमाल करती है, उन सबके लिए एक ही अकाउंट।"
+                      : "One account for the tools your team uses every day."}
             </p>
             <small className={styles.copyright} suppressHydrationWarning>
               © {new Date().getFullYear()} Nexxupp.{" "}
@@ -286,7 +311,9 @@ export default function Footer() {
                   ? "保留所有权利。"
                   : locale === "ko"
                     ? "모든 권리 보유."
-                    : "All rights reserved."}
+                    : locale === "hi"
+                      ? "सर्वाधिकार सुरक्षित।"
+                      : "All rights reserved."}
             </small>
           </div>
 
@@ -304,7 +331,9 @@ export default function Footer() {
                 ? "页脚"
                 : locale === "ko"
                   ? "푸터"
-                  : "Footer"
+                  : locale === "hi"
+                    ? "फ़ुटर"
+                    : "Footer"
           }
         >
           {GROUPS.map((group) => (
@@ -316,7 +345,9 @@ export default function Footer() {
                     ? group.titleZh
                     : locale === "ko" && group.titleKo
                       ? group.titleKo
-                      : group.title}
+                      : locale === "hi" && group.titleHi
+                        ? group.titleHi
+                        : group.title}
               </h3>
               <ul>
                 {group.links.map((link) => (

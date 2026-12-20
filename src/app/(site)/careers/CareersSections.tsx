@@ -580,6 +580,147 @@ const FAQ_ITEMS_KO: AccordionItem[] = [
   },
 ];
 
+const BENEFITS_HI: Benefit[] = [
+  {
+    n: "01",
+    title: "रिमोट में काम",
+    body: "जहाँ आप सबसे ज़्यादा उत्पादक हों, वहीं से काम करें। हमारा रिमोट-फ़र्स्ट तरीका आपको लचीलापन देता है और सहयोग व संवाद के ज़रिए सबको जोड़े रखता है।",
+  },
+  {
+    n: "02",
+    title: "सार्थक ज़िम्मेदारी",
+    body: "असली प्रोजेक्ट्स की ज़िम्मेदारी लें, विचार साझा करें और सार्थक तकनीकी निर्णय लें। हम पहल को महत्व देते हैं और भरोसा करते हैं कि लोग अपने काम का नेतृत्व करें।",
+  },
+  {
+    n: "03",
+    title: "लगातार सीखना",
+    body: "नई तकनीकें खोजें, अपनी विशेषज्ञता बढ़ाएँ और ऐसी चुनौतियाँ स्वीकारें जो आपकी क्षमताओं को आगे बढ़ाएँ।",
+  },
+];
+
+const HIRING_ITEMS_HI: AccordionItem[] = [
+  {
+    question: "उम्मीदवारों के लिए AI मार्गदर्शन",
+    answer: (
+      <>
+        तैयारी के लिए AI टूल्स का उपयोग करने वाले उम्मीदवारों का हम स्वागत
+        करते हैं। लाइव इंटरव्यू में हम चाहते हैं कि आप इंटरव्यूअर के अन्यथा
+        कहने तक काम खुद पूरा करें, ताकि हम आपकी सोच समझ सकें।
+      </>
+    ),
+  },
+  {
+    question: "हम किस किस्म के लोगों की तलाश में हैं",
+    answer: (
+      <>
+        जिज्ञासु, दयालु और सक्षम लोग जो अपने हुनर की कद्र करते हैं, साफ़
+        संवाद करते हैं और मुश्किल समस्याओं की ज़िम्मेदारी उठाते हैं। आपका रास्ता
+        पारंपरिक होना ज़रूरी नहीं है।
+      </>
+    ),
+  },
+  {
+    question: "इंटरव्यू प्रक्रिया",
+    answer: (
+      <>
+        ज़्यादातर प्रक्रियाओं में रिक्रूटर से बातचीत, हायरिंग मैनेजर से चर्चा,
+        कौशल आधारित अभ्यास और भविष्य के टीममेट्स के साथ एक आख़िरी दौर शामिल
+        होता है। सटीक चरण हम पहले ही बता देते हैं।
+      </>
+    ),
+  },
+  {
+    question: "आपकी सुरक्षा हमारे लिए अहम है",
+    answer: (
+      <>
+        भर्ती के दौरान हम कभी भी भुगतान, बैंक विवरण या संवेदनशील दस्तावेज़ नहीं
+        माँगते। आधिकारिक ईमेल केवल हमारे सत्यापित कंपनी डोमेन से ही आते हैं।
+      </>
+    ),
+  },
+  {
+    question: "गोपनीयता नीतियाँ",
+    answer: (
+      <>
+        आपके आवेदन डेटा का उपयोग केवल भर्ती उद्देश्यों के लिए किया जाता है और
+        उसे हमारी उम्मीदवार गोपनीयता सूचना के अनुसार संभाला जाता है। आप कभी भी
+        पहुँच या हटाने का अनुरोध कर सकते हैं।
+      </>
+    ),
+  },
+  {
+    question: "आवेदक और इंटरव्यू सुविधाएँ",
+    answer: (
+      <>
+        अगर किसी भी चरण में आपको समायोजन की ज़रूरत हो, तो अपने रिक्रूटर को
+        बताएँ। हम प्रक्रिया को आपके अनुरूप ढालकर आपको अपना सर्वश्रेष्ठ काम
+        दिखाने में मदद करने के लिए खुशी से तैयार हैं।
+      </>
+    ),
+  },
+];
+
+const FAQ_ITEMS_HI: AccordionItem[] = [
+  {
+    question: "क्या Nexxupp पूरी तरह रिमोट है?",
+    answer: (
+      <>
+        हाँ। Nexxupp एक रिमोट-फ़र्स्ट कंपनी है, इसलिए ज़्यादातर भूमिकाएँ रिमोट से
+        निभाने के लिए बनाई गई हैं। हम स्पष्ट संवाद, साझा दस्तावेज़ों और नियमित
+        ऑनलाइन सहयोग से सबको जोड़े रखते हैं।
+      </>
+    ),
+  },
+  {
+    question: "क्या मैं किसी दूसरे देश से काम कर सकता/सकती हूँ?",
+    answer: (
+      <>
+        यह भूमिका और आपके स्थान पर निर्भर करता है। हम उन जगहों पर भर्ती करते हैं
+        जहाँ हम रोज़गार और अनुपालन का समर्थन कर सकें; आपके देश के विवरण की पुष्टि
+        प्रक्रिया के दौरान रिक्रूटर कर सकते हैं।
+      </>
+    ),
+  },
+  {
+    question: "क्या काम के घंटे लचीले हैं?",
+    answer: (
+      <>
+        हम सख़्त दैनिक समय-सारिणी के बजाय नतीजों पर ध्यान देते हैं। ज़्यादातर
+        टीमें लचीले घंटों में काम करती हैं और मीटिंग व सहयोग के लिए समय मिलाती
+        हैं; अपेक्षाएँ हर टीम और भूमिका तय करती है।
+      </>
+    ),
+  },
+  {
+    question: "क्या Nexxupp डेवलपमेंट उपकरण देता है?",
+    answer: (
+      <>
+        हाँ। हम आपकी भूमिका के लिए ज़रूरी हार्डवेयर, सॉफ़्टवेयर और डेवलपमेंट
+        टूल्स देते हैं ताकि आप जहाँ भी हों, प्रभावी ढंग से काम कर सकें।
+      </>
+    ),
+  },
+  {
+    question: "क्या कर्मचारियों को ऑफ़लाइन मीटिंग में शामिल होना ज़रूरी है?",
+    answer: (
+      <>
+        नहीं। रोज़ाना ऑफ़िस आना अनिवार्य नहीं है। जब हम आमने-सामने मिलते हैं,
+        तो पहले से योजना बनाई जाती है ताकि हर कोई रिमोट से भी शामिल हो सके।
+      </>
+    ),
+  },
+  {
+    question: "टीम रिमोट में कैसे सहयोग करती है?",
+    answer: (
+      <>
+        हम लिखित संवाद, साझा दस्तावेज़, ऑनलाइन मीटिंग और नियमित चेक-इन के
+        ज़रिए समय क्षेत्रों के पार तालमेल बनाए रखते हैं। ज्ञान साझा करना और
+        स्पष्ट ज़िम्मेदारी सबको जोड़े रखती है।
+      </>
+    ),
+  },
+];
+
 function BenefitCard({
   benefit,
   featured = false,
@@ -718,6 +859,7 @@ export default function CareersSections() {
   const isJa = locale === "ja";
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
+  const isHi = locale === "hi";
   const reduce = useReducedMotion();
   const fade = fadeProps(reduce);
   const benefits = isJa
@@ -726,21 +868,27 @@ export default function CareersSections() {
       ? BENEFITS_ZH
       : isKo
         ? BENEFITS_KO
-        : BENEFITS;
+        : isHi
+          ? BENEFITS_HI
+          : BENEFITS;
   const hiringItems = isJa
     ? HIRING_ITEMS_JA
     : isZh
       ? HIRING_ITEMS_ZH
       : isKo
         ? HIRING_ITEMS_KO
-        : HIRING_ITEMS;
+        : isHi
+          ? HIRING_ITEMS_HI
+          : HIRING_ITEMS;
   const faqItems = isJa
     ? FAQ_ITEMS_JA
     : isZh
       ? FAQ_ITEMS_ZH
       : isKo
         ? FAQ_ITEMS_KO
-        : FAQ_ITEMS;
+        : isHi
+          ? FAQ_ITEMS_HI
+          : FAQ_ITEMS;
 
   return (
     <div className={styles.page}>
@@ -757,7 +905,9 @@ export default function CareersSections() {
                 ? "我们如何支持你"
                 : isKo
                   ? "우리가 지원하는 것"
-                  : "How we support you"}
+                  : isHi
+                    ? "हम आपकी कैसे मदद करते हैं"
+                    : "How we support you"}
           </motion.h2>
           <motion.p className={styles.copy} {...fade}>
             {isJa
@@ -766,7 +916,9 @@ export default function CareersSections() {
                 ? "出色的工作不应受地域限制。我们相信要为人们提供所需的灵活性、资源和机会，让他们发挥最佳水平。"
                 : isKo
                   ? "훌륭한 일은 지리적 제약에 묶여서는 안 됩니다. 사람들이 최고의 성과를 낼 수 있도록 필요한 유연성, 리소스, 기회를 제공한다고 믿습니다."
-                  : "Great work shouldn’t be limited by geography. We believe in giving people the flexibility, resources and opportunities they need to do their best work."}
+                  : isHi
+                    ? "बेहतरीन काम को भूगोल की सीमाओं में नहीं बाँधा जाना चाहिए। हमारा मानना है कि लोगों को अपना सर्वश्रेष्ठ काम करने के लिए ज़रूरी लचीलापन, संसाधन और अवसर मिलने चाहिए।"
+                    : "Great work shouldn’t be limited by geography. We believe in giving people the flexibility, resources and opportunities they need to do their best work."}
           </motion.p>
         </div>
 
@@ -789,7 +941,9 @@ export default function CareersSections() {
               ? "招聘流程"
               : isKo
                 ? "채용 방식"
-                : "How we hire"
+                : isHi
+                  ? "हम भर्ती कैसे करते हैं"
+                  : "How we hire"
         }
         intro={
           isJa
@@ -798,7 +952,9 @@ export default function CareersSections() {
               ? "我们的面试流程旨在发掘拥有多元专业能力且有思考力的人才。以下是你可以期待的内容。"
               : isKo
                 ? "우리의 면접 과정은 다양한 전문성을 갖춘 사려 깊은 인재를 발굴하기 위해 설계되었습니다. 아래에서 진행 방식을 확인하세요."
-                : "Our interview process is designed to help thoughtful people with diverse expertise. Here’s what to expect."
+                : isHi
+                  ? "हमारी इंटरव्यू प्रक्रिया विविध विशेषज्ञता वाले विचारशील लोगों को पहचानने के लिए बनाई गई है। आगे आप क्या अपेक्षा कर सकते हैं, यह देखें।"
+                  : "Our interview process is designed to help thoughtful people with diverse expertise. Here’s what to expect."
         }
         items={hiringItems}
       />
@@ -811,6 +967,8 @@ export default function CareersSections() {
             "常见问题"
           ) : isKo ? (
             "자주 묻는 질문"
+          ) : isHi ? (
+            "अक्सर पूछे जाने वाले सवाल"
           ) : (
             <>
               Frequently

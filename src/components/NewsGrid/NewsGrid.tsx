@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { getHomeNews, getNewsPosts } from "@/features/news/api";
+import { localizedNewsTag } from "@/features/i18n/tags";
 import { useLocale } from "@/features/i18n/useLocale";
 import type { HomeNewsShelf, NewsPostSummary } from "@/features/news/types";
 import NewsCard, {
@@ -55,7 +56,9 @@ function FeatureCard({ post }: { post: NewsPostSummary }) {
           <h2 className={styles.featureTitle}>{post.title}</h2>
           <div className={styles.featureMeta}>
             {post.tag?.name && (
-              <span className={styles.featureTag}>{post.tag.name}</span>
+              <span className={styles.featureTag}>
+                {localizedNewsTag(post.tag, locale)}
+              </span>
             )}
             <span>{postedOn(post, locale)}</span>
           </div>
@@ -135,7 +138,9 @@ export default function NewsGrid() {
               ? "最新"
               : locale === "ko"
                 ? "최신"
-                : "Latest"}
+                : locale === "hi"
+                  ? "नवीनतम"
+                  : "Latest"}
         </h2>
       </div>
       <div className={styles.grid}>

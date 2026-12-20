@@ -9,6 +9,7 @@ import { getNewsPosts, getNewsPostsByTag, searchNewsPosts } from "@/features/new
 import LocalizedLink from "@/features/i18n/LocalizedLink";
 import LanguageSelector from "@/components/Footer/LanguageSelector";
 import { localizePath, stripLocalePrefix } from "@/features/i18n/paths";
+import { localizedNewsTag } from "@/features/i18n/tags";
 import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
 import styles from "./Navbar.module.css";
@@ -21,11 +22,13 @@ function pickLabel(
   en: string,
   ja?: string,
   zh?: string,
-  ko?: string
+  ko?: string,
+  hi?: string
 ): string {
   if (locale === "ja" && ja) return ja;
   if (locale === "zh-CN" && zh) return zh;
   if (locale === "ko" && ko) return ko;
+  if (locale === "hi" && hi) return hi;
   return en;
 }
 
@@ -37,15 +40,17 @@ interface TabDef {
   labelZh?: string;
   /** Korean label, used when the active locale is `ko`. */
   labelKo?: string;
+  /** Hindi label, used when the active locale is `hi`. */
+  labelHi?: string;
   href: string;
   /** Opens a dropdown instead of navigating. */
   menu?: boolean;
 }
 
 const TABS: TabDef[] = [
-  { label: "Home", labelJa: "ホーム", labelZh: "首页", labelKo: "홈", href: "/" },
-  { label: "News", labelJa: "ニュース", labelZh: "新闻", labelKo: "뉴스", href: "/news" },
-  { label: "Products", labelJa: "製品", labelZh: "产品", labelKo: "제품", href: "/cortex", menu: true },
+  { label: "Home", labelJa: "ホーム", labelZh: "首页", labelKo: "홈", labelHi: "होम", href: "/" },
+  { label: "News", labelJa: "ニュース", labelZh: "新闻", labelKo: "뉴스", labelHi: "समाचार", href: "/news" },
+  { label: "Products", labelJa: "製品", labelZh: "产品", labelKo: "제품", labelHi: "उत्पाद", href: "/cortex", menu: true },
 ];
 
 interface ProductDef {
@@ -54,6 +59,7 @@ interface ProductDef {
   descriptionJa?: string;
   descriptionZh?: string;
   descriptionKo?: string;
+  descriptionHi?: string;
   href: string;
   /** Preview artwork; products without art fall back to an empty panel. */
   image?: string;
@@ -66,6 +72,7 @@ const PRODUCTS: ProductDef[] = [
     descriptionJa: "ワークスペース全体のためのAIレイヤー",
     descriptionZh: "适用于整个工作区的 AI 层",
     descriptionKo: "작업 공간 전체를 위한 AI 레이어",
+    descriptionHi: "आपके पूरे वर्कस्पेस के लिए AI परत",
     href: "/cortex",
     image:
       "https://res.cloudinary.com/du4spgezw/image/upload/v1794828808/Braided_Steel_Brain_Sculpture_hgfhhg.png",
@@ -76,6 +83,7 @@ const PRODUCTS: ProductDef[] = [
     descriptionJa: "近日公開",
     descriptionZh: "即将推出",
     descriptionKo: "곧 출시 예정",
+    descriptionHi: "जल्द आ रहा है",
     href: "/luna",
   },
 ];
@@ -86,10 +94,12 @@ const MODES = [
     labelJa: "検索",
     labelZh: "搜索",
     labelKo: "검색",
+    labelHi: "खोज",
     placeholder: "Search news, research, and stories",
     placeholderJa: "ニュース、研究、ストーリーを検索",
     placeholderZh: "搜索新闻、研究与故事",
     placeholderKo: "뉴스, 리서치, 스토리 검색",
+    placeholderHi: "समाचार, रिसर्च और कहानियाँ खोजें",
     className: `${styles.modeBtn} ${styles.icSearch}`,
     icon: (
       <>
@@ -103,10 +113,12 @@ const MODES = [
     labelJa: "法務・ポリシーを検索",
     labelZh: "搜索法律与政策",
     labelKo: "법률 및 정책 검색",
+    labelHi: "कानूनी नियम और नीतियाँ खोजें",
     placeholder: "Search company legal and policy documents",
     placeholderJa: "会社の法務・ポリシー文書を検索",
     placeholderZh: "搜索公司法律与政策文档",
     placeholderKo: "회사 법률 및 정책 문서 검색",
+    placeholderHi: "कंपनी के कानूनी और नीति दस्तावेज़ खोजें",
     className: `${styles.modeBtn} ${styles.icImage}`,
     icon: (
       <>
@@ -120,10 +132,12 @@ const MODES = [
     labelJa: "動画を検索",
     labelZh: "搜索视频",
     labelKo: "동영상 검색",
+    labelHi: "वीडियो खोजें",
     placeholder: "Search videos, explainers, and clips",
     placeholderJa: "動画、解説、クリップを検索",
     placeholderZh: "搜索视频、解说和短片",
     placeholderKo: "동영상, 해설, 클립 검색",
+    placeholderHi: "वीडियो, व्याख्याएँ और क्लिप खोजें",
     className: `${styles.modeBtn} ${styles.icVideo}`,
     icon: <path d="M3.5 2.5v11l9.5-5.5z" />,
   },
@@ -143,6 +157,7 @@ interface MenuLink {
   labelJa?: string;
   labelZh?: string;
   labelKo?: string;
+  labelHi?: string;
   href: string;
   icon?: { letter: string; color: string };
 }
@@ -152,6 +167,7 @@ interface MenuGroup {
   labelJa?: string;
   labelZh?: string;
   labelKo?: string;
+  labelHi?: string;
   links: MenuLink[];
 }
 
@@ -168,9 +184,9 @@ const MENU_LINK_VARIANTS = {
 };
 
 const LEGAL_LINKS = [
-  { label: "Privacy Policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", labelKo: "개인정보 처리방침", href: "#" },
-  { label: "Terms of Use", labelJa: "利用規約", labelZh: "使用条款", labelKo: "이용 약관", href: "#" },
-  { label: "Other Policies", labelJa: "その他のポリシー", labelZh: "其他政策", labelKo: "기타 정책", href: "#" },
+  { label: "Privacy Policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", labelKo: "개인정보 처리방침", labelHi: "गोपनीयता नीति", href: "#" },
+  { label: "Terms of Use", labelJa: "利用規約", labelZh: "使用条款", labelKo: "이용 약관", labelHi: "उपयोग की शर्तें", href: "#" },
+  { label: "Other Policies", labelJa: "その他のポリシー", labelZh: "其他政策", labelKo: "기타 정책", labelHi: "अन्य नीतियाँ", href: "#" },
 ] as const;
 
 function buildMenu(): MenuGroup[] {
@@ -180,12 +196,14 @@ function buildMenu(): MenuGroup[] {
       labelJa: "製品",
       labelZh: "产品",
       labelKo: "제품",
+      labelHi: "उत्पाद",
       links: [
         {
           label: "Overview",
           labelJa: "概要",
           labelZh: "概览",
           labelKo: "개요",
+          labelHi: "अवलोकन",
           href: "/",
           icon: { letter: "H", color: "#7b3fe4" },
         },
@@ -194,6 +212,7 @@ function buildMenu(): MenuGroup[] {
           labelJa: "ニュース",
           labelZh: "新闻",
           labelKo: "뉴스",
+          labelHi: "समाचार",
           href: "/news",
           icon: { letter: "N", color: "#146ef5" },
         },
@@ -209,11 +228,12 @@ function buildMenu(): MenuGroup[] {
       labelJa: "リソース",
       labelZh: "资源",
       labelKo: "리소스",
+      labelHi: "संसाधन",
       links: [
-        { label: "All news", labelJa: "すべてのニュース", labelZh: "全部新闻", labelKo: "모든 뉴스", href: "/news" },
-        { label: "Business", labelJa: "ビジネス", labelZh: "商业", labelKo: "비즈니스", href: "#" },
-        { label: "Developer", labelJa: "開発者", labelZh: "开发者", labelKo: "개발자", href: "#" },
-        { label: "Help docs", labelJa: "ヘルプドキュメント", labelZh: "帮助文档", labelKo: "도움말 문서", href: "#" },
+        { label: "All news", labelJa: "すべてのニュース", labelZh: "全部新闻", labelKo: "모든 뉴스", labelHi: "सभी समाचार", href: "/news" },
+        { label: "Business", labelJa: "ビジネス", labelZh: "商业", labelKo: "비즈니스", labelHi: "बिज़नेस", href: "#" },
+        { label: "Developer", labelJa: "開発者", labelZh: "开发者", labelKo: "개발자", labelHi: "डेवलपर", href: "#" },
+        { label: "Help docs", labelJa: "ヘルプドキュメント", labelZh: "帮助文档", labelKo: "도움말 문서", labelHi: "सहायता दस्तावेज़", href: "#" },
       ],
     },
     {
@@ -221,25 +241,29 @@ function buildMenu(): MenuGroup[] {
       labelJa: "会社",
       labelZh: "公司",
       labelKo: "회사",
+      labelHi: "कंपनी",
       links: [
-        { label: "About", labelJa: "会社概要", labelZh: "关于我们", labelKo: "회사 소개", href: "#" },
-        { label: "Support", labelJa: "サポート", labelZh: "支持", labelKo: "지원", href: "#" },
-        { label: "Advertise with us", labelJa: "広告掲載", labelZh: "与我们合作推广", labelKo: "광고 문의", href: "#" },
-        { label: "Wall of love", labelJa: "お客様の声", labelZh: "用户评价", labelKo: "고객 후기", href: "#" },
+        { label: "About", labelJa: "会社概要", labelZh: "关于我们", labelKo: "회사 소개", labelHi: "हमारे बारे में", href: "#" },
+        { label: "Support", labelJa: "サポート", labelZh: "支持", labelKo: "지원", labelHi: "सहायता", href: "#" },
+        { label: "Advertise with us", labelJa: "広告掲載", labelZh: "与我们合作推广", labelKo: "광고 문의", labelHi: "हमारे साथ विज्ञापन करें", href: "#" },
+        { label: "Wall of love", labelJa: "お客様の声", labelZh: "用户评价", labelKo: "고객 후기", labelHi: "ग्राहकों के अनुभव", href: "#" },
       ],
     },
   ];
 }
 
 function toNewsRow(post: NewsPostSummary, locale: string): PreviewRow {
+  const tagName = post.tag ? localizedNewsTag(post.tag, locale) : null;
   const meta =
     locale === "ja"
-      ? `${post.tag?.name ?? "タグなし"} · ${post.read_time_minutes}分`
+      ? `${tagName ?? "タグなし"} · ${post.read_time_minutes}分`
       : locale === "zh-CN"
-        ? `${post.tag?.name ?? "未分类"} · ${post.read_time_minutes} 分钟`
+        ? `${tagName ?? "未分类"} · ${post.read_time_minutes} 分钟`
         : locale === "ko"
-          ? `${post.tag?.name ?? "태그 없음"} · ${post.read_time_minutes}분`
-          : `${post.tag?.name ?? "untagged"} · ${post.read_time_minutes} min`;
+          ? `${tagName ?? "태그 없음"} · ${post.read_time_minutes}분`
+          : locale === "hi"
+            ? `${tagName ?? "बिना टैग"} · ${post.read_time_minutes} मिनट`
+            : `${tagName ?? "untagged"} · ${post.read_time_minutes} min`;
   return {
     id: post.id,
     slug: post.slug,
@@ -607,7 +631,7 @@ export default function Navbar() {
     <>
       <header className={styles.nav}>
       <LocalizedLink
-        className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : locale === "ko" ? ` ${styles.logoKo}` : ""}`}
+        className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : locale === "ko" ? ` ${styles.logoKo}` : locale === "hi" ? ` ${styles.logoHi}` : ""}`}
         href="/"
         aria-label={
           locale === "ja"
@@ -616,7 +640,9 @@ export default function Navbar() {
               ? "Nexxupp 首页"
               : locale === "ko"
                 ? "Nexxupp 홈"
-                : "Nexxupp home"
+                : locale === "hi"
+                  ? "Nexxupp होम"
+                  : "Nexxupp home"
         }
         onClick={() => setMenuOpen(false)}
       >
@@ -628,7 +654,9 @@ export default function Navbar() {
                 ? "/ch-logo.png"
                 : locale === "ko"
                   ? "/ko-logo.png"
-                  : "/nexxupp-logo.png"
+                  : locale === "hi"
+                    ? "/hi-logo.png"
+                    : "/nexxupp-logo.png"
           }
           alt="Nexxupp logo"
           width={364}
@@ -639,7 +667,9 @@ export default function Navbar() {
                 ? 102
                 : locale === "ko"
                   ? 121
-                  : 87
+                  : locale === "hi"
+                    ? 127
+                    : 87
           }
           priority
         />
@@ -652,7 +682,8 @@ export default function Navbar() {
             tab.label,
             tab.labelJa,
             tab.labelZh,
-            tab.labelKo
+            tab.labelKo,
+            tab.labelHi
           );
           if (tab.menu) {
             return (
@@ -722,7 +753,8 @@ export default function Navbar() {
                                   product.description,
                                   product.descriptionJa,
                                   product.descriptionZh,
-                                  product.descriptionKo
+                                  product.descriptionKo,
+                                  product.descriptionHi
                                 )}
                               </span>
                             </span>
@@ -783,7 +815,9 @@ export default function Navbar() {
                 ? "搜索类型"
                 : locale === "ko"
                   ? "검색 유형"
-                  : "Search type"
+                  : locale === "hi"
+                    ? "खोज प्रकार"
+                    : "Search type"
           }
         >
           {MODES.map((mode, i) => (
@@ -791,7 +825,7 @@ export default function Navbar() {
               key={mode.label}
               type="button"
               className={mode.className}
-              aria-label={pickLabel(locale, mode.label, mode.labelJa, mode.labelZh, mode.labelKo)}
+              aria-label={pickLabel(locale, mode.label, mode.labelJa, mode.labelZh, mode.labelKo, mode.labelHi)}
               aria-pressed={i === active}
               onClick={() => {
                 setActive(i);
@@ -832,7 +866,8 @@ export default function Navbar() {
             MODES[active].placeholder,
             MODES[active].placeholderJa,
             MODES[active].placeholderZh,
-            MODES[active].placeholderKo
+            MODES[active].placeholderKo,
+            MODES[active].placeholderHi
           )}
           aria-label={
             locale === "ja"
@@ -841,7 +876,9 @@ export default function Navbar() {
                 ? "搜索"
                 : locale === "ko"
                   ? "검색"
-                  : "Search"
+                  : locale === "hi"
+                    ? "खोजें"
+                    : "Search"
           }
           autoComplete="off"
           onChange={(e) => {
@@ -885,7 +922,9 @@ export default function Navbar() {
                     ? "搜索结果"
                     : locale === "ko"
                       ? "검색 결과"
-                      : "Search results"
+                      : locale === "hi"
+                        ? "खोज परिणाम"
+                        : "Search results"
               }
               aria-busy={searching || latestLoading}
               initial={{ opacity: 0, y: -4 }}
@@ -902,14 +941,18 @@ export default function Navbar() {
                         ? "法律与政策搜索暂不可用。"
                         : locale === "ko"
                           ? "법률 및 정책 검색은 아직 사용할 수 없습니다."
-                          : "Legal and policy search isn\u2019t available yet."
+                          : locale === "hi"
+                            ? "कानूनी नियम और नीति खोज अभी उपलब्ध नहीं है।"
+                            : "Legal and policy search isn\u2019t available yet."
                     : locale === "ja"
                       ? "動画検索はまだ利用できません。"
                       : locale === "zh-CN"
                         ? "视频搜索暂不可用。"
                         : locale === "ko"
                           ? "동영상 검색은 아직 사용할 수 없습니다."
-                          : "Video search isn\u2019t available yet."}
+                          : locale === "hi"
+                            ? "वीडियो खोज अभी उपलब्ध नहीं है।"
+                            : "Video search isn\u2019t available yet."}
                 </div>
               ) : trimmedQuery === "" ? (
                 displayed.length === 0 ? <SkeletonRows count={4} /> : null
@@ -921,7 +964,9 @@ export default function Navbar() {
                       ? "搜索当前不可用，请稍后重试。"
                       : locale === "ko"
                         ? "지금은 검색을 사용할 수 없습니다. 다시 시도해 주세요."
-                        : "Search is unavailable right now. Try again."}
+                        : locale === "hi"
+                          ? "अभी खोज उपलब्ध नहीं है। फिर से कोशिश करें।"
+                          : "Search is unavailable right now. Try again."}
                 </div>
               ) : displayed.length === 0 ? (
                 searching ? (
@@ -934,7 +979,9 @@ export default function Navbar() {
                         ? `没有找到“${query.trim()}”的结果`
                         : locale === "ko"
                           ? `“${query.trim()}”에 대한 검색 결과가 없습니다`
-                          : `No results for \u201c${query.trim()}\u201d`}
+                          : locale === "hi"
+                            ? `“${query.trim()}” के लिए कोई परिणाम नहीं मिला`
+                            : `No results for \u201c${query.trim()}\u201d`}
                   </div>
                 )
               ) : null}
@@ -986,7 +1033,9 @@ export default function Navbar() {
                           ? "产品"
                           : locale === "ko"
                             ? "제품"
-                            : "Products"}
+                            : locale === "hi"
+                              ? "उत्पाद"
+                              : "Products"}
                     </div>
                     {productRows.length === 0 ? (
                       <div className={styles.rail} aria-hidden="true" {...railDrag}>
@@ -1047,7 +1096,9 @@ export default function Navbar() {
                 ? "个人资料"
                 : locale === "ko"
                   ? "프로필"
-                  : "Profile"
+                  : locale === "hi"
+                    ? "प्रोफ़ाइल"
+                    : "Profile"
           }
           className={styles.toggle}
         />
@@ -1065,6 +1116,10 @@ export default function Navbar() {
         ) : locale === "ko" ? (
           <span>
             <b>Cortex</b> 체험하기
+          </span>
+        ) : locale === "hi" ? (
+          <span>
+            <b>Cortex</b> आज़माएँ
           </span>
         ) : (
           <>
@@ -1089,9 +1144,13 @@ export default function Navbar() {
                 ? menuOpen
                   ? "메뉴 닫기"
                   : "메뉴 열기"
-                : menuOpen
-                  ? "Close menu"
-                  : "Open menu"
+                : locale === "hi"
+                  ? menuOpen
+                    ? "मेन्यू बंद करें"
+                    : "मेन्यू खोलें"
+                  : menuOpen
+                    ? "Close menu"
+                    : "Open menu"
         }
         aria-expanded={menuOpen}
         aria-controls="site-menu"
@@ -1129,7 +1188,9 @@ export default function Navbar() {
                   ? "网站菜单"
                   : locale === "ko"
                     ? "사이트 메뉴"
-                    : "Site menu"
+                    : locale === "hi"
+                      ? "साइट मेन्यू"
+                      : "Site menu"
             }
             variants={reduceMotion ? undefined : MENU_PANEL_VARIANTS}
             initial={reduceMotion ? false : "hidden"}
@@ -1141,7 +1202,7 @@ export default function Navbar() {
               {menu.map((group) => (
                 <div key={group.label} className={styles.menuCol}>
                   <h3 className={styles.menuColTitle}>
-                    {pickLabel(locale, group.label, group.labelJa, group.labelZh, group.labelKo)}
+                    {pickLabel(locale, group.label, group.labelJa, group.labelZh, group.labelKo, group.labelHi)}
                   </h3>
                   <ul className={styles.menuColList}>
                     {group.links.map((link) => (
@@ -1172,7 +1233,8 @@ export default function Navbar() {
                               link.label,
                               link.labelJa,
                               link.labelZh,
-                              link.labelKo
+                              link.labelKo,
+                              link.labelHi
                             )}
                           </span>
                         </MotionLink>
@@ -1191,7 +1253,9 @@ export default function Navbar() {
                               ? "Nexxupp 的 Instagram"
                               : locale === "ko"
                                 ? "Nexxupp의 Instagram"
-                                : "Nexxupp on Instagram"
+                                : locale === "hi"
+                                  ? "Nexxupp का Instagram"
+                                  : "Nexxupp on Instagram"
                         }
                         whileHover={reduceMotion ? undefined : { color: "#fff" }}
                         transition={{ duration: 0.15 }}
@@ -1220,7 +1284,9 @@ export default function Navbar() {
                               ? "Nexxupp 的 X"
                               : locale === "ko"
                                 ? "Nexxupp의 X"
-                                : "Nexxupp on X"
+                                : locale === "hi"
+                                  ? "Nexxupp का X"
+                                  : "Nexxupp on X"
                         }
                         whileHover={reduceMotion ? undefined : { color: "#fff" }}
                         transition={{ duration: 0.15 }}
@@ -1257,7 +1323,9 @@ export default function Navbar() {
                       ? "法律信息"
                       : locale === "ko"
                         ? "법률 정보"
-                        : "Legal"
+                        : locale === "hi"
+                          ? "कानूनी जानकारी"
+                          : "Legal"
                 }
               >
                 {LEGAL_LINKS.map((link) => (
@@ -1268,7 +1336,7 @@ export default function Navbar() {
                     whileHover={reduceMotion ? undefined : { color: "#fff" }}
                     transition={{ duration: 0.15 }}
                   >
-                    {pickLabel(locale, link.label, link.labelJa, link.labelZh, link.labelKo)}
+                    {pickLabel(locale, link.label, link.labelJa, link.labelZh, link.labelKo, link.labelHi)}
                   </motion.a>
                 ))}
               </nav>

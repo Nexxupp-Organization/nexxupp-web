@@ -6,7 +6,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "Company \\ Nexxupp" },
     { title: "会社概要 \\ Nexxupp" },
     { title: "公司简介 \\ Nexxupp" },
-    { title: "회사 소개 \\ Nexxupp" }
+    { title: "회사 소개 \\ Nexxupp" },
+    { title: "कंपनी \\ Nexxupp" }
   );
 }
 

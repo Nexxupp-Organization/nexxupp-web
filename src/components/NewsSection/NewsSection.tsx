@@ -50,7 +50,9 @@ export default function NewsSection({
                 ? "查看全部"
                 : locale === "ko"
                   ? "전체 보기"
-                  : "View all"}
+                  : locale === "hi"
+                    ? "सभी देखें"
+                    : "View all"}
           </LocalizedLink>
         )}
       </header>

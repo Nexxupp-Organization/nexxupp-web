@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getNewsTags } from "@/features/news/api";
 import type { NewsTag } from "@/features/news/types";
 import { localizePath } from "@/features/i18n/paths";
+import { localizedNewsTag } from "@/features/i18n/tags";
 import { useLocale } from "@/features/i18n/useLocale";
 import { useNewsPage } from "@/features/news/NewsPageContext";
 import ModeSelector from "@/components/ModeSelector/ModeSelector";
@@ -67,8 +68,10 @@ export default function NewsFilter() {
             ? "全部"
             : locale === "ko"
               ? "전체"
-              : "All",
-        ...tags.map((tag) => tag.name),
+              : locale === "hi"
+                ? "सभी"
+                : "All",
+        ...tags.map((tag) => localizedNewsTag(tag, locale)),
       ]
     : [];
   const selectedIndex =
@@ -87,7 +90,9 @@ export default function NewsFilter() {
               ? "还没有标签。"
               : locale === "ko"
                 ? "아직 태그가 없습니다."
-                : "No tags yet."}
+                : locale === "hi"
+                  ? "अभी कोई टैग नहीं।"
+                  : "No tags yet."}
         </div>
       ) : (
         <div className={styles.scroller}>
@@ -102,7 +107,9 @@ export default function NewsFilter() {
                   ? "按标签筛选"
                   : locale === "ko"
                     ? "태그로 필터링"
-                    : "Filter by tag"
+                    : locale === "hi"
+                      ? "टैग से फ़िल्टर करें"
+                      : "Filter by tag"
             }
             layoutId="news-filter-disc"
           />

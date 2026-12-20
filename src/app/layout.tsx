@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import LocaleSync from "@/features/i18n/LocaleSync";
-import { isRtlLocale } from "@/features/i18n/locales";
 import { localizedMetadata } from "@/features/i18n/metadata";
 import { getServerLocale } from "@/features/i18n/server";
 import "./globals.css";
@@ -42,6 +41,10 @@ export async function generateMetadata(): Promise<Metadata> {
     {
       title: "Nexxupp 웹",
       description: "Nexxupp 웹 애플리케이션",
+    },
+    {
+      title: "Nexxupp वेब",
+      description: "Nexxupp वेब एप्लिकेशन",
     }
   );
   return { ...metadata, icons: ICONS };
@@ -54,11 +57,7 @@ export default async function RootLayout({
 }) {
   const locale = await getServerLocale();
   return (
-    <html
-      lang={locale}
-      dir={isRtlLocale(locale) ? "rtl" : "ltr"}
-      className={`${inter.className} ${inter.variable}`}
-    >
+    <html lang={locale} className={`${inter.className} ${inter.variable}`}>
       <body className="min-h-screen bg-black text-white antialiased">
         <LocaleSync />
         {children}

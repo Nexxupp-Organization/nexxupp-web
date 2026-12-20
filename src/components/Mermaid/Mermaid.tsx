@@ -64,7 +64,9 @@ export default function Mermaid({ chart }: MermaidProps) {
               ? "图表"
               : isKo
                 ? "다이어그램"
-                : "diagram"}
+                : locale === "hi"
+                  ? "आरेख"
+                  : "diagram"}
         </span>
         {svg && (
           <motion.button
@@ -78,7 +80,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                   ? "缩放图表"
                   : isKo
                     ? "다이어그램 확대"
-                    : "Zoom diagram"
+                    : locale === "hi"
+                      ? "आरेख ज़ूम करें"
+                      : "Zoom diagram"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -94,7 +98,15 @@ export default function Mermaid({ chart }: MermaidProps) {
               <path d="M21 21l-4.3-4.3M11 8v6M8 11h6"></path>
             </svg>
             <span>
-              {isJa ? "ズーム" : isZh ? "缩放" : isKo ? "확대" : "Zoom"}
+              {isJa
+                ? "ズーム"
+                : isZh
+                  ? "缩放"
+                  : isKo
+                    ? "확대"
+                    : locale === "hi"
+                      ? "ज़ूम"
+                      : "Zoom"}
             </span>
           </motion.button>
         )}
@@ -107,7 +119,9 @@ export default function Mermaid({ chart }: MermaidProps) {
               ? "正在加载图表…"
               : isKo
                 ? "다이어그램 불러오는 중…"
-                : "Loading diagram…"}
+                : locale === "hi"
+                  ? "आरेख लोड हो रहा है…"
+                  : "Loading diagram…"}
         </div>
       ) : (
         <motion.div
@@ -128,7 +142,9 @@ export default function Mermaid({ chart }: MermaidProps) {
               ? "缩放图表视图"
               : isKo
                 ? "확대된 다이어그램"
-                : "Zoomed diagram"
+                : locale === "hi"
+                  ? "ज़ूम किया गया आरेख"
+                  : "Zoomed diagram"
         }
       >
         {svg && (
