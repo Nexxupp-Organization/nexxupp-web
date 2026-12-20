@@ -631,7 +631,7 @@ export default function Navbar() {
     <>
       <header className={styles.nav}>
       <LocalizedLink
-        className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : locale === "ko" ? ` ${styles.logoKo}` : ""}`}
+        className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : locale === "ko" ? ` ${styles.logoKo}` : locale === "hi" ? ` ${styles.logoHi}` : ""}`}
         href="/"
         aria-label={
           locale === "ja"
@@ -654,7 +654,9 @@ export default function Navbar() {
                 ? "/ch-logo.png"
                 : locale === "ko"
                   ? "/ko-logo.png"
-                  : "/nexxupp-logo.png"
+                  : locale === "hi"
+                    ? "/hi-logo.png"
+                    : "/nexxupp-logo.png"
           }
           alt="Nexxupp logo"
           width={364}
@@ -665,7 +667,9 @@ export default function Navbar() {
                 ? 102
                 : locale === "ko"
                   ? 121
-                  : 87
+                  : locale === "hi"
+                    ? 127
+                    : 87
           }
           priority
         />

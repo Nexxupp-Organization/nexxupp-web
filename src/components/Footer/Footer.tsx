@@ -251,7 +251,7 @@ export default function Footer() {
         <div className={styles.brand}>
           <div className={styles.brandTop}>
             <Link
-              className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : locale === "ko" ? ` ${styles.logoKo}` : ""}`}
+              className={`${styles.logo}${locale === "zh-CN" ? ` ${styles.logoZh}` : locale === "ko" ? ` ${styles.logoKo}` : locale === "hi" ? ` ${styles.logoHi}` : ""}`}
               href={localizePath(locale, "/")}
               aria-label={
                 locale === "ja"
@@ -273,7 +273,9 @@ export default function Footer() {
                       ? "/ch-logo.png"
                       : locale === "ko"
                         ? "/ko-logo.png"
-                        : "/nexxupp-logo.png"
+                        : locale === "hi"
+                          ? "/hi-logo.png"
+                          : "/nexxupp-logo.png"
                 }
                 alt="Nexxupp"
                 width={364}
@@ -284,7 +286,9 @@ export default function Footer() {
                       ? 102
                       : locale === "ko"
                         ? 121
-                        : 87
+                        : locale === "hi"
+                          ? 127
+                          : 87
                 }
               />
             </Link>
