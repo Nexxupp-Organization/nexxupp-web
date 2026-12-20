@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import LocaleSync from "@/features/i18n/LocaleSync";
-import { usesRtlDirection } from "@/features/i18n/locales";
 import { localizedMetadata } from "@/features/i18n/metadata";
 import { getServerLocale } from "@/features/i18n/server";
 import "./globals.css";
@@ -54,11 +53,7 @@ export default async function RootLayout({
 }) {
   const locale = await getServerLocale();
   return (
-    <html
-      lang={locale}
-      dir={usesRtlDirection(locale) ? "rtl" : "ltr"}
-      className={`${inter.className} ${inter.variable}`}
-    >
+    <html lang={locale} className={`${inter.className} ${inter.variable}`}>
       <body className="min-h-screen bg-black text-white antialiased">
         <LocaleSync />
         {children}
