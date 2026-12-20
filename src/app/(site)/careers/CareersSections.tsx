@@ -721,6 +721,156 @@ const FAQ_ITEMS_HI: AccordionItem[] = [
   },
 ];
 
+const BENEFITS_PT: Benefit[] = [
+  {
+    n: "01",
+    title: "Trabalho remoto",
+    body: "Trabalhe de onde você for mais produtivo. Nossa abordagem remote-first oferece flexibilidade e mantém todos conectados por meio da colaboração e da comunicação.",
+  },
+  {
+    n: "02",
+    title: "Autonomia com propósito",
+    body: "Assuma a responsabilidade por projetos reais, contribua com ideias e tome decisões técnicas relevantes. Valorizamos a iniciativa e confiamos nas pessoas para conduzir o próprio trabalho.",
+  },
+  {
+    n: "03",
+    title: "Aprendizado contínuo",
+    body: "Explore novas tecnologias, desenvolva sua expertise e enfrente desafios que ampliem ainda mais suas capacidades.",
+  },
+];
+
+const HIRING_ITEMS_PT: AccordionItem[] = [
+  {
+    question: "Orientação sobre IA para candidatos",
+    answer: (
+      <>
+        Recebemos com bons olhos candidatos que usam ferramentas de IA para se
+        preparar. Em entrevistas ao vivo, pedimos que você conclua a tarefa por
+        conta própria, a menos que o entrevistador diga o contrário, para que
+        possamos entender como você pensa.
+      </>
+    ),
+  },
+  {
+    question: "O que procuramos",
+    answer: (
+      <>
+        Pessoas curiosas, gentis e capazes, que se importam com o ofício, se
+        comunicam com clareza e assumem a responsabilidade por problemas
+        difíceis. Não é preciso ter seguido um caminho tradicional.
+      </>
+    ),
+  },
+  {
+    question: "O processo de entrevista",
+    answer: (
+      <>
+        A maioria dos processos inclui uma conversa com o recrutador, uma
+        conversa com o gestor de contratação, um exercício prático e uma etapa
+        final com futuros colegas de equipe. Compartilharemos as etapas exatas
+        desde o início.
+      </>
+    ),
+  },
+  {
+    question: "Sua segurança é importante para nós",
+    answer: (
+      <>
+        Nunca pediremos pagamento, dados bancários ou documentos sensíveis
+        durante o processo de contratação. E-mails oficiais só são enviados
+        pelo nosso domínio corporativo verificado.
+      </>
+    ),
+  },
+  {
+    question: "Políticas de privacidade",
+    answer: (
+      <>
+        Seus dados de candidatura são usados apenas para fins de recrutamento e
+        tratados de acordo com nosso aviso de privacidade para candidatos. Você
+        pode solicitar acesso ou exclusão a qualquer momento.
+      </>
+    ),
+  },
+  {
+    question: "Ajustes para candidatos e entrevistas",
+    answer: (
+      <>
+        Se você precisar de ajustes em qualquer etapa, avise seu recrutador.
+        Teremos prazer em adaptar o processo para que você possa mostrar seu
+        melhor trabalho.
+      </>
+    ),
+  },
+];
+
+const FAQ_ITEMS_PT: AccordionItem[] = [
+  {
+    question: "A Nexxupp é totalmente remota?",
+    answer: (
+      <>
+        Sim. A Nexxupp é uma empresa remote-first, então a maioria das funções
+        foi criada para ser exercida remotamente. Mantemos todos conectados por
+        meio de comunicação clara, documentação compartilhada e colaboração
+        online regular.
+      </>
+    ),
+  },
+  {
+    question: "Posso trabalhar de outro país?",
+    answer: (
+      <>
+        Depende da função e de onde você mora. Contratamos em locais onde
+        conseguimos oferecer suporte ao emprego e à conformidade; seu
+        recrutador pode confirmar os detalhes para o seu país durante o
+        processo.
+      </>
+    ),
+  },
+  {
+    question: "Os horários de trabalho são flexíveis?",
+    answer: (
+      <>
+        Priorizamos resultados, e não jornadas diárias rígidas. A maioria das
+        equipes trabalha em horários flexíveis e coordena períodos de
+        sobreposição para reuniões e colaboração, com expectativas definidas
+        por cada equipe e função.
+      </>
+    ),
+  },
+  {
+    question: "A Nexxupp fornece equipamentos de desenvolvimento?",
+    answer: (
+      <>
+        Sim. Fornecemos o hardware, software e ferramentas de desenvolvimento
+        necessários para sua função, para que você trabalhe com eficiência de
+        onde estiver.
+      </>
+    ),
+  },
+  {
+    question: "Funcionários precisam participar de reuniões presenciais?",
+    answer: (
+      <>
+        Não. Não há exigência de comparecer ao escritório todos os dias. Quando
+        nos encontramos presencialmente, planejamos com antecedência para que
+        todos possam participar remotamente.
+      </>
+    ),
+  },
+  {
+    question: "Como a equipe colabora remotamente?",
+    answer: (
+      <>
+        Contamos com comunicação escrita, documentos compartilhados, reuniões
+        online e check-ins regulares para manter o alinhamento entre fusos
+        horários. O compartilhamento de conhecimento e a responsabilidade clara
+        ajudam todos a permanecerem conectados.
+      </>
+    ),
+  },
+];
+
 function BenefitCard({
   benefit,
   featured = false,
@@ -860,6 +1010,7 @@ export default function CareersSections() {
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
   const isHi = locale === "hi";
+  const isPt = locale === "pt-BR";
   const reduce = useReducedMotion();
   const fade = fadeProps(reduce);
   const benefits = isJa
@@ -870,7 +1021,9 @@ export default function CareersSections() {
         ? BENEFITS_KO
         : isHi
           ? BENEFITS_HI
-          : BENEFITS;
+          : isPt
+            ? BENEFITS_PT
+            : BENEFITS;
   const hiringItems = isJa
     ? HIRING_ITEMS_JA
     : isZh
@@ -879,7 +1032,9 @@ export default function CareersSections() {
         ? HIRING_ITEMS_KO
         : isHi
           ? HIRING_ITEMS_HI
-          : HIRING_ITEMS;
+          : isPt
+            ? HIRING_ITEMS_PT
+            : HIRING_ITEMS;
   const faqItems = isJa
     ? FAQ_ITEMS_JA
     : isZh
@@ -888,7 +1043,9 @@ export default function CareersSections() {
         ? FAQ_ITEMS_KO
         : isHi
           ? FAQ_ITEMS_HI
-          : FAQ_ITEMS;
+          : isPt
+            ? FAQ_ITEMS_PT
+            : FAQ_ITEMS;
 
   return (
     <div className={styles.page}>
@@ -907,7 +1064,9 @@ export default function CareersSections() {
                   ? "우리가 지원하는 것"
                   : isHi
                     ? "हम आपकी कैसे मदद करते हैं"
-                    : "How we support you"}
+                    : isPt
+                      ? "Como apoiamos você"
+                      : "How we support you"}
           </motion.h2>
           <motion.p className={styles.copy} {...fade}>
             {isJa
@@ -918,7 +1077,9 @@ export default function CareersSections() {
                   ? "훌륭한 일은 지리적 제약에 묶여서는 안 됩니다. 사람들이 최고의 성과를 낼 수 있도록 필요한 유연성, 리소스, 기회를 제공한다고 믿습니다."
                   : isHi
                     ? "बेहतरीन काम को भूगोल की सीमाओं में नहीं बाँधा जाना चाहिए। हमारा मानना है कि लोगों को अपना सर्वश्रेष्ठ काम करने के लिए ज़रूरी लचीलापन, संसाधन और अवसर मिलने चाहिए।"
-                    : "Great work shouldn’t be limited by geography. We believe in giving people the flexibility, resources and opportunities they need to do their best work."}
+                    : isPt
+                      ? "Excelente trabalho não deveria ser limitado pela geografia. Acreditamos em oferecer às pessoas a flexibilidade, os recursos e as oportunidades de que precisam para fazer seu melhor trabalho."
+                      : "Great work shouldn’t be limited by geography. We believe in giving people the flexibility, resources and opportunities they need to do their best work."}
           </motion.p>
         </div>
 
@@ -943,7 +1104,9 @@ export default function CareersSections() {
                 ? "채용 방식"
                 : isHi
                   ? "हम भर्ती कैसे करते हैं"
-                  : "How we hire"
+                  : isPt
+                    ? "Como contratamos"
+                    : "How we hire"
         }
         intro={
           isJa
@@ -954,7 +1117,9 @@ export default function CareersSections() {
                 ? "우리의 면접 과정은 다양한 전문성을 갖춘 사려 깊은 인재를 발굴하기 위해 설계되었습니다. 아래에서 진행 방식을 확인하세요."
                 : isHi
                   ? "हमारी इंटरव्यू प्रक्रिया विविध विशेषज्ञता वाले विचारशील लोगों को पहचानने के लिए बनाई गई है। आगे आप क्या अपेक्षा कर सकते हैं, यह देखें।"
-                  : "Our interview process is designed to help thoughtful people with diverse expertise. Here’s what to expect."
+                  : isPt
+                    ? "Nosso processo de entrevista foi criado para conhecer pessoas atenciosas com experiências diversas. Veja o que esperar."
+                    : "Our interview process is designed to help thoughtful people with diverse expertise. Here’s what to expect."
         }
         items={hiringItems}
       />
@@ -969,6 +1134,8 @@ export default function CareersSections() {
             "자주 묻는 질문"
           ) : isHi ? (
             "अक्सर पूछे जाने वाले सवाल"
+          ) : isPt ? (
+            "Perguntas frequentes"
           ) : (
             <>
               Frequently
