@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./Cta.module.css";
@@ -45,11 +46,13 @@ export default function Cta({
       <div className={styles.cta}>
         {/* Test background image (same blossom shot as the hero). Swap the
             img/scrim out to restore the plain tile. */}
-        <img
+        <Image
           className={styles.bg}
           src="https://res.cloudinary.com/dzulab559/image/upload/v1796993428/Blossoms_at_Night_rngkfv.png"
           alt=""
           aria-hidden="true"
+          fill
+          sizes="100vw"
         />
         <div className={styles.scrim} aria-hidden="true" />
         <h2>{resolvedTitle}</h2>

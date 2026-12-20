@@ -60,6 +60,7 @@ export default function HeroNewsMedia() {
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
       {post.cover_image ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Cover images are backend-provided URLs from arbitrary hosts.
         <img className={styles.image} src={post.cover_image} alt="" />
       ) : (
         <div className={styles.fallback} aria-hidden="true" />
