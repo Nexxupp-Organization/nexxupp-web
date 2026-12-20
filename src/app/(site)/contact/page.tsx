@@ -7,7 +7,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "お問い合わせ \\ Nexxupp" },
     { title: "联系我们 \\ Nexxupp" },
     { title: "문의하기 \\ Nexxupp" },
-    { title: "संपर्क करें \\ Nexxupp" }
+    { title: "संपर्क करें \\ Nexxupp" },
+    { title: "Contato \\ Nexxupp" }
   );
 }
 
