@@ -187,7 +187,9 @@ export default function LanguageSelector({
                 ? "语言"
                 : locale === "ko"
                   ? "언어"
-                  : "Language"
+                  : locale === "hi"
+                    ? "भाषा"
+                    : "Language"
           }
           initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -247,7 +249,9 @@ export default function LanguageSelector({
               ? `更改语言，当前：${current.label}`
               : locale === "ko"
                 ? `언어 변경, 현재: ${current.label}`
-                : `Change language, current: ${current.label}`
+                : locale === "hi"
+                  ? `भाषा बदलें, वर्तमान: ${current.label}`
+                  : `Change language, current: ${current.label}`
         }
         onClick={toggleOpen}
         whileHover={reduce ? undefined : { backgroundColor: "#151515" }}

@@ -37,7 +37,9 @@ export default function ModeSelector({
         ? "API 类型"
         : locale === "ko"
           ? "API 유형"
-          : "API type");
+          : locale === "hi"
+            ? "API प्रकार"
+            : "API type");
   return (
     <div className={styles.pill} role="group" aria-label={resolvedLabel}>
       {modes.map((mode, i) => {
