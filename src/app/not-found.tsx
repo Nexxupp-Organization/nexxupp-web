@@ -11,6 +11,12 @@ export async function generateMetadata(): Promise<Metadata> {
       description: "찾으시는 페이지가 존재하지 않습니다.",
     };
   }
+  if (locale === "hi") {
+    return {
+      title: "पेज नहीं मिला \\ Nexxupp",
+      description: "आप जिस पेज को खोज रहे हैं वह मौजूद नहीं है।",
+    };
+  }
   return {
     title: "Page not found \\ Nexxupp",
     description: "The page you were looking for doesn’t exist.",
@@ -27,7 +33,9 @@ export default async function NotFound() {
       <h1 className={styles.heading}>
         {locale === "ko"
           ? "이 페이지는 존재하지 않습니다"
-          : "This page doesn’t exist"}
+          : locale === "hi"
+            ? "यह पेज मौजूद नहीं है"
+            : "This page doesn’t exist"}
       </h1>
       <BackButton />
     </main>

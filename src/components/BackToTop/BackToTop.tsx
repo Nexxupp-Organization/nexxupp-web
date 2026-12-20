@@ -37,7 +37,13 @@ export default function BackToTop() {
         <motion.button
           type="button"
           className={styles.button}
-          aria-label={locale === "ko" ? "맨 위로" : "Back to top"}
+          aria-label={
+            locale === "ko"
+              ? "맨 위로"
+              : locale === "hi"
+                ? "ऊपर जाएँ"
+                : "Back to top"
+          }
           onClick={toTop}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
