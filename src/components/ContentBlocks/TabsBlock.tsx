@@ -26,7 +26,9 @@ export default function TabsBlock({
               ? "文章章节"
               : locale === "ko"
                 ? "기사 섹션"
-                : "Article sections"
+                : locale === "hi"
+                  ? "लेख अनुभाग"
+                  : "Article sections"
         }
       >
         {tabs.map((t) => (
