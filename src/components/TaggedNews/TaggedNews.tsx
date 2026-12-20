@@ -19,6 +19,8 @@ interface TaggedNewsProps {
   titleKo?: string;
   /** Hindi section heading, used when the active locale is `hi`. */
   titleHi?: string;
+  /** Brazilian Portuguese section heading, used when the active locale is `pt-BR`. */
+  titlePt?: string;
   /** Maximum number of cards to load. Defaults to 3. */
   perPage?: number;
   /** Drop the top padding when the section follows another one. */
@@ -35,6 +37,7 @@ export default function TaggedNews({
   titleZh,
   titleKo,
   titleHi,
+  titlePt,
   perPage = 3,
   flushTop = false,
   viewAllHref = "/news",
@@ -75,7 +78,9 @@ export default function TaggedNews({
               ? titleKo
               : locale === "hi" && titleHi
                 ? titleHi
-                : title
+                : locale === "pt-BR" && titlePt
+                  ? titlePt
+                  : title
       }
       viewAllHref={viewAllHref}
       posts={visiblePosts}

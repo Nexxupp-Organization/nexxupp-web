@@ -539,7 +539,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 133px;
+  width: auto;
+  min-width: 133px;
   height: 38px;
   padding: 0 12px;
   border: 1px solid #2e2e2e;

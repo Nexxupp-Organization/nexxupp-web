@@ -28,7 +28,9 @@ export default function TabsBlock({
                 ? "기사 섹션"
                 : locale === "hi"
                   ? "लेख अनुभाग"
-                  : "Article sections"
+                  : locale === "pt-BR"
+                    ? "Seções do artigo"
+                    : "Article sections"
         }
       >
         {tabs.map((t) => (

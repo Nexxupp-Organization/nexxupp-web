@@ -66,7 +66,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                 ? "다이어그램"
                 : locale === "hi"
                   ? "आरेख"
-                  : "diagram"}
+                  : locale === "pt-BR"
+                    ? "diagrama"
+                    : "diagram"}
         </span>
         {svg && (
           <motion.button
@@ -82,7 +84,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                     ? "다이어그램 확대"
                     : locale === "hi"
                       ? "आरेख ज़ूम करें"
-                      : "Zoom diagram"
+                      : locale === "pt-BR"
+                        ? "Ampliar diagrama"
+                        : "Zoom diagram"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -106,7 +110,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                     ? "확대"
                     : locale === "hi"
                       ? "ज़ूम"
-                      : "Zoom"}
+                      : locale === "pt-BR"
+                        ? "Ampliar"
+                        : "Zoom"}
             </span>
           </motion.button>
         )}
@@ -121,7 +127,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                 ? "다이어그램 불러오는 중…"
                 : locale === "hi"
                   ? "आरेख लोड हो रहा है…"
-                  : "Loading diagram…"}
+                  : locale === "pt-BR"
+                    ? "Carregando diagrama…"
+                    : "Loading diagram…"}
         </div>
       ) : (
         <motion.div
@@ -144,7 +152,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                 ? "확대된 다이어그램"
                 : locale === "hi"
                   ? "ज़ूम किया गया आरेख"
-                  : "Zoomed diagram"
+                  : locale === "pt-BR"
+                    ? "Diagrama ampliado"
+                    : "Zoomed diagram"
         }
       >
         {svg && (

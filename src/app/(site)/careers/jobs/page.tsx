@@ -9,7 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "求人 \\ Nexxupp" },
     { title: "职位 \\ Nexxupp" },
     { title: "채용 공고 \\ Nexxupp" },
-    { title: "नौकरियाँ \\ Nexxupp" }
+    { title: "नौकरियाँ \\ Nexxupp" },
+    { title: "Vagas \\ Nexxupp" }
   );
 }
 
@@ -19,6 +20,7 @@ export default async function JobsPage() {
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
   const isHi = locale === "hi";
+  const isPt = locale === "pt-BR";
   return (
     <main>
       <Hero
@@ -32,7 +34,9 @@ export default async function JobsPage() {
                 ? "Nexxupp에서의 커리어"
                 : isHi
                   ? "Nexxupp में करियर"
-                  : "Careers at Nexxupp",
+                  : isPt
+                    ? "Carreiras na Nexxupp"
+                    : "Careers at Nexxupp",
         ]}
         subtitle={
           isJa
@@ -43,7 +47,9 @@ export default async function JobsPage() {
                 ? "우리 팀에 합류해 AI와 함께 더 신뢰할 수 있는 미래를 만들어 가세요."
                 : isHi
                   ? "हमारी टीम से जुड़ें और AI के साथ एक ज़्यादा भरोसेमंद भविष्य बनाने में मदद करें।"
-                : "Join our team and help build a more dependable future with AI."
+                  : isPt
+                    ? "Junte-se à nossa equipe e ajude a construir um futuro mais confiável com IA."
+                    : "Join our team and help build a more dependable future with AI."
         }
       />
     </main>

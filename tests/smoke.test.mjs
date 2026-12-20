@@ -218,6 +218,12 @@ test("localized routes render their language", async () => {
   assert.equal(chinese.res.status, 200);
   assert.match(chinese.html, /<html[^>]*lang="zh-CN"/);
   assert.match(chinese.html, /<title>首页 \\ Nexxupp<\/title>/);
+
+  const portuguese = await get("/pt-BR");
+  assert.equal(portuguese.res.status, 200);
+  assert.match(portuguese.html, /<html[^>]*lang="pt-BR"/);
+  assert.match(portuguese.html, /<title>Início \\ Nexxupp<\/title>/);
+  assert.match(portuguese.html, /Atualizações do produto/);
 });
 
 test("hero pages render localized copy", async () => {
@@ -229,6 +235,16 @@ test("hero pages render localized copy", async () => {
     ["/zh-CN/api", /使用持久学习系统/, /终端/],
     ["/zh-CN/company", /<title>公司简介 \\ Nexxupp<\/title>/],
     ["/zh-CN/contact", /<title>联系我们 \\ Nexxupp<\/title>/],
+    ["/pt-BR/news", /<title>Notícias \\ Nexxupp<\/title>/, /Últimas notícias e atualizações/],
+    [
+      "/pt-BR/cortex/companion",
+      /Um assistente inteligente com memória persistente e evolução governada/,
+    ],
+    ["/pt-BR/careers", /<title>Carreiras \\ Nexxupp<\/title>/, /IA que faz a diferença/],
+    ["/pt-BR/careers/jobs", /<title>Vagas \\ Nexxupp<\/title>/, /Carreiras na Nexxupp/],
+    ["/pt-BR/api", /Construa com o/, /Idioma do SDK/],
+    ["/pt-BR/company", /<title>Empresa \\ Nexxupp<\/title>/],
+    ["/pt-BR/contact", /<title>Contato \\ Nexxupp<\/title>/],
   ];
 
   for (const [pathname, ...patterns] of cases) {
@@ -251,4 +267,18 @@ test("news article renders localized chrome and content from the API", async () 
   assert.equal(english.res.status, 200);
   assert.match(english.html, /3 min read/);
   assert.match(english.html, /More in Build/);
+
+  const portuguese = await get("/pt-BR/news/mock-story-1");
+  assert.equal(portuguese.res.status, 200);
+  assert.match(portuguese.html, /Mock story 1/);
+  assert.match(portuguese.html, /3 min de leitura/);
+  assert.match(portuguese.html, /Mais em Construção/);
+});
+
+test("localized 404 page renders in Portuguese", async () => {
+  const { res, html } = await get("/pt-BR/does-not-exist");
+  assert.equal(res.status, 404);
+  assert.match(html, /<html[^>]*lang="pt-BR"/);
+  assert.match(html, /Esta página não existe/);
+  assert.match(html, /Voltar/);
 });

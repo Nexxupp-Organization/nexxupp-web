@@ -52,7 +52,9 @@ export default function NewsSection({
                   ? "전체 보기"
                   : locale === "hi"
                     ? "सभी देखें"
-                    : "View all"}
+                    : locale === "pt-BR"
+                      ? "Ver todas"
+                      : "View all"}
           </LocalizedLink>
         )}
       </header>

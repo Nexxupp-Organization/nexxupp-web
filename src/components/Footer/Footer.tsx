@@ -18,6 +18,8 @@ interface LinkDef {
   labelKo?: string;
   /** Hindi label, used when the active locale is `hi`. */
   labelHi?: string;
+  /** Brazilian Portuguese label, used when the active locale is `pt-BR`. */
+  labelPt?: string;
   /** Internal route (starts with "/") or an external/placeholder URL. */
   href?: string;
   external?: boolean;
@@ -33,6 +35,8 @@ interface GroupDef {
   titleKo?: string;
   /** Hindi group heading, used when the active locale is `hi`. */
   titleHi?: string;
+  /** Brazilian Portuguese group heading, used when the active locale is `pt-BR`. */
+  titlePt?: string;
   links: LinkDef[];
 }
 
@@ -47,6 +51,7 @@ const GROUPS: GroupDef[] = [
     titleZh: "产品",
     titleKo: "제품",
     titleHi: "उत्पाद",
+    titlePt: "Produtos",
     links: [
       { label: "Companion", href: "/cortex/companion" },
       { label: "Enterprise", href: "/cortex/enterprise" },
@@ -61,12 +66,13 @@ const GROUPS: GroupDef[] = [
     titleZh: "解决方案",
     titleKo: "솔루션",
     titleHi: "समाधान",
+    titlePt: "Soluções",
     links: [
-      { label: "Business", labelJa: "ビジネス", labelZh: "商业", labelKo: "비즈니스", labelHi: "बिज़नेस" },
-      { label: "Startups", labelJa: "スタートアップ", labelZh: "初创企业", labelKo: "스타트업", labelHi: "स्टार्टअप्स" },
-      { label: "Research", labelJa: "研究", labelZh: "研究", labelKo: "리서치", labelHi: "रिसर्च" },
-      { label: "Education", labelJa: "教育", labelZh: "教育", labelKo: "교육", labelHi: "शिक्षा" },
-      { label: "Government", labelJa: "政府・公共", labelZh: "政府与公共部门", labelKo: "정부·공공", labelHi: "सरकार व सार्वजनिक क्षेत्र" },
+      { label: "Business", labelJa: "ビジネス", labelZh: "商业", labelKo: "비즈니스", labelHi: "बिज़नेस", labelPt: "Empresas" },
+      { label: "Startups", labelJa: "スタートアップ", labelZh: "初创企业", labelKo: "스타트업", labelHi: "स्टार्टअप्स", labelPt: "Startups" },
+      { label: "Research", labelJa: "研究", labelZh: "研究", labelKo: "리서치", labelHi: "रिसर्च", labelPt: "Pesquisa" },
+      { label: "Education", labelJa: "教育", labelZh: "教育", labelKo: "교육", labelHi: "शिक्षा", labelPt: "Educação" },
+      { label: "Government", labelJa: "政府・公共", labelZh: "政府与公共部门", labelKo: "정부·공공", labelHi: "सरकार व सार्वजनिक क्षेत्र", labelPt: "Governo e setor público" },
     ],
   },
   {
@@ -75,12 +81,13 @@ const GROUPS: GroupDef[] = [
     titleZh: "开发者",
     titleKo: "개발자",
     titleHi: "डेवलपर्स",
+    titlePt: "Desenvolvedores",
     links: [
-      { label: "API overview", labelJa: "API概要", labelZh: "API 概览", labelKo: "API 개요", labelHi: "API का अवलोकन", href: "/api" },
-      { label: "Documentation", labelJa: "ドキュメント", labelZh: "文档", labelKo: "문서", labelHi: "दस्तावेज़ीकरण", external: true },
-      { label: "Platform", labelJa: "プラットフォーム", labelZh: "平台", labelKo: "플랫폼", labelHi: "प्लेटफ़ॉर्म", external: true },
-      { label: "Changelog", labelJa: "変更履歴", labelZh: "更新日志", labelKo: "변경 이력", labelHi: "चेंजलॉग", external: true },
-      { label: "Status", labelJa: "ステータス", labelZh: "状态", labelKo: "상태", labelHi: "स्थिति", external: true },
+      { label: "API overview", labelJa: "API概要", labelZh: "API 概览", labelKo: "API 개요", labelHi: "API का अवलोकन", labelPt: "Visão geral da API", href: "/api" },
+      { label: "Documentation", labelJa: "ドキュメント", labelZh: "文档", labelKo: "문서", labelHi: "दस्तावेज़ीकरण", labelPt: "Documentação", external: true },
+      { label: "Platform", labelJa: "プラットフォーム", labelZh: "平台", labelKo: "플랫폼", labelHi: "प्लेटफ़ॉर्म", labelPt: "Plataforma", external: true },
+      { label: "Changelog", labelJa: "変更履歴", labelZh: "更新日志", labelKo: "변경 이력", labelHi: "चेंजलॉग", labelPt: "Registro de alterações", external: true },
+      { label: "Status", labelJa: "ステータス", labelZh: "状态", labelKo: "상태", labelHi: "स्थिति", labelPt: "Status", external: true },
     ],
   },
   {
@@ -89,11 +96,12 @@ const GROUPS: GroupDef[] = [
     titleZh: "公司",
     titleKo: "회사",
     titleHi: "कंपनी",
+    titlePt: "Empresa",
     links: [
-      { label: "About", labelJa: "会社概要", labelZh: "关于我们", labelKo: "회사 소개", labelHi: "हमारे बारे में", href: "/company" },
-      { label: "Careers", labelJa: "採用情報", labelZh: "招聘", labelKo: "채용", labelHi: "करियर", href: "/careers" },
-      { label: "News", labelJa: "ニュース", labelZh: "新闻", labelKo: "뉴스", labelHi: "समाचार", href: "/news" },
-      { label: "Contact", labelJa: "お問い合わせ", labelZh: "联系我们", labelKo: "문의하기", labelHi: "संपर्क करें", href: "/contact" },
+      { label: "About", labelJa: "会社概要", labelZh: "关于我们", labelKo: "회사 소개", labelHi: "हमारे बारे में", labelPt: "Sobre", href: "/company" },
+      { label: "Careers", labelJa: "採用情報", labelZh: "招聘", labelKo: "채용", labelHi: "करियर", labelPt: "Carreiras", href: "/careers" },
+      { label: "News", labelJa: "ニュース", labelZh: "新闻", labelKo: "뉴스", labelHi: "समाचार", labelPt: "Notícias", href: "/news" },
+      { label: "Contact", labelJa: "お問い合わせ", labelZh: "联系我们", labelKo: "문의하기", labelHi: "संपर्क करें", labelPt: "Contato", href: "/contact" },
     ],
   },
   {
@@ -102,12 +110,13 @@ const GROUPS: GroupDef[] = [
     titleZh: "法律",
     titleKo: "법률",
     titleHi: "कानूनी",
+    titlePt: "Jurídico",
     links: [
-      { label: "Terms of use", labelJa: "利用規約", labelZh: "使用条款", labelKo: "이용 약관", labelHi: "उपयोग की शर्तें" },
-      { label: "Privacy policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", labelKo: "개인정보 처리방침", labelHi: "गोपनीयता नीति" },
-      { label: "Other policies", labelJa: "その他のポリシー", labelZh: "其他政策", labelKo: "기타 정책", labelHi: "अन्य नीतियाँ" },
-      { label: "Cookies", labelJa: "Cookie", labelZh: "Cookie", labelKo: "쿠키", labelHi: "कुकीज़" },
-      { label: "Acceptable use", labelJa: "利用ポリシー", labelZh: "可接受使用政策", labelKo: "허용 사용 정책", labelHi: "स्वीकार्य उपयोग नीति" },
+      { label: "Terms of use", labelJa: "利用規約", labelZh: "使用条款", labelKo: "이용 약관", labelHi: "उपयोग की शर्तें", labelPt: "Termos de uso" },
+      { label: "Privacy policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", labelKo: "개인정보 처리방침", labelHi: "गोपनीयता नीति", labelPt: "Política de privacidade" },
+      { label: "Other policies", labelJa: "その他のポリシー", labelZh: "其他政策", labelKo: "기타 정책", labelHi: "अन्य नीतियाँ", labelPt: "Outras políticas" },
+      { label: "Cookies", labelJa: "Cookie", labelZh: "Cookie", labelKo: "쿠키", labelHi: "कुकीज़", labelPt: "Cookies" },
+      { label: "Acceptable use", labelJa: "利用ポリシー", labelZh: "可接受使用政策", labelKo: "허용 사용 정책", labelHi: "स्वीकार्य उपयोग नीति", labelPt: "Uso aceitável" },
     ],
   },
   {
@@ -116,16 +125,18 @@ const GROUPS: GroupDef[] = [
     titleZh: "资源",
     titleKo: "리소스",
     titleHi: "संसाधन",
+    titlePt: "Recursos",
     links: [
-      { label: "All news", labelJa: "すべてのニュース", labelZh: "全部新闻", labelKo: "모든 뉴스", labelHi: "सभी समाचार", href: "/news" },
-      { label: "Research", labelJa: "研究", labelZh: "研究", labelKo: "리서치", labelHi: "रिसर्च", href: "/news?tag=research" },
-      { label: "Building", labelJa: "構築", labelZh: "构建", labelKo: "빌드", labelHi: "बिल्ड", href: "/news?tag=build" },
+      { label: "All news", labelJa: "すべてのニュース", labelZh: "全部新闻", labelKo: "모든 뉴스", labelHi: "सभी समाचार", labelPt: "Todas as notícias", href: "/news" },
+      { label: "Research", labelJa: "研究", labelZh: "研究", labelKo: "리서치", labelHi: "रिसर्च", labelPt: "Pesquisa", href: "/news?tag=research" },
+      { label: "Building", labelJa: "構築", labelZh: "构建", labelKo: "빌드", labelHi: "बिल्ड", labelPt: "Construção", href: "/news?tag=build" },
       {
         label: "Product updates",
         labelJa: "製品アップデート",
         labelZh: "产品更新",
         labelKo: "제품 업데이트",
         labelHi: "उत्पाद अपडेट",
+        labelPt: "Atualizações do produto",
         href: "/news?tag=product",
       },
       {
@@ -134,6 +145,7 @@ const GROUPS: GroupDef[] = [
         labelZh: "初创企业",
         labelKo: "스타트업",
         labelHi: "स्टार्टअप्स",
+        labelPt: "Startups",
         href: "/news?tag=startups",
       },
     ],
@@ -144,11 +156,12 @@ const GROUPS: GroupDef[] = [
     titleZh: "支持",
     titleKo: "지원",
     titleHi: "सहायता",
+    titlePt: "Suporte",
     links: [
-      { label: "Help center", labelJa: "ヘルプセンター", labelZh: "帮助中心", labelKo: "도움말 센터", labelHi: "सहायता केंद्र" },
-      { label: "Contact support", labelJa: "サポートに問い合わせる", labelZh: "联系支持", labelKo: "지원팀 문의", labelHi: "सहायता से संपर्क करें" },
-      { label: "FAQs", labelJa: "よくある質問", labelZh: "常见问题", labelKo: "자주 묻는 질문", labelHi: "अक्सर पूछे जाने वाले सवाल" },
-      { label: "Community", labelJa: "コミュニティ", labelZh: "社区", labelKo: "커뮤니티", labelHi: "कम्युनिटी" },
+      { label: "Help center", labelJa: "ヘルプセンター", labelZh: "帮助中心", labelKo: "도움말 센터", labelHi: "सहायता केंद्र", labelPt: "Central de ajuda" },
+      { label: "Contact support", labelJa: "サポートに問い合わせる", labelZh: "联系支持", labelKo: "지원팀 문의", labelHi: "सहायता से संपर्क करें", labelPt: "Falar com o suporte" },
+      { label: "FAQs", labelJa: "よくある質問", labelZh: "常见问题", labelKo: "자주 묻는 질문", labelHi: "अक्सर पूछे जाने वाले सवाल", labelPt: "Perguntas frequentes" },
+      { label: "Community", labelJa: "コミュニティ", labelZh: "社区", labelKo: "커뮤니티", labelHi: "कम्युनिटी", labelPt: "Comunidade" },
     ],
   },
   {
@@ -157,6 +170,7 @@ const GROUPS: GroupDef[] = [
     titleZh: "社交",
     titleKo: "소셜",
     titleHi: "सोशल",
+    titlePt: "Redes sociais",
     links: [
       { label: "X", href: "https://x.com", external: true },
       { label: "LinkedIn", href: "https://www.linkedin.com", external: true },
@@ -170,16 +184,16 @@ const GROUPS: GroupDef[] = [
     titleZh: "更多",
     titleKo: "더보기",
     titleHi: "और देखें",
+    titlePt: "Mais",
     links: [
-      { label: "Stories", labelJa: "ストーリー", labelZh: "故事", labelKo: "스토리", labelHi: "कहानियाँ" },
-      { label: "Academy", labelJa: "アカデミー", labelZh: "学院", labelKo: "아카데미", labelHi: "अकादमी" },
-      { label: "Podcast", labelJa: "ポッドキャスト", labelZh: "播客", labelKo: "팟캐스트", labelHi: "पॉडकास्ट" },
+      { label: "Stories", labelJa: "ストーリー", labelZh: "故事", labelKo: "스토리", labelHi: "कहानियाँ", labelPt: "Histórias" },
+      { label: "Academy", labelJa: "アカデミー", labelZh: "学院", labelKo: "아카데미", labelHi: "अकादमी", labelPt: "Academia" },
+      { label: "Podcast", labelJa: "ポッドキャスト", labelZh: "播客", labelKo: "팟캐스트", labelHi: "पॉडकास्ट", labelPt: "Podcast" },
       { label: "RSS" },
-      { label: "Brand", labelJa: "ブランド", labelZh: "品牌", labelKo: "브랜드", labelHi: "ब्रांड" },
+      { label: "Brand", labelJa: "ブランド", labelZh: "品牌", labelKo: "브랜드", labelHi: "ब्रांड", labelPt: "Marca" },
     ],
   },
 ];
-
 function ExtArrow() {
   return (
     <svg
@@ -195,7 +209,7 @@ function ExtArrow() {
   );
 }
 
-function FooterLink({ label, labelJa, labelZh, labelKo, labelHi, href = "#", external }: LinkDef) {
+function FooterLink({ label, labelJa, labelZh, labelKo, labelHi, labelPt, href = "#", external }: LinkDef) {
   const { locale } = useLocale();
   const content = (
     <>
@@ -207,7 +221,9 @@ function FooterLink({ label, labelJa, labelZh, labelKo, labelHi, href = "#", ext
             ? labelKo
             : locale === "hi" && labelHi
               ? labelHi
-              : label}
+              : locale === "pt-BR" && labelPt
+                ? labelPt
+                : label}
       {external && <ExtArrow />}
     </>
   );
@@ -262,7 +278,9 @@ export default function Footer() {
                       ? "Nexxupp 홈"
                       : locale === "hi"
                         ? "Nexxupp होम"
-                        : "Nexxupp home"
+                        : locale === "pt-BR"
+                          ? "Página inicial da Nexxupp"
+                          : "Nexxupp home"
               }
             >
               <Image
@@ -281,7 +299,9 @@ export default function Footer() {
                     ? "팀이 매일 사용하는 모든 도구를 하나의 계정으로."
                     : locale === "hi"
                       ? "आपकी टीम जिन टूल्स को रोज़ाना इस्तेमाल करती है, उन सबके लिए एक ही अकाउंट।"
-                      : "One account for the tools your team uses every day."}
+                      : locale === "pt-BR"
+                        ? "Uma única conta para as ferramentas que sua equipe usa todos os dias."
+                        : "One account for the tools your team uses every day."}
             </p>
             <small className={styles.copyright} suppressHydrationWarning>
               © {new Date().getFullYear()} Nexxupp.{" "}
@@ -293,7 +313,9 @@ export default function Footer() {
                     ? "모든 권리 보유."
                     : locale === "hi"
                       ? "सर्वाधिकार सुरक्षित।"
-                      : "All rights reserved."}
+                      : locale === "pt-BR"
+                        ? "Todos os direitos reservados."
+                        : "All rights reserved."}
             </small>
           </div>
 
@@ -313,7 +335,9 @@ export default function Footer() {
                   ? "푸터"
                   : locale === "hi"
                     ? "फ़ुटर"
-                    : "Footer"
+                    : locale === "pt-BR"
+                      ? "Rodapé"
+                      : "Footer"
           }
         >
           {GROUPS.map((group) => (
@@ -327,7 +351,9 @@ export default function Footer() {
                       ? group.titleKo
                       : locale === "hi" && group.titleHi
                         ? group.titleHi
-                        : group.title}
+                        : locale === "pt-BR" && group.titlePt
+                          ? group.titlePt
+                          : group.title}
               </h3>
               <ul>
                 {group.links.map((link) => (

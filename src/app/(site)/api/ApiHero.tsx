@@ -17,11 +17,13 @@ const COPY: {
   headlineZh: ReactNode;
   headlineKo: ReactNode;
   headlineHi: ReactNode;
+  headlinePt: ReactNode;
   subtitle: string;
   subtitleJa: string;
   subtitleZh: string;
   subtitleKo: string;
   subtitleHi: string;
+  subtitlePt: string;
 }[] = [
   {
     headline: (
@@ -57,6 +59,13 @@ const COPY: {
         <LocalizedLink href="/cortex">Cortex</LocalizedLink> के साथ बनाएँ
       </span>
     ),
+    headlinePt: (
+      <span key="cortex-headline-pt">
+        Construa com o{" "}
+        <LocalizedLink href="/cortex">Cortex</LocalizedLink>, um sistema de
+        aprendizado persistente
+      </span>
+    ),
     subtitle:
       "Memory that learns as you work and retrieves exactly what you need, when you need it.",
     subtitleJa:
@@ -67,6 +76,8 @@ const COPY: {
       "업무하면서 학습하는 기억이 필요한 순간에 필요한 내용을 정확히 찾아냅니다.",
     subtitleHi:
       "काम करते-करते सीखने वाली याददाश्त ज़रूरत पड़ने पर ठीक वही जानकारी निकालती है जो आपको चाहिए।",
+    subtitlePt:
+      "Uma memória que aprende enquanto você trabalha e recupera exatamente o que você precisa, quando precisa.",
   },
   {
     headline: <span key="luna-headline">Build with Luna</span>,
@@ -74,11 +85,13 @@ const COPY: {
     headlineZh: <span key="luna-headline-zh">使用 Luna 构建</span>,
     headlineKo: <span key="luna-headline-ko">Luna로 구축하기</span>,
     headlineHi: <span key="luna-headline-hi">Luna के साथ बनाएँ</span>,
+    headlinePt: <span key="luna-headline-pt">Construa com o Luna</span>,
     subtitle: "Luna is on the way.",
     subtitleJa: "Lunaは近日公開予定です。",
     subtitleZh: "Luna 即将推出。",
     subtitleKo: "Luna가 곧 출시됩니다.",
     subtitleHi: "Luna जल्द ही आ रहा है।",
+    subtitlePt: "O Luna está a caminho.",
   },
 ];
 
@@ -195,7 +208,9 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           ? "복사됨"
           : locale === "hi"
             ? "कॉपी हो गया"
-            : "Copied";
+            : locale === "pt-BR"
+              ? "Copiado"
+              : "Copied";
   const copyText =
     locale === "ja"
       ? "コピー"
@@ -205,7 +220,9 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           ? "복사"
           : locale === "hi"
             ? "कॉपी करें"
-            : "Copy";
+            : locale === "pt-BR"
+              ? "Copiar"
+              : "Copy";
 
   return (
     <motion.button
@@ -234,6 +251,7 @@ function SdkPanel() {
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
   const isHi = locale === "hi";
+  const isPt = locale === "pt-BR";
   const [active, setActive] = useState(0);
   const sdk = SDKS[active];
 
@@ -252,7 +270,9 @@ function SdkPanel() {
                   ? "SDK 언어"
                   : isHi
                     ? "SDK भाषा"
-                    : "SDK language"
+                    : isPt
+                      ? "Idioma do SDK"
+                      : "SDK language"
           }
           aria-orientation="vertical"
         >
@@ -294,7 +314,9 @@ function SdkPanel() {
                     ? "터미널"
                     : isHi
                       ? "टर्मिनल"
-                      : "Terminal"}
+                      : isPt
+                        ? "Terminal"
+                        : "Terminal"}
             </span>
             <CopyButton
               value={`${sdk.manager} ${sdk.pkg}`}
@@ -307,7 +329,9 @@ function SdkPanel() {
                       ? "설치 명령어 복사"
                       : isHi
                         ? "इंस्टॉल कमांड कॉपी करें"
-                        : "Copy install command"
+                        : isPt
+                          ? "Copiar comando de instalação"
+                          : "Copy install command"
               }
             />
           </div>
@@ -336,7 +360,9 @@ function SdkPanel() {
                       ? "예제 코드 복사"
                       : isHi
                         ? "उदाहरण कोड कॉपी करें"
-                        : "Copy example code"
+                        : isPt
+                          ? "Copiar código de exemplo"
+                          : "Copy example code"
               }
             />
           </div>
@@ -382,6 +408,7 @@ export default function ApiHero() {
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
   const isHi = locale === "hi";
+  const isPt = locale === "pt-BR";
   const [active, setActive] = useState(0);
   const copy = COPY[active];
 
@@ -400,7 +427,9 @@ export default function ApiHero() {
                 ? copy.headlineKo
                 : isHi
                   ? copy.headlineHi
-                  : copy.headline,
+                  : isPt
+                    ? copy.headlinePt
+                    : copy.headline,
         ]}
         subtitle={
           isJa
@@ -411,7 +440,9 @@ export default function ApiHero() {
                 ? copy.subtitleKo
                 : isHi
                   ? copy.subtitleHi
-                  : copy.subtitle
+                  : isPt
+                    ? copy.subtitlePt
+                    : copy.subtitle
         }
         media={active === 0 ? <SdkPanel /> : <LunaPanel />}
         panelAuto={active === 0}
@@ -426,6 +457,7 @@ function LunaPanel() {
   const isZh = locale === "zh-CN";
   const isKo = locale === "ko";
   const isHi = locale === "hi";
+  const isPt = locale === "pt-BR";
   return (
     <div className={styles.luna}>
       <p className={styles.lunaTitle}>
@@ -437,7 +469,9 @@ function LunaPanel() {
               ? "Luna SDK가 곧 출시됩니다."
               : isHi
                 ? "Luna SDKs जल्द ही आ रहे हैं।"
-                : "Luna SDKs are on the way."}
+                : isPt
+                  ? "Os SDKs do Luna estão a caminho."
+                  : "Luna SDKs are on the way."}
       </p>
       <p className={styles.lunaBody}>
         {isJa
@@ -448,7 +482,9 @@ function LunaPanel() {
               ? "Cortex는 현재 네 가지 언어를 지원합니다."
               : isHi
                 ? "Cortex अभी चार भाषाओं में उपलब्ध है।"
-                : "Cortex is available today in four languages."}
+                : isPt
+                  ? "O Cortex está disponível hoje em quatro linguagens."
+                  : "Cortex is available today in four languages."}
       </p>
     </div>
   );

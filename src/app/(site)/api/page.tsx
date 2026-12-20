@@ -27,6 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "API \\ Nexxupp",
       description:
         "Cortex एक स्थायी लर्निंग सिस्टम है जिसमें याददाश्त और सटीक खोज है।",
+    },
+    {
+      title: "API \\ Nexxupp",
+      description:
+        "O Cortex é um sistema de aprendizado persistente com memória e recuperação precisa.",
     }
   );
 }
