@@ -192,7 +192,9 @@ export default function LanguageSelector({
                     ? "भाषा"
                     : locale === "pt-BR"
                       ? "Idioma"
-                      : "Language"
+                      : locale === "de"
+                        ? "Sprache"
+                        : "Language"
           }
           initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -256,7 +258,9 @@ export default function LanguageSelector({
                   ? `भाषा बदलें, वर्तमान: ${current.label}`
                   : locale === "pt-BR"
                     ? `Alterar idioma, atual: ${current.label}`
-                    : `Change language, current: ${current.label}`
+                    : locale === "de"
+                      ? `Sprache ändern, aktuell: ${current.label}`
+                      : `Change language, current: ${current.label}`
         }
         onClick={toggleOpen}
         whileHover={reduce ? undefined : { backgroundColor: "#151515" }}

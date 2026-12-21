@@ -44,7 +44,9 @@ export default function BackToTop() {
                 ? "ऊपर जाएँ"
                 : locale === "pt-BR"
                   ? "Voltar ao topo"
-                  : "Back to top"
+                  : locale === "de"
+                    ? "Nach oben"
+                    : "Back to top"
           }
           onClick={toTop}
           initial={{ opacity: 0, y: 12 }}

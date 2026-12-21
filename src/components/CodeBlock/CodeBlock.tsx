@@ -73,7 +73,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                       ? "कोड ब्लॉक ज़ूम करें"
                       : locale === "pt-BR"
                         ? "Ampliar bloco de código"
-                        : "Zoom code block"
+                        : locale === "de"
+                          ? "Codeblock vergrößern"
+                          : "Zoom code block"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -99,7 +101,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                       ? "ज़ूम"
                       : locale === "pt-BR"
                         ? "Ampliar"
-                        : "Zoom"}
+                        : locale === "de"
+                          ? "Vergrößern"
+                          : "Zoom"}
             </span>
           </motion.button>
           <motion.button
@@ -117,7 +121,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                       ? "कोड को क्लिपबोर्ड पर कॉपी करें"
                       : locale === "pt-BR"
                         ? "Copiar código para a área de transferência"
-                        : "Copy code to clipboard"
+                        : locale === "de"
+                          ? "Code in die Zwischenablage kopieren"
+                          : "Copy code to clipboard"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -144,7 +150,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                         ? "कॉपी हो गया"
                         : locale === "pt-BR"
                           ? "Copiado"
-                          : "Copied"
+                          : locale === "de"
+                            ? "Kopiert"
+                            : "Copied"
                 : isJa
                   ? "コピー"
                   : isZh
@@ -155,7 +163,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                         ? "कॉपी करें"
                         : locale === "pt-BR"
                           ? "Copiar"
-                          : "Copy"}
+                          : locale === "de"
+                            ? "Kopieren"
+                            : "Copy"}
             </span>
           </motion.button>
         </div>
@@ -209,7 +219,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                   ? `ज़ूम व्यू: ${language} कोड ब्लॉक`
                   : locale === "pt-BR"
                     ? `Visualização ampliada do bloco de código ${language}`
-                    : `Zoomed ${language} code block`
+                    : locale === "de"
+                      ? `Vergrößerte Ansicht: ${language}-Codeblock`
+                      : `Zoomed ${language} code block`
         }
       >
         <div className={styles.zoomBody}>

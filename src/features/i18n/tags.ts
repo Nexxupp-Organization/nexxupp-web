@@ -9,16 +9,31 @@ type TagLike = Pick<NewsTag, "name" | "slug">;
  */
 const TAG_NAMES: Record<
   string,
-  { ja: string; zh: string; ko: string; hi: string; pt: string }
+  { ja: string; zh: string; ko: string; hi: string; pt: string; de: string }
 > = {
-  research: { ja: "研究", zh: "研究", ko: "리서치", hi: "रिसर्च", pt: "Pesquisa" },
-  build: { ja: "構築", zh: "构建", ko: "빌드", hi: "बिल्ड", pt: "Construção" },
+  research: {
+    ja: "研究",
+    zh: "研究",
+    ko: "리서치",
+    hi: "रिसर्च",
+    pt: "Pesquisa",
+    de: "Forschung",
+  },
+  build: {
+    ja: "構築",
+    zh: "构建",
+    ko: "빌드",
+    hi: "बिल्ड",
+    pt: "Construção",
+    de: "Entwicklung",
+  },
   product: {
     ja: "製品アップデート",
     zh: "产品更新",
     ko: "제품 업데이트",
     hi: "उत्पाद अपडेट",
     pt: "Atualizações do produto",
+    de: "Produkt-Updates",
   },
   startups: {
     ja: "スタートアップ",
@@ -26,6 +41,7 @@ const TAG_NAMES: Record<
     ko: "스타트업",
     hi: "स्टार्टअप्स",
     pt: "Startups",
+    de: "Startups",
   },
   announcement: {
     ja: "お知らせ",
@@ -33,6 +49,7 @@ const TAG_NAMES: Record<
     ko: "공지사항",
     hi: "घोषणाएँ",
     pt: "Anúncios",
+    de: "Ankündigungen",
   },
   docs: {
     ja: "ドキュメント",
@@ -40,8 +57,9 @@ const TAG_NAMES: Record<
     ko: "문서",
     hi: "दस्तावेज़ीकरण",
     pt: "Documentação",
+    de: "Dokumentation",
   },
-  api: { ja: "API", zh: "API", ko: "API", hi: "API", pt: "API" },
+  api: { ja: "API", zh: "API", ko: "API", hi: "API", pt: "API", de: "API" },
 };
 
 /** Return the tag label for the active locale, falling back to the API name. */
@@ -53,5 +71,6 @@ export function localizedNewsTag(tag: TagLike, locale: string): string {
   if (locale === "ko") return names.ko;
   if (locale === "hi") return names.hi;
   if (locale === "pt-BR") return names.pt;
+  if (locale === "de") return names.de;
   return tag.name;
 }

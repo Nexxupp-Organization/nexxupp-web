@@ -224,6 +224,12 @@ test("localized routes render their language", async () => {
   assert.match(portuguese.html, /<html[^>]*lang="pt-BR"/);
   assert.match(portuguese.html, /<title>Início \\ Nexxupp<\/title>/);
   assert.match(portuguese.html, /Atualizações do produto/);
+
+  const german = await get("/de");
+  assert.equal(german.res.status, 200);
+  assert.match(german.html, /<html[^>]*lang="de"/);
+  assert.match(german.html, /<title>Startseite \\ Nexxupp<\/title>/);
+  assert.match(german.html, /Produkt-Updates/);
 });
 
 test("hero pages render localized copy", async () => {
@@ -245,6 +251,16 @@ test("hero pages render localized copy", async () => {
     ["/pt-BR/api", /Construa com o/, /Idioma do SDK/],
     ["/pt-BR/company", /<title>Empresa \\ Nexxupp<\/title>/],
     ["/pt-BR/contact", /<title>Contato \\ Nexxupp<\/title>/],
+    ["/de/news", /<title>Neuigkeiten \\ Nexxupp<\/title>/, /Neueste Nachrichten und Produkt-Updates/],
+    [
+      "/de/cortex/companion",
+      /Ein intelligenter Assistent mit dauerhaftem Gedächtnis und kontrollierter Weiterentwicklung/,
+    ],
+    ["/de/careers", /<title>Karriere \\ Nexxupp<\/title>/, /sinnvolle KI baust/],
+    ["/de/careers/jobs", /<title>Jobs \\ Nexxupp<\/title>/, /Karriere bei Nexxupp/],
+    ["/de/api", /Baue mit/, /SDK-Sprache/],
+    ["/de/company", /<title>Unternehmen \\ Nexxupp<\/title>/],
+    ["/de/contact", /<title>Kontakt \\ Nexxupp<\/title>/],
   ];
 
   for (const [pathname, ...patterns] of cases) {
@@ -273,6 +289,12 @@ test("news article renders localized chrome and content from the API", async () 
   assert.match(portuguese.html, /Mock story 1/);
   assert.match(portuguese.html, /3 min de leitura/);
   assert.match(portuguese.html, /Mais em Construção/);
+
+  const german = await get("/de/news/mock-story-1");
+  assert.equal(german.res.status, 200);
+  assert.match(german.html, /Mock story 1/);
+  assert.match(german.html, /3 Min\. Lesezeit/);
+  assert.match(german.html, /Mehr aus Entwicklung/);
 });
 
 test("localized 404 page renders in Portuguese", async () => {
@@ -281,4 +303,12 @@ test("localized 404 page renders in Portuguese", async () => {
   assert.match(html, /<html[^>]*lang="pt-BR"/);
   assert.match(html, /Esta página não existe/);
   assert.match(html, /Voltar/);
+});
+
+test("localized 404 page renders in German", async () => {
+  const { res, html } = await get("/de/does-not-exist");
+  assert.equal(res.status, 404);
+  assert.match(html, /<html[^>]*lang="de"/);
+  assert.match(html, /Diese Seite existiert nicht/);
+  assert.match(html, /Zurück/);
 });

@@ -41,7 +41,9 @@ export default function BackButton() {
           ? "वापस जाएँ"
           : locale === "pt-BR"
             ? "Voltar"
-            : "Go back"}
+            : locale === "de"
+              ? "Zurück"
+              : "Go back"}
     </motion.button>
   );
 }

@@ -38,7 +38,9 @@ export default function HeroNewsMedia() {
                   ? `“${selected.name}” टैग की अभी कोई कहानी नहीं है।`
                   : locale === "pt-BR"
                     ? `Ainda não há histórias com a tag “${selected.name}”.`
-                    : `No stories tagged “${selected.name}” yet.`
+                    : locale === "de"
+                      ? `Noch keine Geschichten mit dem Tag „${selected.name}“.`
+                      : `No stories tagged “${selected.name}” yet.`
           : locale === "ja"
             ? "ストーリーはまだありません。"
             : locale === "zh-CN"
@@ -49,7 +51,9 @@ export default function HeroNewsMedia() {
                   ? "अभी कोई कहानी नहीं है।"
                   : locale === "pt-BR"
                     ? "Ainda não há histórias."
-                    : "No stories yet."}
+                    : locale === "de"
+                      ? "Noch keine Geschichten."
+                      : "No stories yet."}
       </div>
     );
   }

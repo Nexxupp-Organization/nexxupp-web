@@ -146,7 +146,9 @@ export default function Announcements({ flushTop = false }: AnnouncementsProps) 
                   ? "घोषणाएँ"
                   : locale === "pt-BR"
                     ? "Anúncios"
-                    : "Announcements"}
+                    : locale === "de"
+                      ? "Ankündigungen"
+                      : "Announcements"}
         </h2>
         <LocalizedLink href={`/news?tag=${TAG}`} className={styles.viewAll}>
           {locale === "ja"
@@ -159,7 +161,9 @@ export default function Announcements({ flushTop = false }: AnnouncementsProps) 
                   ? "सभी देखें"
                   : locale === "pt-BR"
                     ? "Ver todas"
-                    : "View all"}
+                    : locale === "de"
+                      ? "Alle ansehen"
+                      : "View all"}
         </LocalizedLink>
       </header>
       <div className={styles.grid}>

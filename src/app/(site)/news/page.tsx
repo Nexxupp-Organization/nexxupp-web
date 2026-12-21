@@ -15,7 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "新闻 \\ Nexxupp" },
     { title: "뉴스 \\ Nexxupp" },
     { title: "समाचार \\ Nexxupp" },
-    { title: "Notícias \\ Nexxupp" }
+    { title: "Notícias \\ Nexxupp" },
+    { title: "Neuigkeiten \\ Nexxupp" }
   );
 }
 
@@ -26,6 +27,7 @@ export default async function NewsPage() {
   const isKo = locale === "ko";
   const isHi = locale === "hi";
   const isPt = locale === "pt-BR";
+  const isDe = locale === "de";
   return (
     <main>
       <NewsPageProvider>
@@ -63,7 +65,13 @@ export default async function NewsPage() {
                           <br key="break" />,
                           "de produtos da equipe Nexxupp",
                         ]
-                      : [
+                      : isDe
+                        ? [
+                            "Neueste Nachrichten und Produkt-Updates",
+                            <br key="break" />,
+                            "vom Nexxupp-Team",
+                          ]
+                        : [
                       "Latest news & product updates",
                       <br key="break" />,
                       "from the Nexxupp team",
@@ -93,6 +101,11 @@ export default async function NewsPage() {
               <>
                 Compartilhamos anúncios, lançamentos e insights para que você
                 acompanhe cada passo da nossa jornada.
+              </>
+            ) : isDe ? (
+              <>
+                Wir teilen Ankündigungen, Releases und Einblicke, damit du bei
+                jedem Schritt unserer Reise auf dem Laufenden bleibst.
               </>
             ) : (
               <>
