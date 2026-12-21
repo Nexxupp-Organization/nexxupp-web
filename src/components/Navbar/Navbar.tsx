@@ -187,7 +187,6 @@ interface MenuLink {
   labelPt?: string;
   labelDe?: string;
   href: string;
-  icon?: { letter: string; color: string };
 }
 
 interface MenuGroup {
@@ -213,12 +212,6 @@ const MENU_LINK_VARIANTS = {
   hover: { backgroundColor: "#1a1a1a" },
 };
 
-const LEGAL_LINKS = [
-  { label: "Privacy Policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", labelKo: "개인정보 처리방침", labelHi: "गोपनीयता नीति", labelPt: "Política de privacidade", labelDe: "Datenschutzerklärung", href: "#" },
-  { label: "Terms of Use", labelJa: "利用規約", labelZh: "使用条款", labelKo: "이용 약관", labelHi: "उपयोग की शर्तें", labelPt: "Termos de uso", labelDe: "Nutzungsbedingungen", href: "#" },
-  { label: "Other Policies", labelJa: "その他のポリシー", labelZh: "其他政策", labelKo: "기타 정책", labelHi: "अन्य नीतियाँ", labelPt: "Outras políticas", labelDe: "Weitere Richtlinien", href: "#" },
-] as const;
-
 function buildMenu(): MenuGroup[] {
   return [
     {
@@ -239,7 +232,6 @@ function buildMenu(): MenuGroup[] {
           labelPt: "Visão geral",
           labelDe: "Übersicht",
           href: "/",
-          icon: { letter: "H", color: "#7b3fe4" },
         },
         {
           label: "News",
@@ -250,12 +242,10 @@ function buildMenu(): MenuGroup[] {
           labelPt: "Notícias",
           labelDe: "Neuigkeiten",
           href: "/news",
-          icon: { letter: "N", color: "#146ef5" },
         },
         {
           label: "Cortex",
           href: "/cortex",
-          icon: { letter: "C", color: "#f5b301" },
         },
       ],
     },
@@ -1308,27 +1298,16 @@ export default function Navbar() {
                           whileFocus={reduceMotion ? undefined : "hover"}
                           transition={{ duration: 0.15 }}
                         >
-                          <span className={styles.menuLinkRow}>
-                            {link.icon && (
-                             <span
-                                className={styles.menuIcon}
-                                style={{ background: link.icon.color }}
-                                aria-hidden="true"
-                              >
-                                {link.icon.letter}
-                              </span>
-                            )}
-                            {pickLabel(
-                              locale,
-                              link.label,
-                              link.labelJa,
-                              link.labelZh,
-                              link.labelKo,
-                              link.labelHi,
-                              link.labelPt,
-                              link.labelDe
-                            )}
-                          </span>
+                          {pickLabel(
+                            locale,
+                            link.label,
+                            link.labelJa,
+                            link.labelZh,
+                            link.labelKo,
+                            link.labelHi,
+                            link.labelPt,
+                            link.labelDe
+                          )}
                         </MotionLink>
                       </li>
                     ))}
@@ -1414,39 +1393,6 @@ export default function Navbar() {
                   onSelect={() => setMenuOpen(false)}
                 />
               </div>
-              <nav
-                className={styles.menuFootNav}
-                aria-label={
-                  locale === "ja"
-                    ? "法的情報"
-                    : locale === "zh-CN"
-                      ? "法律信息"
-                      : locale === "ko"
-                        ? "법률 정보"
-                        : locale === "hi"
-                          ? "कानूनी जानकारी"
-                          : locale === "pt-BR"
-                            ? "Informações jurídicas"
-                            : locale === "de"
-                              ? "Rechtliches"
-                              : "Legal"
-                }
-              >
-                {LEGAL_LINKS.map((link) => (
-                  <motion.a
-                    key={link.label}
-                    className={styles.menuFootLink}
-                    href={link.href}
-                    whileHover={reduceMotion ? undefined : { color: "#fff" }}
-                    transition={{ duration: 0.15 }}
-                  >
-                    {pickLabel(locale, link.label, link.labelJa, link.labelZh, link.labelKo, link.labelHi, link.labelPt, link.labelDe)}
-                  </motion.a>
-                ))}
-              </nav>
-              <span className={styles.menuCopyright}>
-                &copy; {new Date().getFullYear()} Nexxupp
-              </span>
             </div>
           </motion.nav>
         )}
