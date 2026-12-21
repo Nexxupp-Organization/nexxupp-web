@@ -32,6 +32,11 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "API \\ Nexxupp",
       description:
         "O Cortex é um sistema de aprendizado persistente com memória e recuperação precisa.",
+    },
+    {
+      title: "API \\ Nexxupp",
+      description:
+        "Cortex ist ein persistentes Lernsystem mit Gedächtnis und präzisem Abruf.",
     }
   );
 }
