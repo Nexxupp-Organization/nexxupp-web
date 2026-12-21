@@ -6,7 +6,7 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* Brand column on the left, link grid on the right — divided by a dashed
+/* Brand column on the left, link grid on the right — divided by a solid
    rule like the reference. */
 .inner {
   display: grid;
@@ -24,7 +24,7 @@
   justify-content: space-between;
   gap: 40px;
   padding-right: 40px;
-  border-right: 1px dashed #1c1c1c;
+  border-right: 1px solid #1c1c1c;
 }
 
 .brandTop {
@@ -139,7 +139,7 @@
     gap: 24px;
     padding: 0 0 28px;
     border-right: 0;
-    border-bottom: 1px dashed #1c1c1c;
+    border-bottom: 1px solid #1c1c1c;
   }
 
   .tagline {
