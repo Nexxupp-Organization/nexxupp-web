@@ -16,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "招聘 \\ Nexxupp" },
     { title: "채용 \\ Nexxupp" },
     { title: "करियर \\ Nexxupp" },
-    { title: "Carreiras \\ Nexxupp" }
+    { title: "Carreiras \\ Nexxupp" },
+    { title: "Karriere \\ Nexxupp" }
   );
 }
 
@@ -27,6 +28,7 @@ export default async function CareersPage() {
   const isKo = locale === "ko";
   const isHi = locale === "hi";
   const isPt = locale === "pt-BR";
+  const isDe = locale === "de";
   return (
     <main>
       <Hero
@@ -62,7 +64,13 @@ export default async function CareersPage() {
                         <br key="break" />,
                         "IA que faz a diferença.",
                       ]
-                    : [
+                    : isDe
+                      ? [
+                          "Entwickle deine Karriere, indem du",
+                          <br key="break" />,
+                          "sinnvolle KI baust.",
+                        ]
+                      : [
                     "Grow your career building",
                     <br key="break" />,
                     "AI that matters.",
@@ -79,7 +87,9 @@ export default async function CareersPage() {
                   ? "Nexxupp में हम जिज्ञासु और महत्वाकांक्षी लोगों को एक साथ लाकर भरोसेमंद AI बना रहे हैं। रिमोट-फ़र्स्ट टीम के रूप में हम ज़िम्मेदारी लेते हैं, कहीं से भी सार्थक समस्याओं का समाधान करते हैं और AI के भविष्य को संवारते हुए साथ मिलकर आगे बढ़ते हैं।"
                 : isPt
                   ? "Na Nexxupp, reunimos pessoas curiosas e ambiciosas para construir uma IA confiável. Como uma equipe que prioriza o trabalho remoto, assumimos a responsabilidade, resolvemos problemas significativos de qualquer lugar e crescemos juntos enquanto moldamos o futuro da IA."
-                  : "At Nexxupp, we’re bringing together curious, ambitious people to build dependable AI. As a remote-first team, we take ownership, solve meaningful problems from anywhere, and grow together while shaping the future of AI."
+                  : isDe
+                    ? "Bei Nexxupp bringen wir neugierige, ehrgeizige Menschen zusammen, um verlässliche KI zu bauen. Als Remote-First-Team übernehmen wir Verantwortung, lösen von überall aus bedeutende Probleme und wachsen gemeinsam, während wir die Zukunft der KI gestalten."
+                    : "At Nexxupp, we’re bringing together curious, ambitious people to build dependable AI. As a remote-first team, we take ownership, solve meaningful problems from anywhere, and grow together while shaping the future of AI."
         }
         media={
           <HeroImage
@@ -97,7 +107,9 @@ export default async function CareersPage() {
                           ? "हमारे साथ अगला भविष्य बनाएँ।"
                           : isPt
                             ? "Construa o que vem a seguir com a gente."
-                            : "Build what’s next with us."}
+                            : isDe
+                              ? "Baue mit uns das, was als Nächstes kommt."
+                              : "Build what’s next with us."}
                 </span>
                 <LocalizedLink className={styles.rolesBtn} href="/careers/jobs">
                   {isJa
@@ -110,7 +122,9 @@ export default async function CareersPage() {
                           ? "खुली भूमिकाएँ देखें"
                           : isPt
                             ? "Ver vagas abertas"
-                            : "Explore open roles"}
+                            : isDe
+                              ? "Offene Stellen entdecken"
+                              : "Explore open roles"}
                   <svg
                     viewBox="0 0 16 16"
                     fill="none"
