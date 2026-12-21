@@ -9,18 +9,21 @@ interface CortexMode {
   descriptionKo: string;
   descriptionHi: string;
   descriptionPt: string;
+  descriptionDe: string;
   headline: string;
   headlineJa: string;
   headlineZh: string;
   headlineKo: string;
   headlineHi: string;
   headlinePt: string;
+  headlineDe: string;
   subtitle: string;
   subtitleJa: string;
   subtitleZh: string;
   subtitleKo: string;
   subtitleHi: string;
   subtitlePt: string;
+  subtitleDe: string;
 }
 
 export const CORTEX_MODES: CortexMode[] = [
@@ -39,6 +42,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Companion आपके कैलेंडर, वर्कस्टेशन और फ़ाइलों को एक ही कॉन्टेक्स्ट में जोड़ने वाली AI परत है।",
     descriptionPt:
       "O Cortex Companion é a camada de IA que conecta seu calendário, estação de trabalho e arquivos em um único contexto.",
+    descriptionDe:
+      "Cortex Companion ist die KI-Schicht, die deinen Kalender, deinen Arbeitsplatz und deine Dateien in einem gemeinsamen Kontext verbindet.",
     headline:
       "An intelligent assistant with persistent memory and governed evolution.",
     headlineJa:
@@ -48,6 +53,8 @@ export const CORTEX_MODES: CortexMode[] = [
     headlineHi: "स्थायी याददाश्त और नियंत्रित विकास वाला एक बुद्धिमान सहायक।",
     headlinePt:
       "Um assistente inteligente com memória persistente e evolução governada.",
+    headlineDe:
+      "Ein intelligenter Assistent mit dauerhaftem Gedächtnis und kontrollierter Weiterentwicklung.",
     subtitle:
       "Companion retains context across conversations, learns from your feedback, and improves over time. Every change to its behavior is reviewed and approved by you.",
     subtitleJa:
@@ -60,6 +67,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Companion बातचीत के दौरान संदर्भ बनाए रखता है, आपकी प्रतिक्रिया से सीखता है और समय के साथ बेहतर होता जाता है। उसके व्यवहार में हर बदलाव आपकी समीक्षा और स्वीकृति से होता है।",
     subtitlePt:
       "O Companion mantém o contexto entre conversas, aprende com seu feedback e melhora com o tempo. Toda mudança em seu comportamento é revisada e aprovada por você.",
+    subtitleDe:
+      "Companion behält den Kontext über Gespräche hinweg, lernt aus deinem Feedback und verbessert sich mit der Zeit. Jede Änderung seines Verhaltens wird von dir überprüft und freigegeben.",
   },
   {
     slug: "enterprise",
@@ -75,12 +84,15 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Enterprise आपके पूरे संगठन तक Cortex AI परत ले आता है।",
     descriptionPt:
       "O Cortex Enterprise leva a camada de IA do Cortex para toda a sua organização.",
+    descriptionDe:
+      "Cortex Enterprise bringt die Cortex-KI-Schicht in dein gesamtes Unternehmen.",
     headline: "Cortex Enterprise for your whole organization",
     headlineJa: "組織全体のためのCortex Enterprise",
     headlineZh: "面向整个组织的 Cortex Enterprise",
     headlineKo: "조직 전체를 위한 Cortex Enterprise",
     headlineHi: "आपके पूरे संगठन के लिए Cortex Enterprise",
     headlinePt: "Cortex Enterprise para toda a sua organização",
+    headlineDe: "Cortex Enterprise für dein gesamtes Unternehmen",
     subtitle:
       "Cortex Enterprise brings the Cortex AI layer to your whole organization.",
     subtitleJa:
@@ -92,6 +104,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Enterprise आपके पूरे संगठन तक Cortex AI परत ले आता है।",
     subtitlePt:
       "O Cortex Enterprise leva a camada de IA do Cortex para toda a sua organização.",
+    subtitleDe:
+      "Cortex Enterprise bringt die Cortex-KI-Schicht in dein gesamtes Unternehmen.",
   },
   {
     slug: "forge",
@@ -108,12 +122,15 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Forge आपको Cortex प्लेटफ़ॉर्म और उसकी स्थायी लर्निंग मेमोरी के साथ बनाने देता है।",
     descriptionPt:
       "O Cortex Forge permite construir com a plataforma Cortex e sua memória de aprendizado persistente.",
+    descriptionDe:
+      "Mit Cortex Forge baust du mit der Cortex-Plattform und ihrem dauerhaften Lern-Gedächtnis.",
     headline: "Build with Forge, a persistent learning system",
     headlineJa: "永続学習システムForgeで構築する",
     headlineZh: "使用持久学习系统 Forge 构建",
     headlineKo: "영구 학습 시스템 Forge로 구축하기",
     headlineHi: "स्थायी लर्निंग सिस्टम Forge के साथ बनाएँ",
     headlinePt: "Construa com o Forge, um sistema de aprendizado persistente",
+    headlineDe: "Baue mit Forge, einem dauerhaften Lernsystem",
     subtitle:
       "Cortex Forge lets you build with the Cortex platform and its persistent learning memory.",
     subtitleJa:
@@ -126,6 +143,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Forge आपको Cortex प्लेटफ़ॉर्म और उसकी स्थायी लर्निंग मेमोरी के साथ बनाने देता है।",
     subtitlePt:
       "O Cortex Forge permite construir com a plataforma Cortex e sua memória de aprendizado persistente.",
+    subtitleDe:
+      "Mit Cortex Forge baust du mit der Cortex-Plattform und ihrem dauerhaften Lern-Gedächtnis.",
   },
   {
     slug: "eon",
@@ -136,18 +155,21 @@ export const CORTEX_MODES: CortexMode[] = [
     descriptionKo: "Eon이 곧 출시됩니다.",
     descriptionHi: "Eon जल्द ही आ रहा है।",
     descriptionPt: "O Eon está a caminho.",
+    descriptionDe: "Eon ist unterwegs.",
     headline: "",
     headlineJa: "",
     headlineZh: "",
     headlineKo: "",
     headlineHi: "",
     headlinePt: "",
+    headlineDe: "",
     subtitle: "",
     subtitleJa: "",
     subtitleZh: "",
     subtitleKo: "",
     subtitleHi: "",
     subtitlePt: "",
+    subtitleDe: "",
   },
 ];
 
@@ -191,6 +213,14 @@ export function localizedCortexMode(mode: CortexMode, locale: string) {
       description: mode.descriptionPt,
       headline: mode.headlinePt,
       subtitle: mode.subtitlePt,
+    };
+  }
+  if (locale === "de") {
+    return {
+      ...mode,
+      description: mode.descriptionDe,
+      headline: mode.headlineDe,
+      subtitle: mode.subtitleDe,
     };
   }
   return mode;

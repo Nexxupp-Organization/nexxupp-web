@@ -16,6 +16,7 @@ export default function CortexView({
   const isKo = locale === "ko";
   const isHi = locale === "hi";
   const isPt = locale === "pt-BR";
+  const isDe = locale === "de";
 
   return (
     <main>
@@ -38,7 +39,9 @@ export default function CortexView({
                         ? "जल्द आ रहा है"
                         : isPt
                           ? "Em breve"
-                          : "Coming soon"
+                          : isDe
+                            ? "Demnächst verfügbar"
+                            : "Coming soon"
                 : isJa
                   ? `${mode.label}について詳しく見る`
                   : isZh
@@ -49,7 +52,9 @@ export default function CortexView({
                         ? `${mode.label} के बारे में जानें`
                         : isPt
                           ? `Saiba mais sobre ${mode.label}`
-                          : `Learn about ${mode.label}`
+                          : isDe
+                            ? `Mehr über ${mode.label} erfahren`
+                            : `Learn about ${mode.label}`
             }
           />
         }
