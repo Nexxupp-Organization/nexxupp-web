@@ -8,7 +8,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "公司简介 \\ Nexxupp" },
     { title: "회사 소개 \\ Nexxupp" },
     { title: "कंपनी \\ Nexxupp" },
-    { title: "Empresa \\ Nexxupp" }
+    { title: "Empresa \\ Nexxupp" },
+    { title: "Unternehmen \\ Nexxupp" }
   );
 }
 
