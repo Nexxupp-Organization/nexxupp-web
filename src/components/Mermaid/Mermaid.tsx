@@ -68,7 +68,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                   ? "आरेख"
                   : locale === "pt-BR"
                     ? "diagrama"
-                    : "diagram"}
+                    : locale === "de"
+                      ? "Diagramm"
+                      : "diagram"}
         </span>
         {svg && (
           <motion.button
@@ -86,7 +88,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                       ? "आरेख ज़ूम करें"
                       : locale === "pt-BR"
                         ? "Ampliar diagrama"
-                        : "Zoom diagram"
+                        : locale === "de"
+                          ? "Diagramm vergrößern"
+                          : "Zoom diagram"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -112,7 +116,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                       ? "ज़ूम"
                       : locale === "pt-BR"
                         ? "Ampliar"
-                        : "Zoom"}
+                        : locale === "de"
+                          ? "Vergrößern"
+                          : "Zoom"}
             </span>
           </motion.button>
         )}
@@ -129,7 +135,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                   ? "आरेख लोड हो रहा है…"
                   : locale === "pt-BR"
                     ? "Carregando diagrama…"
-                    : "Loading diagram…"}
+                    : locale === "de"
+                      ? "Diagramm wird geladen…"
+                      : "Loading diagram…"}
         </div>
       ) : (
         <motion.div
@@ -154,7 +162,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                   ? "ज़ूम किया गया आरेख"
                   : locale === "pt-BR"
                     ? "Diagrama ampliado"
-                    : "Zoomed diagram"
+                    : locale === "de"
+                      ? "Vergrößertes Diagramm"
+                      : "Zoomed diagram"
         }
       >
         {svg && (

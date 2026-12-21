@@ -207,7 +207,9 @@ function Media({
                   ? "एम्बेडेड सामग्री"
                   : locale === "pt-BR"
                     ? "Conteúdo incorporado"
-                    : "Embedded content")
+                    : locale === "de"
+                      ? "Eingebettete Inhalte"
+                      : "Embedded content")
         }
         loading="lazy"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"

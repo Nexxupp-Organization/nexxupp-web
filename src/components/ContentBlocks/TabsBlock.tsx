@@ -30,7 +30,9 @@ export default function TabsBlock({
                   ? "लेख अनुभाग"
                   : locale === "pt-BR"
                     ? "Seções do artigo"
-                    : "Article sections"
+                    : locale === "de"
+                      ? "Artikelabschnitte"
+                      : "Article sections"
         }
       >
         {tabs.map((t) => (
