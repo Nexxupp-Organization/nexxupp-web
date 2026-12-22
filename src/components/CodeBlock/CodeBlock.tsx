@@ -75,7 +75,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                         ? "Ampliar bloco de código"
                         : locale === "de"
                           ? "Codeblock vergrößern"
-                          : "Zoom code block"
+                          : locale === "fr"
+                            ? "Agrandir le bloc de code"
+                            : "Zoom code block"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -103,7 +105,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                         ? "Ampliar"
                         : locale === "de"
                           ? "Vergrößern"
-                          : "Zoom"}
+                          : locale === "fr"
+                            ? "Agrandir"
+                            : "Zoom"}
             </span>
           </motion.button>
           <motion.button
@@ -123,7 +127,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                         ? "Copiar código para a área de transferência"
                         : locale === "de"
                           ? "Code in die Zwischenablage kopieren"
-                          : "Copy code to clipboard"
+                          : locale === "fr"
+                            ? "Copier le code dans le presse-papiers"
+                            : "Copy code to clipboard"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -152,7 +158,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                           ? "Copiado"
                           : locale === "de"
                             ? "Kopiert"
-                            : "Copied"
+                            : locale === "fr"
+                              ? "Copié"
+                              : "Copied"
                 : isJa
                   ? "コピー"
                   : isZh
@@ -165,7 +173,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                           ? "Copiar"
                           : locale === "de"
                             ? "Kopieren"
-                            : "Copy"}
+                            : locale === "fr"
+                              ? "Copier"
+                              : "Copy"}
             </span>
           </motion.button>
         </div>
@@ -221,7 +231,9 @@ export default function CodeBlock({ language, code }: CodeBlockProps) {
                     ? `Visualização ampliada do bloco de código ${language}`
                     : locale === "de"
                       ? `Vergrößerte Ansicht: ${language}-Codeblock`
-                      : `Zoomed ${language} code block`
+                      : locale === "fr"
+                        ? `Vue agrandie du bloc de code ${language}`
+                        : `Zoomed ${language} code block`
         }
       >
         <div className={styles.zoomBody}>

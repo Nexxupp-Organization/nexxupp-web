@@ -123,6 +123,13 @@ export default function Hero({
     <LocalizedLink key="2" href="/news?tag=build">bauen</LocalizedLink>,
     <br key="break" />,
     "für eine verlässlichere Zukunft",
+  ] : locale === "fr" ? [
+    <LocalizedLink key="1" href="/news?tag=research">Rechercher</LocalizedLink>,
+    " et ",
+    <LocalizedLink key="2" href="/news?tag=build">construire</LocalizedLink>,
+    " l’IA",
+    <br key="break" />,
+    "pour un avenir plus fiable",
   ] : [
     <LocalizedLink key="1" href="/news?tag=research">Researching</LocalizedLink>,
     " and ",
@@ -159,6 +166,11 @@ export default function Hero({
     <>
       KI wird die Welt verändern. Wir arbeiten auf eine Zukunft hin, in der
       dieser Wandel allen zugutekommt.
+    </>
+  ) : locale === "fr" ? (
+    <>
+      L’IA va transformer le monde. Nous travaillons à un avenir où cette
+      transformation profite à tous.
     </>
   ) : (
     <>
