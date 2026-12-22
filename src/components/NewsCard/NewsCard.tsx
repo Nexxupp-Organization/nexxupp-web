@@ -56,6 +56,11 @@ const DATE_FORMATS: Record<string, Intl.DateTimeFormat> = {
     month: "short",
     year: "numeric",
   }),
+  fr: new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }),
 };
 
 export function postedOn(post: NewsPostSummary, locale = "en"): string {
