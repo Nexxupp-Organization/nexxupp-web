@@ -1020,6 +1020,159 @@ const FAQ_ITEMS_DE: AccordionItem[] = [
   },
 ];
 
+const BENEFITS_FR: Benefit[] = [
+  {
+    n: "01",
+    title: "Travailler à distance",
+    body: "Travaillez là où vous êtes le plus productif. Notre approche axée sur le télétravail vous offre de la flexibilité et garde tout le monde connecté grâce à la collaboration et à la communication.",
+  },
+  {
+    n: "02",
+    title: "Des responsabilités significatives",
+    body: "Prenez en charge de vrais projets, partagez vos idées et prenez des décisions techniques importantes. Nous valorisons l’initiative et faisons confiance aux personnes pour mener leur travail de manière autonome.",
+  },
+  {
+    n: "03",
+    title: "Un apprentissage continu",
+    body: "Découvrez de nouvelles technologies, développez votre expertise et relevez des défis qui feront progresser vos compétences.",
+  },
+];
+
+const HIRING_ITEMS_FR: AccordionItem[] = [
+  {
+    question: "L’assistance de l’IA pour les candidats",
+    answer: (
+      <>
+        Nous accueillons favorablement les candidats qui utilisent des outils
+        d’IA pour se préparer. Lors des entretiens en direct, nous vous
+        demandons de résoudre l’exercice vous-même, sauf indication contraire
+        de l’intervieweur, afin de voir comment vous réfléchissez.
+      </>
+    ),
+  },
+  {
+    question: "Qui nous recherchons",
+    answer: (
+      <>
+        Des personnes curieuses, bienveillantes et compétentes, attachées à
+        leur métier, capables de communiquer clairement et de résoudre des
+        problèmes complexes avec autonomie. Votre parcours n’a pas besoin
+        d’être traditionnel.
+      </>
+    ),
+  },
+  {
+    question: "Le processus d’entretien",
+    answer: (
+      <>
+        La plupart des processus comprennent un entretien avec le recruteur, un
+        échange avec le responsable du recrutement, un exercice pratique et une
+        dernière étape avec de futurs collègues. Nous vous communiquerons les
+        étapes exactes dès le début.
+      </>
+    ),
+  },
+  {
+    question: "Votre sécurité compte pour nous",
+    answer: (
+      <>
+        Tout au long du processus de candidature, nous ne demandons jamais de
+        paiements, de coordonnées bancaires ni de documents sensibles. Les
+        e-mails officiels proviennent uniquement de notre domaine d’entreprise
+        vérifié.
+      </>
+    ),
+  },
+  {
+    question: "Politiques de confidentialité",
+    answer: (
+      <>
+        Vos données de candidature sont utilisées uniquement à des fins de
+        recrutement et traitées conformément à notre avis de confidentialité
+        pour les candidats. Vous pouvez demander l’accès ou la suppression de
+        vos données à tout moment.
+      </>
+    ),
+  },
+  {
+    question: "Accessibilité et aménagements lors des entretiens",
+    answer: (
+      <>
+        Si vous avez besoin d’aménagements à une étape du processus, faites-le
+        savoir à votre recruteur. Nous adaptons volontiers le processus pour
+        vous permettre de montrer votre meilleur travail.
+      </>
+    ),
+  },
+];
+
+const FAQ_ITEMS_FR: AccordionItem[] = [
+  {
+    question: "Nexxupp est-elle entièrement à distance ?",
+    answer: (
+      <>
+        Oui. Nexxupp est une entreprise qui privilégie le télétravail ; la
+        plupart des postes sont donc conçus pour être exercés à distance. Nous
+        gardons tout le monde connecté grâce à une communication claire, une
+        documentation partagée et une collaboration régulière en ligne.
+      </>
+    ),
+  },
+  {
+    question: "Puis-je travailler depuis un autre pays ?",
+    answer: (
+      <>
+        Cela dépend du poste et de votre lieu de résidence. Nous recrutons là
+        où nous pouvons assurer le soutien à l’emploi et la conformité ; votre
+        recruteur pourra confirmer les détails pour votre pays au cours du
+        processus.
+      </>
+    ),
+  },
+  {
+    question: "Les horaires de travail sont-ils flexibles ?",
+    answer: (
+      <>
+        Nous nous concentrons sur les résultats plutôt que sur des plannings
+        rigides. La plupart des équipes travaillent de manière flexible et
+        coordonnent des plages communes pour les réunions et la collaboration ;
+        chaque équipe et chaque poste définit les attentes.
+      </>
+    ),
+  },
+  {
+    question: "Nexxupp fournit-elle du matériel de développement ?",
+    answer: (
+      <>
+        Oui. Nous fournissons le matériel, les logiciels et les outils de
+        développement nécessaires à votre poste afin que vous puissiez
+        travailler efficacement où que vous soyez.
+      </>
+    ),
+  },
+  {
+    question: "Les collaborateurs doivent-ils participer à des réunions en présentiel ?",
+    answer: (
+      <>
+        Non. Il n’y a aucune obligation de se rendre au bureau tous les jours.
+        Lorsque nous nous rencontrons en personne, nous planifions à l’avance
+        afin que tout le monde puisse aussi participer à distance.
+      </>
+    ),
+  },
+  {
+    question: "Comment l’équipe collabore-t-elle à distance ?",
+    answer: (
+      <>
+        Nous privilégions la communication écrite, les documents partagés, les
+        réunions en ligne et des points réguliers pour rester alignés à travers
+        les fuseaux horaires. Le partage des connaissances et des
+        responsabilités claires maintiennent tout le monde connecté.
+      </>
+    ),
+  },
+];
+
 function BenefitCard({
   benefit,
   featured = false,
@@ -1161,6 +1314,7 @@ export default function CareersSections() {
   const isHi = locale === "hi";
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
+  const isFr = locale === "fr";
   const reduce = useReducedMotion();
   const fade = fadeProps(reduce);
   const benefits = isJa
@@ -1175,7 +1329,9 @@ export default function CareersSections() {
             ? BENEFITS_PT
             : isDe
               ? BENEFITS_DE
-              : BENEFITS;
+              : isFr
+                ? BENEFITS_FR
+                : BENEFITS;
   const hiringItems = isJa
     ? HIRING_ITEMS_JA
     : isZh
@@ -1188,7 +1344,9 @@ export default function CareersSections() {
             ? HIRING_ITEMS_PT
             : isDe
               ? HIRING_ITEMS_DE
-              : HIRING_ITEMS;
+              : isFr
+                ? HIRING_ITEMS_FR
+                : HIRING_ITEMS;
   const faqItems = isJa
     ? FAQ_ITEMS_JA
     : isZh
@@ -1201,7 +1359,9 @@ export default function CareersSections() {
             ? FAQ_ITEMS_PT
             : isDe
               ? FAQ_ITEMS_DE
-              : FAQ_ITEMS;
+              : isFr
+                ? FAQ_ITEMS_FR
+                : FAQ_ITEMS;
 
   return (
     <div className={styles.page}>
@@ -1224,7 +1384,9 @@ export default function CareersSections() {
                       ? "Como apoiamos você"
                       : isDe
                         ? "Wie wir dich unterstützen"
-                        : "How we support you"}
+                        : isFr
+                          ? "Comment nous vous accompagnons"
+                          : "How we support you"}
           </motion.h2>
           <motion.p className={styles.copy} {...fade}>
             {isJa
@@ -1239,7 +1401,9 @@ export default function CareersSections() {
                       ? "Excelente trabalho não deveria ser limitado pela geografia. Acreditamos em oferecer às pessoas a flexibilidade, os recursos e as oportunidades de que precisam para fazer seu melhor trabalho."
                       : isDe
                         ? "Großartige Arbeit sollte nicht durch Geografie eingeschränkt werden. Wir geben Menschen die Flexibilität, Ressourcen und Chancen, die sie für ihre beste Arbeit brauchen."
-                        : "Great work shouldn’t be limited by geography. We believe in giving people the flexibility, resources and opportunities they need to do their best work."}
+                        : isFr
+                          ? "Un excellent travail ne devrait pas être limité par la géographie. Nous croyons qu’il faut offrir aux personnes la flexibilité, les ressources et les opportunités nécessaires pour donner le meilleur d’elles-mêmes."
+                          : "Great work shouldn’t be limited by geography. We believe in giving people the flexibility, resources and opportunities they need to do their best work."}
           </motion.p>
         </div>
 
@@ -1268,7 +1432,9 @@ export default function CareersSections() {
                     ? "Como contratamos"
                     : isDe
                       ? "So stellen wir ein"
-                      : "How we hire"
+                      : isFr
+                        ? "Notre processus de recrutement"
+                        : "How we hire"
         }
         intro={
           isJa
@@ -1283,7 +1449,9 @@ export default function CareersSections() {
                     ? "Nosso processo de entrevista foi criado para conhecer pessoas atenciosas com experiências diversas. Veja o que esperar."
                     : isDe
                       ? "Unser Interviewprozess ist darauf ausgelegt, aufmerksame Menschen mit unterschiedlicher Expertise kennenzulernen. Das erwartet dich."
-                      : "Our interview process is designed to help thoughtful people with diverse expertise. Here’s what to expect."
+                      : isFr
+                        ? "Notre processus d’entretien est conçu pour rencontrer des personnes réfléchies aux expertises variées. Voici à quoi vous attendre."
+                        : "Our interview process is designed to help thoughtful people with diverse expertise. Here’s what to expect."
         }
         items={hiringItems}
       />
@@ -1302,6 +1470,8 @@ export default function CareersSections() {
             "Perguntas frequentes"
           ) : isDe ? (
             "Häufige Fragen"
+          ) : isFr ? (
+            "Questions fréquentes"
           ) : (
             <>
               Frequently
