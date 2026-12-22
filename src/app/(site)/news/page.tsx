@@ -17,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "समाचार \\ Nexxupp" },
     { title: "Notícias \\ Nexxupp" },
     { title: "Neuigkeiten \\ Nexxupp" },
-    { title: "Actualités \\ Nexxupp" }
+    { title: "Actualités \\ Nexxupp" },
+    { title: "Noticias \\ Nexxupp" }
   );
 }
 
@@ -30,6 +31,7 @@ export default async function NewsPage() {
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
   const isFr = locale === "fr";
+  const isEs = locale === "es";
   return (
     <main>
       <NewsPageProvider>
@@ -79,7 +81,13 @@ export default async function NewsPage() {
                               <br key="break" />,
                               "de l’équipe Nexxupp",
                             ]
-                          : [
+                          : isEs
+                            ? [
+                                "Últimas noticias y actualizaciones de producto",
+                                <br key="break" />,
+                                "del equipo de Nexxupp",
+                              ]
+                            : [
                       "Latest news & product updates",
                       <br key="break" />,
                       "from the Nexxupp team",
@@ -119,6 +127,11 @@ export default async function NewsPage() {
               <>
                 Nous partageons des annonces, des lancements et des analyses
                 pour que vous restiez informé à chaque étape de notre parcours.
+              </>
+            ) : isEs ? (
+              <>
+                Compartimos anuncios, lanzamientos y análisis para que estés al
+                tanto de cada paso de nuestro recorrido.
               </>
             ) : (
               <>
