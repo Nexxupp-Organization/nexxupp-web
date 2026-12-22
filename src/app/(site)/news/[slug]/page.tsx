@@ -118,7 +118,9 @@ function formatDate(iso: string | null, locale: string): string | null {
                 ? "de-DE"
                 : locale === "fr"
                   ? "fr-FR"
-                  : "en-US",
+                  : locale === "es"
+                    ? "es-ES"
+                    : "en-US",
     {
       year: "numeric",
       month: "long",
@@ -165,7 +167,9 @@ export async function generateMetadata({
                     ? "Artikel nicht gefunden \\ Nexxupp"
                     : locale === "fr"
                       ? "Article introuvable \\ Nexxupp"
-                      : "Post not found \\ Nexxupp",
+                      : locale === "es"
+                        ? "Artículo no encontrado \\ Nexxupp"
+                        : "Post not found \\ Nexxupp",
     };
   }
   const title = `${post.seo_title || post.title} \\ Nexxupp`;
@@ -194,8 +198,9 @@ export default async function NewsPostPage({
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
   const isFr = locale === "fr";
+  const isEs = locale === "es";
   const localizedTag = (tag: { name: string; slug: string }) =>
-    isJa || isZh || isKo || isHi || isPt || isDe || isFr
+    isJa || isZh || isKo || isHi || isPt || isDe || isFr || isEs
       ? localizedNewsTag(tag, locale)
       : capitalize(tag.name);
 
@@ -215,7 +220,9 @@ export default async function NewsPostPage({
                 ? `${minutes} Min. Lesezeit`
                 : isFr
                   ? `${minutes} min de lecture`
-                  : `${minutes} min read`;
+                  : isEs
+                    ? `${minutes} min de lectura`
+                    : `${minutes} min read`;
   const meta = [
     published,
     post.tag ? localizedTag(post.tag) : null,
@@ -256,7 +263,9 @@ export default async function NewsPostPage({
                                 ? "Diesen Artikel anhören"
                                 : isFr
                                   ? "Écouter cet article"
-                                  : "Listen to this article")}
+                                  : isEs
+                                    ? "Escuchar este artículo"
+                                    : "Listen to this article")}
                 </span>
                 {audioDuration && (
                   <span className={styles.audioDuration}>{audioDuration}</span>
@@ -307,7 +316,9 @@ export default async function NewsPostPage({
                         ? "Grafiken und Daten"
                         : isFr
                           ? "Graphiques et données"
-                          : "Charts and data"
+                          : isEs
+                            ? "Gráficos y datos"
+                            : "Charts and data"
           }
         >
           {post.content_blocks_fallback && (
@@ -326,7 +337,9 @@ export default async function NewsPostPage({
                           ? "Die Grafiken und Tabellen unten werden auf Englisch angezeigt."
                           : isFr
                             ? "Les graphiques et tableaux ci-dessous sont affichés en anglais."
-                            : "Charts and tables below are shown in English."}
+                            : isEs
+                              ? "Los gráficos y tablas de abajo se muestran en inglés."
+                              : "Charts and tables below are shown in English."}
             </p>
           )}
           <ContentBlocks blocks={post.content_blocks} locale={locale} />
@@ -364,7 +377,11 @@ export default async function NewsPostPage({
                           ? post.tag?.name
                             ? `Plus dans ${localizedTag(post.tag)}`
                             : "Plus d’histoires"
-                          : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
+                          : isEs
+                            ? post.tag?.name
+                              ? `Más de ${localizedTag(post.tag)}`
+                              : "Más historias"
+                            : `More${post.tag?.name ? ` in ${capitalize(post.tag.name)}` : " stories"}`}
           </h2>
           <div className={styles.grid}>
             {related.map((rel) => {

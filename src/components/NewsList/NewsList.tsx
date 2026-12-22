@@ -30,7 +30,9 @@ export default function NewsList() {
                   ? `Das sind vorerst alle Geschichten mit dem Tag „${selected.name}“.`
                   : locale === "fr"
                     ? `C’est tout pour les histoires avec le tag « ${selected.name} » pour le moment.`
-                    : `That’s all the stories tagged “${selected.name}” for now.`
+                    : locale === "es"
+                      ? `Eso es todo por ahora para las historias con la etiqueta «${selected.name}».`
+                      : `That’s all the stories tagged “${selected.name}” for now.`
       : locale === "ja"
         ? `「${selected.name}」のストーリーはまだありません。`
         : locale === "zh-CN"
@@ -45,7 +47,9 @@ export default function NewsList() {
                   ? `Noch keine Geschichten mit dem Tag „${selected.name}“.`
                   : locale === "fr"
                     ? `Aucune histoire avec le tag « ${selected.name} » pour le moment.`
-                    : `No stories tagged “${selected.name}” yet.`
+                    : locale === "es"
+                      ? `Todavía no hay historias con la etiqueta «${selected.name}».`
+                      : `No stories tagged “${selected.name}” yet.`
     : locale === "ja"
       ? "ストーリーはこれ以上ありません。"
       : locale === "zh-CN"
@@ -60,7 +64,9 @@ export default function NewsList() {
                 ? "Noch keine weiteren Geschichten."
                 : locale === "fr"
                   ? "Aucune autre histoire pour le moment."
-                  : "No more stories yet.";
+                  : locale === "es"
+                    ? "Todavía no hay más historias."
+                    : "No more stories yet.";
 
   return (
     <section className={styles.section} aria-labelledby={headingId}>
@@ -82,6 +88,8 @@ export default function NewsList() {
             "Alle Geschichten"
           ) : locale === "fr" ? (
             "Toutes les histoires"
+          ) : locale === "es" ? (
+            "Todas las historias"
           ) : (
             "All stories"
           )}
@@ -138,7 +146,9 @@ export default function NewsList() {
                           ? "Wird geladen…"
                           : locale === "fr"
                             ? "Chargement…"
-                            : "Loading…"
+                            : locale === "es"
+                              ? "Cargando…"
+                              : "Loading…"
               : locale === "ja"
                 ? "もっと見る"
                 : locale === "zh-CN"
@@ -153,7 +163,9 @@ export default function NewsList() {
                           ? "Mehr ansehen"
                           : locale === "fr"
                             ? "Voir plus"
-                            : "View more"}
+                            : locale === "es"
+                              ? "Ver más"
+                              : "View more"}
           </motion.button>
         </div>
       )}

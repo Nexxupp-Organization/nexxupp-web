@@ -9,7 +9,16 @@ type TagLike = Pick<NewsTag, "name" | "slug">;
  */
 const TAG_NAMES: Record<
   string,
-  { ja: string; zh: string; ko: string; hi: string; pt: string; de: string; fr: string }
+  {
+    ja: string;
+    zh: string;
+    ko: string;
+    hi: string;
+    pt: string;
+    de: string;
+    fr: string;
+    es: string;
+  }
 > = {
   research: {
     ja: "研究",
@@ -19,6 +28,7 @@ const TAG_NAMES: Record<
     pt: "Pesquisa",
     de: "Forschung",
     fr: "Recherche",
+    es: "Investigación",
   },
   build: {
     ja: "構築",
@@ -28,6 +38,7 @@ const TAG_NAMES: Record<
     pt: "Construção",
     de: "Entwicklung",
     fr: "Développement",
+    es: "Desarrollo",
   },
   product: {
     ja: "製品アップデート",
@@ -37,6 +48,7 @@ const TAG_NAMES: Record<
     pt: "Atualizações do produto",
     de: "Produkt-Updates",
     fr: "Mises à jour produit",
+    es: "Actualizaciones del producto",
   },
   startups: {
     ja: "スタートアップ",
@@ -46,6 +58,7 @@ const TAG_NAMES: Record<
     pt: "Startups",
     de: "Startups",
     fr: "Startups",
+    es: "Startups",
   },
   announcement: {
     ja: "お知らせ",
@@ -55,6 +68,7 @@ const TAG_NAMES: Record<
     pt: "Anúncios",
     de: "Ankündigungen",
     fr: "Annonces",
+    es: "Anuncios",
   },
   docs: {
     ja: "ドキュメント",
@@ -64,8 +78,9 @@ const TAG_NAMES: Record<
     pt: "Documentação",
     de: "Dokumentation",
     fr: "Documentation",
+    es: "Documentación",
   },
-  api: { ja: "API", zh: "API", ko: "API", hi: "API", pt: "API", de: "API", fr: "API" },
+  api: { ja: "API", zh: "API", ko: "API", hi: "API", pt: "API", de: "API", fr: "API", es: "API" },
 };
 
 /** Return the tag label for the active locale, falling back to the API name. */
@@ -79,5 +94,6 @@ export function localizedNewsTag(tag: TagLike, locale: string): string {
   if (locale === "pt-BR") return names.pt;
   if (locale === "de") return names.de;
   if (locale === "fr") return names.fr;
+  if (locale === "es") return names.es;
   return tag.name;
 }

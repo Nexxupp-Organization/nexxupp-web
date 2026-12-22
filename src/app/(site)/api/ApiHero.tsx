@@ -20,6 +20,7 @@ const COPY: {
   headlinePt: ReactNode;
   headlineDe: ReactNode;
   headlineFr: ReactNode;
+  headlineEs: ReactNode;
   subtitle: string;
   subtitleJa: string;
   subtitleZh: string;
@@ -28,6 +29,7 @@ const COPY: {
   subtitlePt: string;
   subtitleDe: string;
   subtitleFr: string;
+  subtitleEs: string;
 }[] = [
   {
     headline: (
@@ -82,6 +84,12 @@ const COPY: {
         un système d’apprentissage persistant
       </span>
     ),
+    headlineEs: (
+      <span key="cortex-headline-es">
+        Construye con <LocalizedLink href="/cortex">Cortex</LocalizedLink>, un
+        sistema de aprendizaje persistente
+      </span>
+    ),
     subtitle:
       "Memory that learns as you work and retrieves exactly what you need, when you need it.",
     subtitleJa:
@@ -98,6 +106,8 @@ const COPY: {
       "Ein Gedächtnis, das beim Arbeiten lernt und genau das abruft, was du brauchst, wenn du es brauchst.",
     subtitleFr:
       "Une mémoire qui apprend à mesure que vous travaillez et récupère exactement ce qu’il vous faut, quand vous en avez besoin.",
+    subtitleEs:
+      "Una memoria que aprende mientras trabajas y recupera exactamente lo que necesitas, cuando lo necesitas.",
   },
   {
     headline: <span key="luna-headline">Build with Luna</span>,
@@ -108,6 +118,7 @@ const COPY: {
     headlinePt: <span key="luna-headline-pt">Construa com o Luna</span>,
     headlineDe: <span key="luna-headline-de">Baue mit Luna</span>,
     headlineFr: <span key="luna-headline-fr">Construisez avec Luna</span>,
+    headlineEs: <span key="luna-headline-es">Construye con Luna</span>,
     subtitle: "Luna is on the way.",
     subtitleJa: "Lunaは近日公開予定です。",
     subtitleZh: "Luna 即将推出。",
@@ -116,6 +127,7 @@ const COPY: {
     subtitlePt: "O Luna está a caminho.",
     subtitleDe: "Luna ist auf dem Weg.",
     subtitleFr: "Luna arrive bientôt.",
+    subtitleEs: "Luna está en camino.",
   },
 ];
 
@@ -238,7 +250,9 @@ function CopyButton({ value, label }: { value: string; label: string }) {
                 ? "Kopiert"
                 : locale === "fr"
                   ? "Copié"
-                  : "Copied";
+                  : locale === "es"
+                    ? "Copiado"
+                    : "Copied";
   const copyText =
     locale === "ja"
       ? "コピー"
@@ -254,7 +268,9 @@ function CopyButton({ value, label }: { value: string; label: string }) {
                 ? "Kopieren"
                 : locale === "fr"
                   ? "Copier"
-                  : "Copy";
+                  : locale === "es"
+                    ? "Copiar"
+                    : "Copy";
 
   return (
     <motion.button
@@ -286,6 +302,7 @@ function SdkPanel() {
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
   const isFr = locale === "fr";
+  const isEs = locale === "es";
   const [active, setActive] = useState(0);
   const sdk = SDKS[active];
 
@@ -310,7 +327,9 @@ function SdkPanel() {
                         ? "SDK-Sprache"
                         : isFr
                           ? "Langue du SDK"
-                          : "SDK language"
+                          : isEs
+                            ? "Idioma del SDK"
+                            : "SDK language"
           }
           aria-orientation="vertical"
         >
@@ -377,7 +396,9 @@ function SdkPanel() {
                             ? "Installationsbefehl kopieren"
                             : isFr
                               ? "Copier la commande d’installation"
-                              : "Copy install command"
+                              : isEs
+                                ? "Copiar comando de instalación"
+                                : "Copy install command"
               }
             />
           </div>
@@ -412,7 +433,9 @@ function SdkPanel() {
                             ? "Beispielcode kopieren"
                             : isFr
                               ? "Copier le code d’exemple"
-                              : "Copy example code"
+                              : isEs
+                                ? "Copiar código de ejemplo"
+                                : "Copy example code"
               }
             />
           </div>
@@ -461,6 +484,7 @@ export default function ApiHero() {
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
   const isFr = locale === "fr";
+  const isEs = locale === "es";
   const [active, setActive] = useState(0);
   const copy = COPY[active];
 
@@ -485,7 +509,9 @@ export default function ApiHero() {
                       ? copy.headlineDe
                       : isFr
                         ? copy.headlineFr
-                        : copy.headline,
+                        : isEs
+                          ? copy.headlineEs
+                          : copy.headline,
         ]}
         subtitle={
           isJa
@@ -502,7 +528,9 @@ export default function ApiHero() {
                       ? copy.subtitleDe
                       : isFr
                         ? copy.subtitleFr
-                        : copy.subtitle
+                        : isEs
+                          ? copy.subtitleEs
+                          : copy.subtitle
         }
         media={active === 0 ? <SdkPanel /> : <LunaPanel />}
         panelAuto={active === 0}
@@ -520,6 +548,7 @@ function LunaPanel() {
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
   const isFr = locale === "fr";
+  const isEs = locale === "es";
   return (
     <div className={styles.luna}>
       <p className={styles.lunaTitle}>
@@ -537,7 +566,9 @@ function LunaPanel() {
                     ? "Die Luna-SDKs sind in Arbeit."
                     : isFr
                       ? "Les SDK Luna arrivent bientôt."
-                      : "Luna SDKs are on the way."}
+                      : isEs
+                        ? "Los SDK de Luna están en camino."
+                        : "Luna SDKs are on the way."}
       </p>
       <p className={styles.lunaBody}>
         {isJa
@@ -554,7 +585,9 @@ function LunaPanel() {
                     ? "Cortex ist heute in vier Sprachen verfügbar."
                     : isFr
                       ? "Cortex est disponible aujourd’hui en quatre langues."
-                      : "Cortex is available today in four languages."}
+                      : isEs
+                        ? "Cortex está disponible hoy en cuatro idiomas."
+                        : "Cortex is available today in four languages."}
       </p>
     </div>
   );

@@ -76,7 +76,9 @@ export default function NewsFilter() {
                     ? "Alle"
                     : locale === "fr"
                       ? "Toutes"
-                      : "All",
+                      : locale === "es"
+                        ? "Todas"
+                        : "All",
         ...tags.map((tag) => localizedNewsTag(tag, locale)),
       ]
     : [];
@@ -104,7 +106,9 @@ export default function NewsFilter() {
                       ? "Noch keine Tags."
                       : locale === "fr"
                         ? "Aucun tag pour le moment."
-                        : "No tags yet."}
+                        : locale === "es"
+                          ? "Todavía no hay etiquetas."
+                          : "No tags yet."}
         </div>
       ) : (
         <div className={styles.scroller}>
@@ -127,7 +131,9 @@ export default function NewsFilter() {
                           ? "Nach Tag filtern"
                           : locale === "fr"
                             ? "Filtrer par tag"
-                            : "Filter by tag"
+                            : locale === "es"
+                              ? "Filtrar por etiqueta"
+                              : "Filter by tag"
             }
             layoutId="news-filter-disc"
           />

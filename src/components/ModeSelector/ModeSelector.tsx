@@ -45,7 +45,9 @@ export default function ModeSelector({
                 ? "API-Typ"
                 : locale === "fr"
                   ? "Type d’API"
-                  : "API type");
+                  : locale === "es"
+                    ? "Tipo de API"
+                    : "API type");
   return (
     <div className={styles.pill} role="group" aria-label={resolvedLabel}>
       {modes.map((mode, i) => {

@@ -11,6 +11,7 @@ interface CortexMode {
   descriptionPt: string;
   descriptionDe: string;
   descriptionFr: string;
+  descriptionEs: string;
   headline: string;
   headlineJa: string;
   headlineZh: string;
@@ -19,6 +20,7 @@ interface CortexMode {
   headlinePt: string;
   headlineDe: string;
   headlineFr: string;
+  headlineEs: string;
   subtitle: string;
   subtitleJa: string;
   subtitleZh: string;
@@ -27,6 +29,7 @@ interface CortexMode {
   subtitlePt: string;
   subtitleDe: string;
   subtitleFr: string;
+  subtitleEs: string;
 }
 
 export const CORTEX_MODES: CortexMode[] = [
@@ -49,6 +52,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Companion ist die KI-Schicht, die deinen Kalender, deinen Arbeitsplatz und deine Dateien in einem gemeinsamen Kontext verbindet.",
     descriptionFr:
       "Cortex Companion est la couche d’IA qui relie votre calendrier, votre poste de travail et vos fichiers dans un seul contexte.",
+    descriptionEs:
+      "Cortex Companion es la capa de IA que conecta tu calendario, tu puesto de trabajo y tus archivos en un único contexto.",
     headline:
       "An intelligent assistant with persistent memory and governed evolution.",
     headlineJa:
@@ -62,6 +67,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Ein intelligenter Assistent mit dauerhaftem Gedächtnis und kontrollierter Weiterentwicklung.",
     headlineFr:
       "Un assistant intelligent doté d’une mémoire persistante et d’une évolution encadrée.",
+    headlineEs:
+      "Un asistente inteligente con memoria persistente y evolución controlada.",
     subtitle:
       "Companion retains context across conversations, learns from your feedback, and improves over time. Every change to its behavior is reviewed and approved by you.",
     subtitleJa:
@@ -78,6 +85,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Companion behält den Kontext über Gespräche hinweg, lernt aus deinem Feedback und verbessert sich mit der Zeit. Jede Änderung seines Verhaltens wird von dir überprüft und freigegeben.",
     subtitleFr:
       "Companion conserve le contexte d’une conversation à l’autre, apprend de vos retours et s’améliore au fil du temps. Chaque changement de son comportement est examiné et approuvé par vous.",
+    subtitleEs:
+      "Companion conserva el contexto entre conversaciones, aprende de tus comentarios y mejora con el tiempo. Cada cambio en su comportamiento lo revisas y apruebas tú.",
   },
   {
     slug: "enterprise",
@@ -97,6 +106,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Enterprise bringt die Cortex-KI-Schicht in dein gesamtes Unternehmen.",
     descriptionFr:
       "Cortex Enterprise apporte la couche d’IA Cortex à l’ensemble de votre organisation.",
+    descriptionEs:
+      "Cortex Enterprise lleva la capa de IA de Cortex a toda tu organización.",
     headline: "Cortex Enterprise for your whole organization",
     headlineJa: "組織全体のためのCortex Enterprise",
     headlineZh: "面向整个组织的 Cortex Enterprise",
@@ -105,6 +116,7 @@ export const CORTEX_MODES: CortexMode[] = [
     headlinePt: "Cortex Enterprise para toda a sua organização",
     headlineDe: "Cortex Enterprise für dein gesamtes Unternehmen",
     headlineFr: "Cortex Enterprise pour toute votre organisation",
+    headlineEs: "Cortex Enterprise para toda tu organización",
     subtitle:
       "Cortex Enterprise brings the Cortex AI layer to your whole organization.",
     subtitleJa:
@@ -120,6 +132,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Cortex Enterprise bringt die Cortex-KI-Schicht in dein gesamtes Unternehmen.",
     subtitleFr:
       "Cortex Enterprise apporte la couche d’IA Cortex à l’ensemble de votre organisation.",
+    subtitleEs:
+      "Cortex Enterprise lleva la capa de IA de Cortex a toda tu organización.",
   },
   {
     slug: "forge",
@@ -140,6 +154,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Mit Cortex Forge baust du mit der Cortex-Plattform und ihrem dauerhaften Lern-Gedächtnis.",
     descriptionFr:
       "Cortex Forge vous permet de construire avec la plateforme Cortex et sa mémoire d’apprentissage persistante.",
+    descriptionEs:
+      "Cortex Forge te permite construir con la plataforma Cortex y su memoria de aprendizaje persistente.",
     headline: "Build with Forge, a persistent learning system",
     headlineJa: "永続学習システムForgeで構築する",
     headlineZh: "使用持久学习系统 Forge 构建",
@@ -148,6 +164,7 @@ export const CORTEX_MODES: CortexMode[] = [
     headlinePt: "Construa com o Forge, um sistema de aprendizado persistente",
     headlineDe: "Baue mit Forge, einem dauerhaften Lernsystem",
     headlineFr: "Construisez avec Forge, un système d’apprentissage persistant",
+    headlineEs: "Construye con Forge, un sistema de aprendizaje persistente",
     subtitle:
       "Cortex Forge lets you build with the Cortex platform and its persistent learning memory.",
     subtitleJa:
@@ -164,6 +181,8 @@ export const CORTEX_MODES: CortexMode[] = [
       "Mit Cortex Forge baust du mit der Cortex-Plattform und ihrem dauerhaften Lern-Gedächtnis.",
     subtitleFr:
       "Cortex Forge vous permet de construire avec la plateforme Cortex et sa mémoire d’apprentissage persistante.",
+    subtitleEs:
+      "Cortex Forge te permite construir con la plataforma Cortex y su memoria de aprendizaje persistente.",
   },
   {
     slug: "eon",
@@ -176,6 +195,7 @@ export const CORTEX_MODES: CortexMode[] = [
     descriptionPt: "O Eon está a caminho.",
     descriptionDe: "Eon ist unterwegs.",
     descriptionFr: "Eon arrive bientôt.",
+    descriptionEs: "Eon está en camino.",
     headline: "",
     headlineJa: "",
     headlineZh: "",
@@ -184,6 +204,7 @@ export const CORTEX_MODES: CortexMode[] = [
     headlinePt: "",
     headlineDe: "",
     headlineFr: "",
+    headlineEs: "",
     subtitle: "",
     subtitleJa: "",
     subtitleZh: "",
@@ -192,6 +213,7 @@ export const CORTEX_MODES: CortexMode[] = [
     subtitlePt: "",
     subtitleDe: "",
     subtitleFr: "",
+    subtitleEs: "",
   },
 ];
 
@@ -251,6 +273,14 @@ export function localizedCortexMode(mode: CortexMode, locale: string) {
       description: mode.descriptionFr,
       headline: mode.headlineFr,
       subtitle: mode.subtitleFr,
+    };
+  }
+  if (locale === "es") {
+    return {
+      ...mode,
+      description: mode.descriptionEs,
+      headline: mode.headlineEs,
+      subtitle: mode.subtitleEs,
     };
   }
   return mode;

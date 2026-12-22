@@ -57,6 +57,10 @@ export async function generateMetadata(): Promise<Metadata> {
     {
       title: "Nexxupp Web",
       description: "Application web Nexxupp",
+    },
+    {
+      title: "Nexxupp Web",
+      description: "Aplicación web de Nexxupp",
     }
   );
   return { ...metadata, icons: ICONS };
