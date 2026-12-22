@@ -211,7 +211,9 @@ function Media({
                       ? "Eingebettete Inhalte"
                       : locale === "fr"
                         ? "Contenu intégré"
-                        : "Embedded content")
+                        : locale === "es"
+                          ? "Contenido incrustado"
+                          : "Embedded content")
         }
         loading="lazy"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"

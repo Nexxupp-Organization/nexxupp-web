@@ -72,7 +72,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                       ? "Diagramm"
                       : locale === "fr"
                         ? "diagramme"
-                        : "diagram"}
+                        : locale === "es"
+                          ? "diagrama"
+                          : "diagram"}
         </span>
         {svg && (
           <motion.button
@@ -94,7 +96,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                           ? "Diagramm vergrößern"
                           : locale === "fr"
                             ? "Agrandir le diagramme"
-                            : "Zoom diagram"
+                            : locale === "es"
+                              ? "Ampliar diagrama"
+                              : "Zoom diagram"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -124,7 +128,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                           ? "Vergrößern"
                           : locale === "fr"
                             ? "Agrandir"
-                            : "Zoom"}
+                            : locale === "es"
+                              ? "Ampliar"
+                              : "Zoom"}
             </span>
           </motion.button>
         )}
@@ -145,7 +151,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                       ? "Diagramm wird geladen…"
                       : locale === "fr"
                         ? "Chargement du diagramme…"
-                        : "Loading diagram…"}
+                        : locale === "es"
+                          ? "Cargando diagrama…"
+                          : "Loading diagram…"}
         </div>
       ) : (
         <motion.div
@@ -174,7 +182,9 @@ export default function Mermaid({ chart }: MermaidProps) {
                       ? "Vergrößertes Diagramm"
                       : locale === "fr"
                         ? "Diagramme agrandi"
-                        : "Zoomed diagram"
+                        : locale === "es"
+                          ? "Diagrama ampliado"
+                          : "Zoomed diagram"
         }
       >
         {svg && (
