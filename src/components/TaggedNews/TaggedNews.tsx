@@ -25,6 +25,8 @@ interface TaggedNewsProps {
   titleDe?: string;
   /** French section heading, used when the active locale is `fr`. */
   titleFr?: string;
+  /** Spanish section heading, used when the active locale is `es`. */
+  titleEs?: string;
   /** Maximum number of cards to load. Defaults to 3. */
   perPage?: number;
   /** Drop the top padding when the section follows another one. */
@@ -44,6 +46,7 @@ export default function TaggedNews({
   titlePt,
   titleDe,
   titleFr,
+  titleEs,
   perPage = 3,
   flushTop = false,
   viewAllHref = "/news",
@@ -90,7 +93,9 @@ export default function TaggedNews({
                     ? titleDe
                     : locale === "fr" && titleFr
                       ? titleFr
-                      : title
+                      : locale === "es" && titleEs
+                        ? titleEs
+                        : title
       }
       viewAllHref={viewAllHref}
       posts={visiblePosts}

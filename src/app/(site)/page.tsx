@@ -17,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "होम \\ Nexxupp" },
     { title: "Início \\ Nexxupp" },
     { title: "Startseite \\ Nexxupp" },
-    { title: "Accueil \\ Nexxupp" }
+    { title: "Accueil \\ Nexxupp" },
+    { title: "Inicio \\ Nexxupp" }
   );
 }
 
@@ -36,6 +37,7 @@ export default function Home() {
         titlePt="Atualizações do produto"
         titleDe="Produkt-Updates"
         titleFr="Mises à jour produit"
+        titleEs="Actualizaciones del producto"
         viewAllHref="/news?tag=product"
         flushTop
       />
@@ -50,6 +52,7 @@ export default function Home() {
         titlePt="Startups"
         titleDe="Startups"
         titleFr="Startups"
+        titleEs="Startups"
         viewAllHref="/news?tag=startups"
         flushTop
       />
