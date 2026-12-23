@@ -216,10 +216,10 @@ interface MenuLink {
   labelFr?: string;
   labelEs?: string;
   href: string;
-  icon?: { letter: string; color: string };
 }
 
 interface MenuGroup {
+  id: string;
   label: string;
   labelJa?: string;
   labelZh?: string;
@@ -244,24 +244,19 @@ const MENU_LINK_VARIANTS = {
   hover: { backgroundColor: "#1a1a1a" },
 };
 
-const LEGAL_LINKS = [
-  { label: "Privacy Policy", labelJa: "プライバシーポリシー", labelZh: "隐私政策", labelKo: "개인정보 처리방침", labelHi: "गोपनीयता नीति", labelPt: "Política de privacidade", labelDe: "Datenschutzerklärung", labelFr: "Politique de confidentialité", labelEs: "Política de privacidad", href: "#" },
-  { label: "Terms of Use", labelJa: "利用規約", labelZh: "使用条款", labelKo: "이용 약관", labelHi: "उपयोग की शर्तें", labelPt: "Termos de uso", labelDe: "Nutzungsbedingungen", labelFr: "Conditions d’utilisation", labelEs: "Términos de uso", href: "#" },
-  { label: "Other Policies", labelJa: "その他のポリシー", labelZh: "其他政策", labelKo: "기타 정책", labelHi: "अन्य नीतियाँ", labelPt: "Outras políticas", labelDe: "Weitere Richtlinien", labelFr: "Autres politiques", labelEs: "Otras políticas", href: "#" },
-] as const;
-
 function buildMenu(): MenuGroup[] {
   return [
     {
-      label: "Product",
-      labelJa: "製品",
-      labelZh: "产品",
-      labelKo: "제품",
-      labelHi: "उत्पाद",
-      labelPt: "Produto",
-      labelDe: "Produkt",
-      labelFr: "Produit",
-      labelEs: "Producto",
+      id: "product",
+      label: "Company",
+      labelJa: "会社",
+      labelZh: "公司",
+      labelKo: "회사",
+      labelHi: "कंपनी",
+      labelPt: "Empresa",
+      labelDe: "Unternehmen",
+      labelFr: "Entreprise",
+      labelEs: "Empresa",
       links: [
         {
           label: "Overview",
@@ -274,7 +269,6 @@ function buildMenu(): MenuGroup[] {
           labelFr: "Vue d’ensemble",
           labelEs: "Descripción general",
           href: "/",
-          icon: { letter: "H", color: "#7b3fe4" },
         },
         {
           label: "News",
@@ -287,16 +281,15 @@ function buildMenu(): MenuGroup[] {
           labelFr: "Actualités",
           labelEs: "Noticias",
           href: "/news",
-          icon: { letter: "N", color: "#146ef5" },
         },
         {
           label: "Cortex",
           href: "/cortex",
-          icon: { letter: "C", color: "#f5b301" },
         },
       ],
     },
     {
+      id: "resources",
       label: "Resources",
       labelJa: "リソース",
       labelZh: "资源",
@@ -314,6 +307,7 @@ function buildMenu(): MenuGroup[] {
       ],
     },
     {
+      id: "company",
       label: "Company",
       labelJa: "会社",
       labelZh: "公司",
@@ -1404,7 +1398,7 @@ export default function Navbar() {
           >
             <div className={styles.menuColumns}>
               {menu.map((group) => (
-                <div key={group.label} className={styles.menuCol}>
+                <div key={group.id} className={styles.menuCol}>
                   <h3 className={styles.menuColTitle}>
                     {pickLabel(locale, group.label, group.labelJa, group.labelZh, group.labelKo, group.labelHi, group.labelPt, group.labelDe, group.labelFr, group.labelEs)}
                   </h3>
@@ -1422,34 +1416,23 @@ export default function Navbar() {
                           whileFocus={reduceMotion ? undefined : "hover"}
                           transition={{ duration: 0.15 }}
                         >
-                          <span className={styles.menuLinkRow}>
-                            {link.icon && (
-                             <span
-                                className={styles.menuIcon}
-                                style={{ background: link.icon.color }}
-                                aria-hidden="true"
-                              >
-                                {link.icon.letter}
-                              </span>
-                            )}
-                            {pickLabel(
-                              locale,
-                              link.label,
-                              link.labelJa,
-                              link.labelZh,
-                              link.labelKo,
-                              link.labelHi,
-                              link.labelPt,
-                              link.labelDe,
-                              link.labelFr,
-                              link.labelEs
-                            )}
-                          </span>
+                          {pickLabel(
+                            locale,
+                            link.label,
+                            link.labelJa,
+                            link.labelZh,
+                            link.labelKo,
+                            link.labelHi,
+                            link.labelPt,
+                            link.labelDe,
+                            link.labelFr,
+                            link.labelEs
+                          )}
                         </MotionLink>
                       </li>
                     ))}
                   </ul>
-                  {group.label === "Company" && (
+                  {group.id === "company" && (
                     <div className={styles.menuSocials}>
                       <motion.a
                         className={styles.menuSocial}
@@ -1538,43 +1521,6 @@ export default function Navbar() {
                   onSelect={() => setMenuOpen(false)}
                 />
               </div>
-              <nav
-                className={styles.menuFootNav}
-                aria-label={
-                  locale === "ja"
-                    ? "法的情報"
-                    : locale === "zh-CN"
-                      ? "法律信息"
-                      : locale === "ko"
-                        ? "법률 정보"
-                        : locale === "hi"
-                          ? "कानूनी जानकारी"
-                          : locale === "pt-BR"
-                            ? "Informações jurídicas"
-                            : locale === "de"
-                              ? "Rechtliches"
-                              : locale === "fr"
-                                ? "Mentions légales"
-                                : locale === "es"
-                                  ? "Aviso legal"
-                                  : "Legal"
-                }
-              >
-                {LEGAL_LINKS.map((link) => (
-                  <motion.a
-                    key={link.label}
-                    className={styles.menuFootLink}
-                    href={link.href}
-                    whileHover={reduceMotion ? undefined : { color: "#fff" }}
-                    transition={{ duration: 0.15 }}
-                  >
-                    {pickLabel(locale, link.label, link.labelJa, link.labelZh, link.labelKo, link.labelHi, link.labelPt, link.labelDe, link.labelFr, link.labelEs)}
-                  </motion.a>
-                ))}
-              </nav>
-              <span className={styles.menuCopyright}>
-                &copy; {new Date().getFullYear()} Nexxupp
-              </span>
             </div>
           </motion.nav>
         )}
