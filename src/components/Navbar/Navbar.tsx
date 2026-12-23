@@ -190,6 +190,7 @@ interface MenuLink {
 }
 
 interface MenuGroup {
+  id: string;
   label: string;
   labelJa?: string;
   labelZh?: string;
@@ -215,13 +216,14 @@ const MENU_LINK_VARIANTS = {
 function buildMenu(): MenuGroup[] {
   return [
     {
-      label: "Product",
-      labelJa: "製品",
-      labelZh: "产品",
-      labelKo: "제품",
-      labelHi: "उत्पाद",
-      labelPt: "Produto",
-      labelDe: "Produkt",
+      id: "product",
+      label: "Company",
+      labelJa: "会社",
+      labelZh: "公司",
+      labelKo: "회사",
+      labelHi: "कंपनी",
+      labelPt: "Empresa",
+      labelDe: "Unternehmen",
       links: [
         {
           label: "Overview",
@@ -250,6 +252,7 @@ function buildMenu(): MenuGroup[] {
       ],
     },
     {
+      id: "resources",
       label: "Resources",
       labelJa: "リソース",
       labelZh: "资源",
@@ -265,6 +268,7 @@ function buildMenu(): MenuGroup[] {
       ],
     },
     {
+      id: "company",
       label: "Company",
       labelJa: "会社",
       labelZh: "公司",
@@ -1280,7 +1284,7 @@ export default function Navbar() {
           >
             <div className={styles.menuColumns}>
               {menu.map((group) => (
-                <div key={group.label} className={styles.menuCol}>
+                <div key={group.id} className={styles.menuCol}>
                   <h3 className={styles.menuColTitle}>
                     {pickLabel(locale, group.label, group.labelJa, group.labelZh, group.labelKo, group.labelHi, group.labelPt, group.labelDe)}
                   </h3>
@@ -1312,7 +1316,7 @@ export default function Navbar() {
                       </li>
                     ))}
                   </ul>
-                  {group.label === "Company" && (
+                  {group.id === "company" && (
                     <div className={styles.menuSocials}>
                       <motion.a
                         className={styles.menuSocial}
