@@ -6,8 +6,8 @@ export const DEFAULT_SITE_LOGO = {
 
 export const WINTER_SITE_LOGO = {
   src: "/winter-logo.png",
-  width: 828,
-  height: 251,
+  width: 1000,
+  height: 302,
 } as const;
 
 /** Winter branding runs for the whole of December and resets in January. */
