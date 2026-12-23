@@ -12,6 +12,7 @@ import { localizePath, stripLocalePrefix } from "@/features/i18n/paths";
 import { localizedNewsTag } from "@/features/i18n/tags";
 import { useLocale } from "@/features/i18n/useLocale";
 import type { NewsPostSummary } from "@/features/news/types";
+import { getSiteLogo, isWinterLogoSeason } from "@/lib/seasonal-logo";
 import styles from "./Navbar.module.css";
 
 const MotionLink = motion.create(Link);
@@ -440,6 +441,9 @@ export default function Navbar() {
   const { locale } = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const logoDate = new Date();
+  const logo = getSiteLogo(logoDate);
+  const isWinterLogo = isWinterLogoSeason(logoDate);
   const [active, setActive] = useState(0);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -719,7 +723,7 @@ export default function Navbar() {
     <>
       <header className={styles.nav}>
       <LocalizedLink
-        className={styles.logo}
+        className={`${styles.logo} ${isWinterLogo ? styles.logoWinter : ""}`}
         href="/"
         aria-label={
           locale === "ja"
@@ -743,10 +747,10 @@ export default function Navbar() {
         onClick={() => setMenuOpen(false)}
       >
         <Image
-          src="/nexxupp-logo.png"
+          src={logo.src}
           alt="Nexxupp logo"
-          width={364}
-          height={87}
+          width={logo.width}
+          height={logo.height}
           priority
         />
       </LocalizedLink>
