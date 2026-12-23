@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import LocalizedLink from "@/features/i18n/LocalizedLink";
 import { useLocale } from "@/features/i18n/useLocale";
 import styles from "./Hero.module.css";
@@ -191,41 +191,6 @@ export default function Hero({
     </>
   ));
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [mediaAspect, setMediaAspect] = useState<string | null>(null);
-
-  // On desktop, match the panel's aspect ratio to the loaded hero image so the
-  // whole image fits edge-to-edge without cropping. Mobile keeps the fixed
-  // panel height and cover crop.
-  useEffect(() => {
-    if (!showPanel || panelAuto || media === undefined) return;
-    const panel = panelRef.current;
-    if (!panel) return;
-
-    const update = () => {
-      const img = panel.querySelector("img");
-      if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
-        setMediaAspect(`${img.naturalWidth} / ${img.naturalHeight}`);
-      } else {
-        setMediaAspect(null);
-      }
-    };
-
-    update();
-    const onLoad = () => update();
-    panel.addEventListener("load", onLoad, true);
-    const observer = new MutationObserver(update);
-    observer.observe(panel, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["src", "srcset"],
-    });
-    return () => {
-      panel.removeEventListener("load", onLoad, true);
-      observer.disconnect();
-    };
-  }, [media, showPanel, panelAuto]);
 
   useEffect(() => {
     if (media !== undefined || !showPanel) return;
@@ -292,19 +257,9 @@ export default function Hero({
         {belowHeader}
         {showPanel && (
           <div
-            ref={panelRef}
             className={`${styles.panel} ${
               belowHeader ? styles.panelAfterFilter : ""
-            } ${panelAuto ? styles.panelAuto : ""} ${
-              mediaAspect && media !== undefined && !panelAuto
-                ? styles.panelMediaFit
-                : ""
-            }`}
-            style={
-              mediaAspect && media !== undefined && !panelAuto
-                ? ({ "--hero-media-aspect": mediaAspect } as CSSProperties)
-                : undefined
-            }
+            } ${panelAuto ? styles.panelAuto : ""}`}
           >
             {media === undefined ? (
               <canvas ref={canvasRef} aria-hidden="true" />

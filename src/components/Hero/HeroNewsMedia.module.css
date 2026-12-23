@@ -16,12 +16,6 @@
   display: block;
 }
 
-@media (min-width: 801px) {
-  .image {
-    object-fit: contain;
-  }
-}
-
 .fallback {
   position: absolute;
   inset: 0;
