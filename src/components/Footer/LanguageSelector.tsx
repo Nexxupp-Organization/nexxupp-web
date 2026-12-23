@@ -194,7 +194,11 @@ export default function LanguageSelector({
                       ? "Idioma"
                       : locale === "de"
                         ? "Sprache"
-                        : "Language"
+                        : locale === "fr"
+                          ? "Langue"
+                          : locale === "es"
+                            ? "Idioma"
+                            : "Language"
           }
           initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -260,7 +264,11 @@ export default function LanguageSelector({
                     ? `Alterar idioma, atual: ${current.label}`
                     : locale === "de"
                       ? `Sprache ändern, aktuell: ${current.label}`
-                      : `Change language, current: ${current.label}`
+                      : locale === "fr"
+                        ? `Changer de langue, actuelle : ${current.label}`
+                        : locale === "es"
+                          ? `Cambiar idioma, actual: ${current.label}`
+                          : `Change language, current: ${current.label}`
         }
         onClick={toggleOpen}
         whileHover={reduce ? undefined : { backgroundColor: "#151515" }}

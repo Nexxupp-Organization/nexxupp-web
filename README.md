@@ -1,6 +1,6 @@
 # Nexxupp Web
 
-Next.js 16 marketing site for Nexxupp, with English, Japanese, Simplified Chinese, Korean, Hindi, Brazilian Portuguese, and German UI localization.
+Next.js 16 marketing site for Nexxupp, with English, Japanese, Simplified Chinese, Korean, Hindi, Brazilian Portuguese, German, French, and Spanish UI localization.
 
 ## Requirements
 

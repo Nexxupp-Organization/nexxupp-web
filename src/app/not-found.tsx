@@ -29,6 +29,18 @@ export async function generateMetadata(): Promise<Metadata> {
       description: "Die gesuchte Seite existiert nicht.",
     };
   }
+  if (locale === "fr") {
+    return {
+      title: "Page introuvable \\ Nexxupp",
+      description: "La page que vous recherchez n’existe pas.",
+    };
+  }
+  if (locale === "es") {
+    return {
+      title: "Página no encontrada \\ Nexxupp",
+      description: "La página que estás buscando no existe.",
+    };
+  }
   return {
     title: "Page not found \\ Nexxupp",
     description: "The page you were looking for doesn’t exist.",
@@ -51,7 +63,11 @@ export default async function NotFound() {
               ? "Esta página não existe"
               : locale === "de"
                 ? "Diese Seite existiert nicht"
-                : "This page doesn’t exist"}
+                : locale === "fr"
+                  ? "Cette page n’existe pas"
+                  : locale === "es"
+                    ? "Esta página no existe"
+                    : "This page doesn’t exist"}
       </h1>
       <BackButton />
     </main>

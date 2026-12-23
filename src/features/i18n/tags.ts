@@ -9,7 +9,16 @@ type TagLike = Pick<NewsTag, "name" | "slug">;
  */
 const TAG_NAMES: Record<
   string,
-  { ja: string; zh: string; ko: string; hi: string; pt: string; de: string }
+  {
+    ja: string;
+    zh: string;
+    ko: string;
+    hi: string;
+    pt: string;
+    de: string;
+    fr: string;
+    es: string;
+  }
 > = {
   research: {
     ja: "研究",
@@ -18,6 +27,8 @@ const TAG_NAMES: Record<
     hi: "रिसर्च",
     pt: "Pesquisa",
     de: "Forschung",
+    fr: "Recherche",
+    es: "Investigación",
   },
   build: {
     ja: "構築",
@@ -26,6 +37,8 @@ const TAG_NAMES: Record<
     hi: "बिल्ड",
     pt: "Construção",
     de: "Entwicklung",
+    fr: "Développement",
+    es: "Desarrollo",
   },
   product: {
     ja: "製品アップデート",
@@ -34,6 +47,8 @@ const TAG_NAMES: Record<
     hi: "उत्पाद अपडेट",
     pt: "Atualizações do produto",
     de: "Produkt-Updates",
+    fr: "Mises à jour produit",
+    es: "Actualizaciones del producto",
   },
   startups: {
     ja: "スタートアップ",
@@ -42,6 +57,8 @@ const TAG_NAMES: Record<
     hi: "स्टार्टअप्स",
     pt: "Startups",
     de: "Startups",
+    fr: "Startups",
+    es: "Startups",
   },
   announcement: {
     ja: "お知らせ",
@@ -50,6 +67,8 @@ const TAG_NAMES: Record<
     hi: "घोषणाएँ",
     pt: "Anúncios",
     de: "Ankündigungen",
+    fr: "Annonces",
+    es: "Anuncios",
   },
   docs: {
     ja: "ドキュメント",
@@ -58,8 +77,10 @@ const TAG_NAMES: Record<
     hi: "दस्तावेज़ीकरण",
     pt: "Documentação",
     de: "Dokumentation",
+    fr: "Documentation",
+    es: "Documentación",
   },
-  api: { ja: "API", zh: "API", ko: "API", hi: "API", pt: "API", de: "API" },
+  api: { ja: "API", zh: "API", ko: "API", hi: "API", pt: "API", de: "API", fr: "API", es: "API" },
 };
 
 /** Return the tag label for the active locale, falling back to the API name. */
@@ -72,5 +93,7 @@ export function localizedNewsTag(tag: TagLike, locale: string): string {
   if (locale === "hi") return names.hi;
   if (locale === "pt-BR") return names.pt;
   if (locale === "de") return names.de;
+  if (locale === "fr") return names.fr;
+  if (locale === "es") return names.es;
   return tag.name;
 }

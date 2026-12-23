@@ -56,7 +56,11 @@ export default function NewsSection({
                       ? "Ver todas"
                       : locale === "de"
                         ? "Alle ansehen"
-                        : "View all"}
+                        : locale === "fr"
+                          ? "Tout voir"
+                          : locale === "es"
+                            ? "Ver todo"
+                            : "View all"}
           </LocalizedLink>
         )}
       </header>

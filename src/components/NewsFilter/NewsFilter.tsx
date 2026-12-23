@@ -74,7 +74,11 @@ export default function NewsFilter() {
                   ? "Todas"
                   : locale === "de"
                     ? "Alle"
-                    : "All",
+                    : locale === "fr"
+                      ? "Toutes"
+                      : locale === "es"
+                        ? "Todas"
+                        : "All",
         ...tags.map((tag) => localizedNewsTag(tag, locale)),
       ]
     : [];
@@ -100,7 +104,11 @@ export default function NewsFilter() {
                     ? "Ainda não há tags."
                     : locale === "de"
                       ? "Noch keine Tags."
-                      : "No tags yet."}
+                      : locale === "fr"
+                        ? "Aucun tag pour le moment."
+                        : locale === "es"
+                          ? "Todavía no hay etiquetas."
+                          : "No tags yet."}
         </div>
       ) : (
         <div className={styles.scroller}>
@@ -121,7 +129,11 @@ export default function NewsFilter() {
                         ? "Filtrar por tag"
                         : locale === "de"
                           ? "Nach Tag filtern"
-                          : "Filter by tag"
+                          : locale === "fr"
+                            ? "Filtrer par tag"
+                            : locale === "es"
+                              ? "Filtrar por etiqueta"
+                              : "Filter by tag"
             }
             layoutId="news-filter-disc"
           />

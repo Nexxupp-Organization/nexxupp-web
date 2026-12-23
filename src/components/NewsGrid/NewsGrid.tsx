@@ -144,7 +144,11 @@ export default function NewsGrid() {
                     ? "Últimas"
                     : locale === "de"
                       ? "Neueste"
-                      : "Latest"}
+                      : locale === "fr"
+                        ? "Dernières"
+                        : locale === "es"
+                          ? "Lo último"
+                          : "Latest"}
         </h2>
       </div>
       <div className={styles.grid}>

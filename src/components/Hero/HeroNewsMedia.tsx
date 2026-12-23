@@ -40,7 +40,11 @@ export default function HeroNewsMedia() {
                     ? `Ainda não há histórias com a tag “${selected.name}”.`
                     : locale === "de"
                       ? `Noch keine Geschichten mit dem Tag „${selected.name}“.`
-                      : `No stories tagged “${selected.name}” yet.`
+                      : locale === "fr"
+                        ? `Aucune histoire avec le tag « ${selected.name} » pour le moment.`
+                        : locale === "es"
+                          ? `Todavía no hay historias con la etiqueta «${selected.name}».`
+                          : `No stories tagged “${selected.name}” yet.`
           : locale === "ja"
             ? "ストーリーはまだありません。"
             : locale === "zh-CN"
@@ -53,7 +57,11 @@ export default function HeroNewsMedia() {
                     ? "Ainda não há histórias."
                     : locale === "de"
                       ? "Noch keine Geschichten."
-                      : "No stories yet."}
+                      : locale === "fr"
+                        ? "Aucune histoire pour le moment."
+                        : locale === "es"
+                          ? "Todavía no hay historias."
+                          : "No stories yet."}
       </div>
     );
   }

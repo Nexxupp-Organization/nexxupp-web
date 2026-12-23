@@ -19,6 +19,8 @@ const COPY: {
   headlineHi: ReactNode;
   headlinePt: ReactNode;
   headlineDe: ReactNode;
+  headlineFr: ReactNode;
+  headlineEs: ReactNode;
   subtitle: string;
   subtitleJa: string;
   subtitleZh: string;
@@ -26,6 +28,8 @@ const COPY: {
   subtitleHi: string;
   subtitlePt: string;
   subtitleDe: string;
+  subtitleFr: string;
+  subtitleEs: string;
 }[] = [
   {
     headline: (
@@ -74,6 +78,18 @@ const COPY: {
         persistenten Lernsystem
       </span>
     ),
+    headlineFr: (
+      <span key="cortex-headline-fr">
+        Construisez avec <LocalizedLink href="/cortex">Cortex</LocalizedLink>,
+        un système d’apprentissage persistant
+      </span>
+    ),
+    headlineEs: (
+      <span key="cortex-headline-es">
+        Construye con <LocalizedLink href="/cortex">Cortex</LocalizedLink>, un
+        sistema de aprendizaje persistente
+      </span>
+    ),
     subtitle:
       "Memory that learns as you work and retrieves exactly what you need, when you need it.",
     subtitleJa:
@@ -88,6 +104,10 @@ const COPY: {
       "Uma memória que aprende enquanto você trabalha e recupera exatamente o que você precisa, quando precisa.",
     subtitleDe:
       "Ein Gedächtnis, das beim Arbeiten lernt und genau das abruft, was du brauchst, wenn du es brauchst.",
+    subtitleFr:
+      "Une mémoire qui apprend à mesure que vous travaillez et récupère exactement ce qu’il vous faut, quand vous en avez besoin.",
+    subtitleEs:
+      "Una memoria que aprende mientras trabajas y recupera exactamente lo que necesitas, cuando lo necesitas.",
   },
   {
     headline: <span key="luna-headline">Build with Luna</span>,
@@ -97,6 +117,8 @@ const COPY: {
     headlineHi: <span key="luna-headline-hi">Luna के साथ बनाएँ</span>,
     headlinePt: <span key="luna-headline-pt">Construa com o Luna</span>,
     headlineDe: <span key="luna-headline-de">Baue mit Luna</span>,
+    headlineFr: <span key="luna-headline-fr">Construisez avec Luna</span>,
+    headlineEs: <span key="luna-headline-es">Construye con Luna</span>,
     subtitle: "Luna is on the way.",
     subtitleJa: "Lunaは近日公開予定です。",
     subtitleZh: "Luna 即将推出。",
@@ -104,6 +126,8 @@ const COPY: {
     subtitleHi: "Luna जल्द ही आ रहा है।",
     subtitlePt: "O Luna está a caminho.",
     subtitleDe: "Luna ist auf dem Weg.",
+    subtitleFr: "Luna arrive bientôt.",
+    subtitleEs: "Luna está en camino.",
   },
 ];
 
@@ -224,7 +248,11 @@ function CopyButton({ value, label }: { value: string; label: string }) {
               ? "Copiado"
               : locale === "de"
                 ? "Kopiert"
-                : "Copied";
+                : locale === "fr"
+                  ? "Copié"
+                  : locale === "es"
+                    ? "Copiado"
+                    : "Copied";
   const copyText =
     locale === "ja"
       ? "コピー"
@@ -238,7 +266,11 @@ function CopyButton({ value, label }: { value: string; label: string }) {
               ? "Copiar"
               : locale === "de"
                 ? "Kopieren"
-                : "Copy";
+                : locale === "fr"
+                  ? "Copier"
+                  : locale === "es"
+                    ? "Copiar"
+                    : "Copy";
 
   return (
     <motion.button
@@ -269,6 +301,8 @@ function SdkPanel() {
   const isHi = locale === "hi";
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
+  const isFr = locale === "fr";
+  const isEs = locale === "es";
   const [active, setActive] = useState(0);
   const sdk = SDKS[active];
 
@@ -291,7 +325,11 @@ function SdkPanel() {
                       ? "Idioma do SDK"
                       : isDe
                         ? "SDK-Sprache"
-                        : "SDK language"
+                        : isFr
+                          ? "Langue du SDK"
+                          : isEs
+                            ? "Idioma del SDK"
+                            : "SDK language"
           }
           aria-orientation="vertical"
         >
@@ -337,7 +375,9 @@ function SdkPanel() {
                         ? "Terminal"
                         : isDe
                           ? "Terminal"
-                          : "Terminal"}
+                          : isFr
+                            ? "Terminal"
+                            : "Terminal"}
             </span>
             <CopyButton
               value={`${sdk.manager} ${sdk.pkg}`}
@@ -354,7 +394,11 @@ function SdkPanel() {
                           ? "Copiar comando de instalação"
                           : isDe
                             ? "Installationsbefehl kopieren"
-                            : "Copy install command"
+                            : isFr
+                              ? "Copier la commande d’installation"
+                              : isEs
+                                ? "Copiar comando de instalación"
+                                : "Copy install command"
               }
             />
           </div>
@@ -387,7 +431,11 @@ function SdkPanel() {
                           ? "Copiar código de exemplo"
                           : isDe
                             ? "Beispielcode kopieren"
-                            : "Copy example code"
+                            : isFr
+                              ? "Copier le code d’exemple"
+                              : isEs
+                                ? "Copiar código de ejemplo"
+                                : "Copy example code"
               }
             />
           </div>
@@ -435,6 +483,8 @@ export default function ApiHero() {
   const isHi = locale === "hi";
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
+  const isFr = locale === "fr";
+  const isEs = locale === "es";
   const [active, setActive] = useState(0);
   const copy = COPY[active];
 
@@ -457,7 +507,11 @@ export default function ApiHero() {
                     ? copy.headlinePt
                     : isDe
                       ? copy.headlineDe
-                      : copy.headline,
+                      : isFr
+                        ? copy.headlineFr
+                        : isEs
+                          ? copy.headlineEs
+                          : copy.headline,
         ]}
         subtitle={
           isJa
@@ -472,7 +526,11 @@ export default function ApiHero() {
                     ? copy.subtitlePt
                     : isDe
                       ? copy.subtitleDe
-                      : copy.subtitle
+                      : isFr
+                        ? copy.subtitleFr
+                        : isEs
+                          ? copy.subtitleEs
+                          : copy.subtitle
         }
         media={active === 0 ? <SdkPanel /> : <LunaPanel />}
         panelAuto={active === 0}
@@ -489,6 +547,8 @@ function LunaPanel() {
   const isHi = locale === "hi";
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
+  const isFr = locale === "fr";
+  const isEs = locale === "es";
   return (
     <div className={styles.luna}>
       <p className={styles.lunaTitle}>
@@ -504,7 +564,11 @@ function LunaPanel() {
                   ? "Os SDKs do Luna estão a caminho."
                   : isDe
                     ? "Die Luna-SDKs sind in Arbeit."
-                    : "Luna SDKs are on the way."}
+                    : isFr
+                      ? "Les SDK Luna arrivent bientôt."
+                      : isEs
+                        ? "Los SDK de Luna están en camino."
+                        : "Luna SDKs are on the way."}
       </p>
       <p className={styles.lunaBody}>
         {isJa
@@ -519,7 +583,11 @@ function LunaPanel() {
                   ? "O Cortex está disponível hoje em quatro linguagens."
                   : isDe
                     ? "Cortex ist heute in vier Sprachen verfügbar."
-                    : "Cortex is available today in four languages."}
+                    : isFr
+                      ? "Cortex est disponible aujourd’hui en quatre langues."
+                      : isEs
+                        ? "Cortex está disponible hoy en cuatro idiomas."
+                        : "Cortex is available today in four languages."}
       </p>
     </div>
   );

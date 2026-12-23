@@ -17,7 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
     { title: "채용 \\ Nexxupp" },
     { title: "करियर \\ Nexxupp" },
     { title: "Carreiras \\ Nexxupp" },
-    { title: "Karriere \\ Nexxupp" }
+    { title: "Karriere \\ Nexxupp" },
+    { title: "Carrières \\ Nexxupp" },
+    { title: "Carreras \\ Nexxupp" }
   );
 }
 
@@ -29,6 +31,8 @@ export default async function CareersPage() {
   const isHi = locale === "hi";
   const isPt = locale === "pt-BR";
   const isDe = locale === "de";
+  const isFr = locale === "fr";
+  const isEs = locale === "es";
   return (
     <main>
       <Hero
@@ -70,7 +74,19 @@ export default async function CareersPage() {
                           <br key="break" />,
                           "sinnvolle KI baust.",
                         ]
-                      : [
+                      : isFr
+                        ? [
+                            "Développez votre carrière en créant",
+                            <br key="break" />,
+                            "une IA qui compte.",
+                          ]
+                        : isEs
+                          ? [
+                              "Haz crecer tu carrera construyendo",
+                              <br key="break" />,
+                              "IA que importa.",
+                            ]
+                          : [
                     "Grow your career building",
                     <br key="break" />,
                     "AI that matters.",
@@ -89,7 +105,11 @@ export default async function CareersPage() {
                   ? "Na Nexxupp, reunimos pessoas curiosas e ambiciosas para construir uma IA confiável. Como uma equipe que prioriza o trabalho remoto, assumimos a responsabilidade, resolvemos problemas significativos de qualquer lugar e crescemos juntos enquanto moldamos o futuro da IA."
                   : isDe
                     ? "Bei Nexxupp bringen wir neugierige, ehrgeizige Menschen zusammen, um verlässliche KI zu bauen. Als Remote-First-Team übernehmen wir Verantwortung, lösen von überall aus bedeutende Probleme und wachsen gemeinsam, während wir die Zukunft der KI gestalten."
-                    : "At Nexxupp, we’re bringing together curious, ambitious people to build dependable AI. As a remote-first team, we take ownership, solve meaningful problems from anywhere, and grow together while shaping the future of AI."
+                    : isFr
+                      ? "Chez Nexxupp, nous réunissons des personnes curieuses et ambitieuses pour construire une IA fiable. En tant qu’équipe privilégiant le télétravail, nous prenons nos responsabilités, résolvons des problèmes importants depuis n’importe où et grandissons ensemble tout en façonnant l’avenir de l’IA."
+                      : isEs
+                        ? "En Nexxupp reunimos a personas curiosas y ambiciosas para construir una IA fiable. Como equipo que prioriza el trabajo remoto, asumimos la responsabilidad, resolvemos problemas importantes desde cualquier lugar y crecemos juntos mientras damos forma al futuro de la IA."
+                        : "At Nexxupp, we’re bringing together curious, ambitious people to build dependable AI. As a remote-first team, we take ownership, solve meaningful problems from anywhere, and grow together while shaping the future of AI."
         }
         media={
           <HeroImage
@@ -109,7 +129,11 @@ export default async function CareersPage() {
                             ? "Construa o que vem a seguir com a gente."
                             : isDe
                               ? "Baue mit uns das, was als Nächstes kommt."
-                              : "Build what’s next with us."}
+                              : isFr
+                                ? "Construisez avec nous ce qui vient ensuite."
+                                : isEs
+                                  ? "Construye lo que viene con nosotros."
+                                  : "Build what’s next with us."}
                 </span>
                 <LocalizedLink className={styles.rolesBtn} href="/careers/jobs">
                   {isJa
@@ -124,7 +148,11 @@ export default async function CareersPage() {
                             ? "Ver vagas abertas"
                             : isDe
                               ? "Offene Stellen entdecken"
-                              : "Explore open roles"}
+                              : isFr
+                                ? "Découvrir les postes ouverts"
+                                : isEs
+                                  ? "Explorar puestos abiertos"
+                                  : "Explore open roles"}
                   <svg
                     viewBox="0 0 16 16"
                     fill="none"

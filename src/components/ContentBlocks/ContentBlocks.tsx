@@ -209,7 +209,11 @@ function Media({
                     ? "Conteúdo incorporado"
                     : locale === "de"
                       ? "Eingebettete Inhalte"
-                      : "Embedded content")
+                      : locale === "fr"
+                        ? "Contenu intégré"
+                        : locale === "es"
+                          ? "Contenido incrustado"
+                          : "Embedded content")
         }
         loading="lazy"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"

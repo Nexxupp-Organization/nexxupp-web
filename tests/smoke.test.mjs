@@ -230,6 +230,18 @@ test("localized routes render their language", async () => {
   assert.match(german.html, /<html[^>]*lang="de"/);
   assert.match(german.html, /<title>Startseite \\ Nexxupp<\/title>/);
   assert.match(german.html, /Produkt-Updates/);
+
+  const french = await get("/fr");
+  assert.equal(french.res.status, 200);
+  assert.match(french.html, /<html[^>]*lang="fr"/);
+  assert.match(french.html, /<title>Accueil \\ Nexxupp<\/title>/);
+  assert.match(french.html, /Mises à jour produit/);
+
+  const spanish = await get("/es");
+  assert.equal(spanish.res.status, 200);
+  assert.match(spanish.html, /<html[^>]*lang="es"/);
+  assert.match(spanish.html, /<title>Inicio \\ Nexxupp<\/title>/);
+  assert.match(spanish.html, /Actualizaciones del producto/);
 });
 
 test("hero pages render localized copy", async () => {
@@ -261,6 +273,26 @@ test("hero pages render localized copy", async () => {
     ["/de/api", /Baue mit/, /SDK-Sprache/],
     ["/de/company", /<title>Unternehmen \\ Nexxupp<\/title>/],
     ["/de/contact", /<title>Kontakt \\ Nexxupp<\/title>/],
+    ["/fr/news", /<title>Actualités \\ Nexxupp<\/title>/, /Dernières actualités et mises à jour produit/],
+    [
+      "/fr/cortex/companion",
+      /Un assistant intelligent doté d’une mémoire persistante et d’une évolution encadrée/,
+    ],
+    ["/fr/careers", /<title>Carrières \\ Nexxupp<\/title>/, /une IA qui compte/],
+    ["/fr/careers/jobs", /<title>Offres d’emploi \\ Nexxupp<\/title>/, /Carrières chez Nexxupp/],
+    ["/fr/api", /Construisez avec/, /Langue du SDK/],
+    ["/fr/company", /<title>Entreprise \\ Nexxupp<\/title>/],
+    ["/fr/contact", /<title>Contact \\ Nexxupp<\/title>/],
+    ["/es/news", /<title>Noticias \\ Nexxupp<\/title>/, /Últimas noticias y actualizaciones de producto/],
+    [
+      "/es/cortex/companion",
+      /Un asistente inteligente con memoria persistente y evolución controlada/,
+    ],
+    ["/es/careers", /<title>Carreras \\ Nexxupp<\/title>/, /IA que importa/],
+    ["/es/careers/jobs", /<title>Empleos \\ Nexxupp<\/title>/, /Carreras en Nexxupp/],
+    ["/es/api", /Construye con/, /Idioma del SDK/],
+    ["/es/company", /<title>Empresa \\ Nexxupp<\/title>/],
+    ["/es/contact", /<title>Contacto \\ Nexxupp<\/title>/],
   ];
 
   for (const [pathname, ...patterns] of cases) {
@@ -295,6 +327,18 @@ test("news article renders localized chrome and content from the API", async () 
   assert.match(german.html, /Mock story 1/);
   assert.match(german.html, /3 Min\. Lesezeit/);
   assert.match(german.html, /Mehr aus Entwicklung/);
+
+  const french = await get("/fr/news/mock-story-1");
+  assert.equal(french.res.status, 200);
+  assert.match(french.html, /Mock story 1/);
+  assert.match(french.html, /3 min de lecture/);
+  assert.match(french.html, /Plus dans Développement/);
+
+  const spanish = await get("/es/news/mock-story-1");
+  assert.equal(spanish.res.status, 200);
+  assert.match(spanish.html, /Mock story 1/);
+  assert.match(spanish.html, /3 min de lectura/);
+  assert.match(spanish.html, /Más de Desarrollo/);
 });
 
 test("localized 404 page renders in Portuguese", async () => {
@@ -311,4 +355,20 @@ test("localized 404 page renders in German", async () => {
   assert.match(html, /<html[^>]*lang="de"/);
   assert.match(html, /Diese Seite existiert nicht/);
   assert.match(html, /Zurück/);
+});
+
+test("localized 404 page renders in French", async () => {
+  const { res, html } = await get("/fr/does-not-exist");
+  assert.equal(res.status, 404);
+  assert.match(html, /<html[^>]*lang="fr"/);
+  assert.match(html, /Cette page n’existe pas/);
+  assert.match(html, /Retour/);
+});
+
+test("localized 404 page renders in Spanish", async () => {
+  const { res, html } = await get("/es/does-not-exist");
+  assert.equal(res.status, 404);
+  assert.match(html, /<html[^>]*lang="es"/);
+  assert.match(html, /Esta página no existe/);
+  assert.match(html, /Volver/);
 });

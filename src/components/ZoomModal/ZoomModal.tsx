@@ -76,7 +76,11 @@ export default function ZoomModal({
                           ? "Fechar visualização ampliada"
                           : locale === "de"
                             ? "Vergrößerte Ansicht schließen"
-                            : "Close zoomed view"
+                            : locale === "fr"
+                              ? "Fermer la vue agrandie"
+                              : locale === "es"
+                                ? "Cerrar vista ampliada"
+                                : "Close zoomed view"
               }
               whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
               whileTap={{ scale: 0.94 }}

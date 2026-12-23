@@ -33,7 +33,11 @@ export default function Cta({
               ? "Comece com a NEXXUPP"
               : locale === "de"
                 ? "Starte mit NEXXUPP"
-                : "Get started with NEXXUPP");
+                : locale === "fr"
+                  ? "Commencez avec NEXXUPP"
+                  : locale === "es"
+                    ? "Empieza con NEXXUPP"
+                    : "Get started with NEXXUPP");
   const resolvedLabel =
     label ??
     (locale === "ja"
@@ -48,7 +52,11 @@ export default function Cta({
               ? "Baixar"
               : locale === "de"
                 ? "Herunterladen"
-                : "Download");
+                : locale === "fr"
+                  ? "Télécharger"
+                  : locale === "es"
+                    ? "Descargar"
+                    : "Download");
   return (
     <section className={styles.wrap}>
       <div className={styles.cta}>

@@ -70,7 +70,11 @@ export default function Mermaid({ chart }: MermaidProps) {
                     ? "diagrama"
                     : locale === "de"
                       ? "Diagramm"
-                      : "diagram"}
+                      : locale === "fr"
+                        ? "diagramme"
+                        : locale === "es"
+                          ? "diagrama"
+                          : "diagram"}
         </span>
         {svg && (
           <motion.button
@@ -90,7 +94,11 @@ export default function Mermaid({ chart }: MermaidProps) {
                         ? "Ampliar diagrama"
                         : locale === "de"
                           ? "Diagramm vergrößern"
-                          : "Zoom diagram"
+                          : locale === "fr"
+                            ? "Agrandir le diagramme"
+                            : locale === "es"
+                              ? "Ampliar diagrama"
+                              : "Zoom diagram"
             }
             whileHover={{ backgroundColor: "#1c1c1c", color: "#fff" }}
             whileTap={{ scale: 0.96 }}
@@ -118,7 +126,11 @@ export default function Mermaid({ chart }: MermaidProps) {
                         ? "Ampliar"
                         : locale === "de"
                           ? "Vergrößern"
-                          : "Zoom"}
+                          : locale === "fr"
+                            ? "Agrandir"
+                            : locale === "es"
+                              ? "Ampliar"
+                              : "Zoom"}
             </span>
           </motion.button>
         )}
@@ -137,7 +149,11 @@ export default function Mermaid({ chart }: MermaidProps) {
                     ? "Carregando diagrama…"
                     : locale === "de"
                       ? "Diagramm wird geladen…"
-                      : "Loading diagram…"}
+                      : locale === "fr"
+                        ? "Chargement du diagramme…"
+                        : locale === "es"
+                          ? "Cargando diagrama…"
+                          : "Loading diagram…"}
         </div>
       ) : (
         <motion.div
@@ -164,7 +180,11 @@ export default function Mermaid({ chart }: MermaidProps) {
                     ? "Diagrama ampliado"
                     : locale === "de"
                       ? "Vergrößertes Diagramm"
-                      : "Zoomed diagram"
+                      : locale === "fr"
+                        ? "Diagramme agrandi"
+                        : locale === "es"
+                          ? "Diagrama ampliado"
+                          : "Zoomed diagram"
         }
       >
         {svg && (

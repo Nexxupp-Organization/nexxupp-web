@@ -32,7 +32,11 @@ export default function TabsBlock({
                     ? "Seções do artigo"
                     : locale === "de"
                       ? "Artikelabschnitte"
-                      : "Article sections"
+                      : locale === "fr"
+                        ? "Sections de l’article"
+                        : locale === "es"
+                          ? "Secciones del artículo"
+                          : "Article sections"
         }
       >
         {tabs.map((t) => (
