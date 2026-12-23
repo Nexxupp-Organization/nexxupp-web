@@ -6,6 +6,7 @@ import Link from "next/link";
 import LanguageSelector from "./LanguageSelector";
 import { localizePath } from "@/features/i18n/paths";
 import { useLocale } from "@/features/i18n/useLocale";
+import { getSiteLogo, isWinterLogoSeason } from "@/lib/seasonal-logo";
 import styles from "./Footer.module.css";
 
 interface LinkDef {
@@ -312,13 +313,16 @@ function FooterLink({ label, labelJa, labelZh, labelKo, labelHi, labelPt, labelD
 
 export default function Footer() {
   const { locale } = useLocale();
+  const logoDate = new Date();
+  const logo = getSiteLogo(logoDate);
+  const isWinterLogo = isWinterLogoSeason(logoDate);
   return (
     <footer className={styles.footer} id="site-footer">
       <div className={styles.inner}>
         <div className={styles.brand}>
           <div className={styles.brandTop}>
             <Link
-              className={styles.logo}
+              className={`${styles.logo} ${isWinterLogo ? styles.logoWinter : ""}`}
               href={localizePath(locale, "/")}
               aria-label={
                 locale === "ja"
@@ -341,10 +345,10 @@ export default function Footer() {
               }
             >
               <Image
-                src="/nexxupp-logo.png"
+                src={logo.src}
                 alt="Nexxupp"
-                width={364}
-                height={87}
+                width={logo.width}
+                height={logo.height}
               />
             </Link>
             <p className={styles.tagline}>
