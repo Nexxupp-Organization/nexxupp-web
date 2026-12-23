@@ -130,13 +130,3 @@
   height: auto;
   overflow: visible;
 }
-
-@media (min-width: 801px) {
-  /* Desktop: the panel follows the hero image's natural aspect ratio so the
-     full image is visible instead of being cropped by a fixed height. */
-  .panelMediaFit {
-    height: auto;
-    aspect-ratio: var(--hero-media-aspect);
-    max-height: 80vh;
-  }
-}
