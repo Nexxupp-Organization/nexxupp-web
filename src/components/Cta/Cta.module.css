@@ -55,19 +55,32 @@
 }
 
 .cta a {
-  display: inline-block;
-  padding: 12px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
-  background: #1a1a1a;
+  background: #080808;
   color: #fff;
-  text-decoration: none;
   font-size: var(--site-text-sm);
   font-weight: 600;
-  transition: background 0.2s ease;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cta a svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
 }
 
 .cta a:hover {
-  background: #242424;
+  background: #1f1f1f;
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
 .cta a:focus-visible {
