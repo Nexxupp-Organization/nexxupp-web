@@ -1,0 +1,41 @@
+.overlayContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.contactBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: #080808;
+  color: #fff;
+  font-size: var(--site-text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.contactBtn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.contactBtn:hover {
+  background: #1f1f1f;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.contactBtn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
