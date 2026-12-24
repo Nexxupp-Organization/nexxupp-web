@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { localizedMetadata } from "@/features/i18n/metadata";
+import Footer from "@/components/Footer/Footer";
+import ContactHero from "./ContactHero";
 
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMetadata(
@@ -15,7 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 }
 
-// Placeholder route. The contact page will be built later.
 export default function ContactPage() {
-  return <main />;
+  return (
+    <main>
+      <ContactHero />
+      <Footer />
+    </main>
+  );
 }

@@ -365,6 +365,63 @@ test("localized 404 page renders in French", async () => {
   assert.match(html, /Retour/);
 });
 
+test("contact endpoint enforces origin, validation and honeypot handling", async () => {
+  const endpoint = `${BASE_URL}/api/contact`;
+  const jsonHeaders = {
+    "Content-Type": "application/json",
+    Origin: BASE_URL,
+  };
+  const valid = {
+    name: "Ada",
+    email: "ada@example.com",
+    subject: "Hello",
+    message: "Test message",
+  };
+
+  const getRes = await fetch(endpoint);
+  assert.equal(getRes.status, 405);
+  assert.match(getRes.headers.get("cache-control") ?? "", /no-store/);
+
+  const noOrigin = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(valid),
+  });
+  assert.equal(noOrigin.status, 403);
+
+  const crossOrigin = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "https://evil.example",
+    },
+    body: JSON.stringify(valid),
+  });
+  assert.equal(crossOrigin.status, 403);
+
+  const invalidJson = await fetch(endpoint, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: "{bad json",
+  });
+  assert.equal(invalidJson.status, 400);
+
+  const invalidFields = await fetch(endpoint, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify({ ...valid, email: "not-an-email" }),
+  });
+  assert.equal(invalidFields.status, 400);
+
+  const honeypot = await fetch(endpoint, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify({ ...valid, _gotcha: "spam-bot" }),
+  });
+  assert.equal(honeypot.status, 200);
+  assert.deepEqual(await honeypot.json(), { ok: true });
+});
+
 test("localized 404 page renders in Spanish", async () => {
   const { res, html } = await get("/es/does-not-exist");
   assert.equal(res.status, 404);
