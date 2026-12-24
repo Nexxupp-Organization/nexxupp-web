@@ -1,8 +1,16 @@
 import Image from "next/image";
+import { isWinterLogoSeason } from "@/lib/seasonal-logo";
 import styles from "./HeroImage.module.css";
 
 const DEFAULT_SRC =
   "https://res.cloudinary.com/dzulab559/image/upload/v1796993428/Blossoms_at_Night_rngkfv.png";
+
+const WINTER_SRC =
+  "https://res.cloudinary.com/dzulab559/image/upload/v1798036777/hero-winter_vyvjud.png";
+
+export function getHeroImageSrc(date: Date = new Date()): string {
+  return isWinterLogoSeason(date) ? WINTER_SRC : DEFAULT_SRC;
+}
 
 interface HeroImageProps {
   /** Copy centred over the image. Omitted on pages that just want the photo. */
@@ -18,14 +26,15 @@ interface HeroImageProps {
 // image after the text on the Cortex mode heroes.
 export default function HeroImage({
   overlay,
-  src = DEFAULT_SRC,
+  src,
   scrim = true,
 }: HeroImageProps) {
+  const resolvedSrc = src ?? getHeroImageSrc();
   return (
     <>
       <Image
         className={styles.image}
-        src={src}
+        src={resolvedSrc}
         alt=""
         aria-hidden="true"
         fill
